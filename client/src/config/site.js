@@ -4,7 +4,7 @@ export const SITE = {
   name: "EatCode",
   // Put your logo image in client/public/ and reference it here.
   // Example: "/eatcode-logo.png" or "/eatcode.jpeg"
-  logo: "/eatcode.jpeg",
+  logo: "/eatcode-logo.png",
   // Fallback text shown when the logo image can't load.
   logoAlt: "EatCode logo",
   // Brand color used for accents.
