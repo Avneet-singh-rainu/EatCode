@@ -697,9 +697,9 @@ const TrackDocs = ({ groups = [], initialId = null }) => {
           aria-label="Drag to resize topics sidebar"
           title="Drag to resize"
           onPointerDown={startResize}
-          className="group absolute right-0 top-0 hidden h-full w-3 cursor-col-resize touch-none lg:block"
+          className="group absolute right-1 top-0 hidden h-full w-1 cursor-col-resize touch-none lg:block"
         >
-          <span className="absolute right-0 top-1/2 h-12 w-1.5 -translate-y-1/2 rounded-full bg-slate-300 transition-colors group-hover:bg-emerald-500 dark:bg-slate-600" />
+          <span className="absolute right-1 top-1/2 h-12 w-1 -translate-y-1/2 rounded-full bg-slate-300/60 transition-colors group-hover:bg-emerald-500 dark:bg-slate-600/60 dark:group-hover:bg-emerald-500" />
         </div>
       </aside>
 
