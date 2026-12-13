@@ -495,3 +495,8 @@
 
 - Opened **PR #22** against `master`: https://github.com/Avneet-singh-rainu/DSA-platform/pull/22 - **MERGEABLE / CLEAN**; Netlify deploy preview passed (https://deploy-preview-22--eatcode.netlify.app).
 - Fixes the cache-stale, sidebar layout, search overlap, and sidebar-article gap issues.
+
+## 2026-12-13 - Word-based highlighting
+
+- `client/src/components/MarkdownContent.jsx`: highlights are now stored as word text (`{ text: "highlighted words", ... }`) instead of brittle character offsets. On page load, `findTextRanges` searches the article text for the stored words and highlights every occurrence, so highlights survive article edits, reflows, and text shifts. Falls back to character offsets for old saved data or when the words no longer match.
+- `npm run build` passes.

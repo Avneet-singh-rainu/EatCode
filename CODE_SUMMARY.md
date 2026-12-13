@@ -659,3 +659,18 @@ articles, HTML/TipTap articles, and reader notes):
 
 - Opened **PR #22** against `master`: https://github.com/Avneet-singh-rainu/DSA-platform/pull/22 - 7 files, **+81/−46**, **MERGEABLE / CLEAN**; Netlify deploy preview passed (https://deploy-preview-22--eatcode.netlify.app).
 - Fixes: cache stale on login/logout (reload after login/logout), sidebar full height/width (lg:h-screen, flush top/left), search input overlap with navbar (pt-[4rem] + removed Guides heading), gap between sidebar and article (inline marginLeft + reduced ArticleView padding).
+
+## 2026-12-13 - Word-based highlighting (survives text shifts)
+
+- `client/src/components/MarkdownContent.jsx`
+  - New `findTextRanges(root, searchText)`: walks all article text nodes, concatenates them, and searches for the stored highlighted words (case-insensitive). Returns all matching DOM ranges, so every occurrence of the highlighted words gets highlighted on reload.
+  - Stored highlight shape is now `{ color: [{ text?, start?, end? }] }`: `text` is the highlighted words (primary), `start`/`end` are character offsets kept for backward compatibility and as fallback.
+  - `paintHighlights` tries word-based matching first; falls back to `rangeFromOffsets` when `text` is absent or no longer matches (e.g. the highlighted words were edited away).
+  - `addRange` accepts and stores the selected text content alongside offsets.
+  - `applyColor` captures `range.toString()` from the user's selection and stores it.
+  - `findEntryContaining` also matches by text content for popover color detection.
+  - `showForSelection` passes the selected text to `findEntryContaining`.
+  - Old saved highlights (offset-only) continue to work via the fallback path.
+  - `npm run build` passes.
+- No backend or schema changes — annotation JSON is stored as-is.
+- No browser testing per project convention; owner verifies locally.
