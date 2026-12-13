@@ -83,9 +83,9 @@ const Navbar = () => {
   return (
     <header
       data-app-chrome
-      className="sticky top-0 z-30 bg-white/90 dark:bg-slate-950/90 backdrop-blur border-b border-slate-200 dark:border-slate-800"
+      className="sticky top-0 z-30 bg-white/90 dark:bg-slate-950/90 backdrop-blur"
     >
-      <div className="w-full px-4 h-14 flex items-center justify-between gap-4">
+      <div className="w-full px-4 h-10 flex items-center justify-between gap-4">
         <Link to="/" className="flex items-center gap-2 shrink-0">
           <img
             src={SITE.logo}

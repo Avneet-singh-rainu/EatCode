@@ -509,8 +509,7 @@ const TrackDocs = ({ groups = [], initialId = null }) => {
 
       <nav
         ref={navRef}
-        className="min-h-0 flex-1 overflow-y-auto px-2 py-2 pr-6 relative"
-        style={{ scrollbarGutter: "stable" }}
+        className="min-h-0 flex-1 overflow-y-auto px-2 py-2"
         aria-label="Guide topics"
       >
         {!query && continueItems.length > 0 && (
@@ -656,16 +655,6 @@ const TrackDocs = ({ groups = [], initialId = null }) => {
             );
           })
         )}
-        <div
-          role="separator"
-          aria-orientation="vertical"
-          aria-label="Drag to resize topics sidebar"
-          title="Drag to resize"
-          onPointerDown={startResize}
-          className="group absolute right-0 top-0 hidden h-full w-2 cursor-col-resize touch-none lg:block"
-        >
-          <span className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-1 h-full bg-slate-300/60 transition-colors group-hover:bg-emerald-500 dark:bg-slate-600/60 dark:group-hover:bg-emerald-500" />
-        </div>
       </nav>
     </div>
   );
@@ -681,7 +670,7 @@ const TrackDocs = ({ groups = [], initialId = null }) => {
           onClick={() => setMobileOpen(true)}
           aria-label="Open topics"
           data-docs-chrome
-          className="sticky top-[3.75rem] z-30 flex w-fit items-center gap-2 rounded-full border border-slate-300 bg-white px-3.5 py-2 text-sm font-semibold text-slate-700 shadow-sm hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800 lg:hidden"
+          className="sticky top-[2.75rem] z-30 flex w-fit items-center gap-2 rounded-full border border-slate-300 bg-white px-3.5 py-2 text-sm font-semibold text-slate-700 shadow-sm hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800 lg:hidden"
         >
           ☰ Topics
         </button>
@@ -702,6 +691,16 @@ const TrackDocs = ({ groups = [], initialId = null }) => {
         } ${mobileOpen ? "translate-x-0" : "-translate-x-full"}`}
       >
         {sidebar}
+        <div
+          role="separator"
+          aria-orientation="vertical"
+          aria-label="Drag to resize topics sidebar"
+          title="Drag to resize"
+          onPointerDown={startResize}
+          className="group absolute right-1 top-0 hidden h-full w-1 cursor-col-resize touch-none lg:block"
+        >
+          <span className="absolute right-1 top-1/2 h-12 w-1 -translate-y-1/2 rounded-full bg-slate-300/60 transition-colors group-hover:bg-emerald-500 dark:bg-slate-600/60 dark:group-hover:bg-emerald-500" />
+        </div>
       </aside>
 
       <div
@@ -715,7 +714,7 @@ const TrackDocs = ({ groups = [], initialId = null }) => {
             aria-label="Show topics sidebar"
             aria-expanded="false"
             data-docs-chrome
-            className="mb-2 hidden w-fit items-center gap-2 rounded-full border border-slate-300 bg-white px-3.5 py-1.5 text-sm font-semibold text-slate-700 shadow-sm hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800 lg:sticky lg:top-[3.75rem] lg:z-30 lg:flex"
+            className="mb-2 hidden w-fit items-center gap-2 rounded-full border border-slate-300 bg-white px-3.5 py-1.5 text-sm font-semibold text-slate-700 shadow-sm hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800 lg:sticky lg:top-[2.75rem] lg:z-30 lg:flex"
           >
             ☰ Topics
           </button>
