@@ -202,18 +202,49 @@
   line-height: 1.55;
 }
 
-/* Reader code blocks: the dark CodeBlock surface wins over inline-code chip
-   styling, and long lines scroll instead of wrapping mid-token. */
+/* iOS-style minimal scrollbars — thin, subtle, auto-hiding */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(0, 0, 0, 0.2) transparent;
+}
+*::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+*::-webkit-scrollbar-track {
+  background: transparent;
+}
+*::-webkit-scrollbar-thumb {
+  background: rgba(0, 0, 0, 0.2);
+  border-radius: 999px;
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
+*::-webkit-scrollbar-thumb:hover {
+  background: rgba(0, 0, 0, 0.35);
+}
+*::-webkit-scrollbar-button {
+  display: none;
+}
+.dark * {
+  scrollbar-color: rgba(255, 255, 255, 0.2) transparent;
+}
+.dark *::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.2);
+}
+.dark *::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.35);
+}
+
+/* Reader code blocks */
 .markdown-body pre {
   tab-size: 2;
-  scrollbar-width: thin;
-  scrollbar-color: rgba(255, 255, 255, 0.25) transparent;
 }
 .markdown-body pre::-webkit-scrollbar {
   height: 8px;
 }
 .markdown-body pre::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.18);
+  background: rgba(0, 0, 0, 0.18);
   border-radius: 999px;
 }
 .markdown-body pre::-webkit-scrollbar-track {
@@ -224,6 +255,9 @@
   padding: 0 !important;
   color: inherit;
   font-size: inherit;
+}
+.dark .markdown-body pre::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.18);
 }
 
 /* Article body: no scrollbars, clean flow */

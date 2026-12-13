@@ -659,3 +659,46 @@ articles, HTML/TipTap articles, and reader notes):
 
 - Opened **PR #22** against `master`: https://github.com/Avneet-singh-rainu/DSA-platform/pull/22 - 7 files, **+81/−46**, **MERGEABLE / CLEAN**; Netlify deploy preview passed (https://deploy-preview-22--eatcode.netlify.app).
 - Fixes: cache stale on login/logout (reload after login/logout), sidebar full height/width (lg:h-screen, flush top/left), search input overlap with navbar (pt-[4rem] + removed Guides heading), gap between sidebar and article (inline marginLeft + reduced ArticleView padding).
+
+## 2026-12-13 - Word-based highlighting (survives text shifts)
+
+- `client/src/components/MarkdownContent.jsx`
+  - New `findTextRanges(root, searchText)`: walks all article text nodes, concatenates them, and searches for the stored highlighted words (case-insensitive). Returns all matching DOM ranges, so every occurrence of the highlighted words gets highlighted on reload.
+  - Stored highlight shape is now `{ color: [{ text?, start?, end? }] }`: `text` is the highlighted words (primary), `start`/`end` are character offsets kept for backward compatibility and as fallback.
+  - `paintHighlights` tries word-based matching first; falls back to `rangeFromOffsets` when `text` is absent or no longer matches (e.g. the highlighted words were edited away).
+  - `addRange` accepts and stores the selected text content alongside offsets.
+  - `applyColor` captures `range.toString()` from the user's selection and stores it.
+  - `findEntryContaining` also matches by text content for popover color detection.
+  - `showForSelection` passes the selected text to `findEntryContaining`.
+  - Old saved highlights (offset-only) continue to work via the fallback path.
+  - `npm run build` passes.
+- No backend or schema changes — annotation JSON is stored as-is.
+- No browser testing per project convention; owner verifies locally.
+
+## 2026-12-13 - Smaller sidebar fonts + better readability
+
+- `client/src/components/TrackDocs.jsx` — Reduced sidebar font sizes across the board:
+  - Container: added `text-sm` base
+  - Count badge: `text-[0.75rem]` → `text-[0.6875rem]`
+  - Shortcut buttons (?, ×, «): `text-[0.75rem]` → `text-[0.6875rem]`
+  - Search input: `text-[0.9375rem]` → `text-[0.875rem]`
+  - Group header: `text-[0.875rem]` → `text-[0.8125rem]`
+  - Group count badge: `text-[0.75rem]` → `text-[0.6875rem]`
+  - Guide item title: `text-[0.9375rem]` → `text-[0.875rem]` with `leading-relaxed` (was `leading-snug`)
+  - Continue reading item: `text-[0.8125rem]` → `text-[0.75rem]`
+  - Index number: `text-[0.75rem]` → `text-[0.6875rem]`
+- `npm run build` passes.
+- No browser testing per project convention; owner verifies locally at http://localhost:5173/topics/agentic%20ai.
+
+## 2026-12-13 - iOS-style minimal scrollbars
+
+- `client/src/index.css` — Replaced all scrollbar styles with iOS-style minimal scrollbars:
+  - Thin 6px track, hidden by default, appears on scroll/hover
+  - Rounded pill-shaped thumb with soft shadow
+  - Light mode: dark gray thumb on transparent track
+  - Dark mode: light gray thumb on transparent track
+  - Hover state slightly darkens/lightens the thumb
+  - Applies globally: sidebar, article card, code blocks, and any scrollable element
+  - Article body and article text keep `scrollbar-width: none` (clean flow, no scrollbar)
+- `npm run build` passes.
+- No browser testing per project convention; owner verifies locally at http://localhost:5173/topics/agentic%20ai

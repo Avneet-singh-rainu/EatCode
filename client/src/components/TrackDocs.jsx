@@ -442,10 +442,10 @@ const TrackDocs = ({ groups = [], initialId = null }) => {
       : null;
 
   const sidebar = (
-    <div className="flex h-full min-h-0 flex-col pt-[4rem]">
-      <div className="shrink-0 border-b border-slate-200/80 px-3 pb-2 pt-2 dark:border-slate-800">
+    <div className="flex h-full min-h-0 flex-col pt-[4rem] text-sm">
+      <div className="shrink-0 px-3 pb-2 pt-2">
         <div className="flex items-center justify-between gap-2">
-          <span className="shrink-0 rounded-full bg-slate-100 px-2 py-0.5 text-[0.75rem] font-medium tabular-nums text-slate-600 dark:bg-slate-800 dark:text-slate-300">
+          <span className="shrink-0 rounded-full bg-slate-100 px-2 py-0.5 text-[0.6875rem] font-medium tabular-nums text-slate-600 dark:bg-slate-800 dark:text-slate-300">
             {all.length}
           </span>
           <div className="flex items-center gap-1">
@@ -454,7 +454,7 @@ const TrackDocs = ({ groups = [], initialId = null }) => {
               aria-label="Keyboard shortcuts"
               title="Keyboard shortcuts (?)"
               onClick={() => setShowHelp(true)}
-              className="flex h-6 w-6 items-center justify-center rounded-full text-[0.75rem] font-semibold text-slate-400 transition hover:bg-slate-100 hover:text-slate-700 dark:text-slate-500 dark:hover:bg-slate-800 dark:hover:text-slate-200"
+              className="flex h-6 w-6 items-center justify-center rounded-full text-[0.6875rem] font-semibold text-slate-400 transition hover:bg-slate-100 hover:text-slate-700 dark:text-slate-500 dark:hover:bg-slate-800 dark:hover:text-slate-200"
             >
               ?
             </button>
@@ -462,7 +462,7 @@ const TrackDocs = ({ groups = [], initialId = null }) => {
               type="button"
               aria-label="Close topics"
               onClick={() => setMobileOpen(false)}
-              className="flex h-6 w-6 items-center justify-center rounded-full text-slate-400 transition hover:bg-slate-100 hover:text-slate-700 dark:text-slate-500 dark:hover:bg-slate-800 dark:hover:text-slate-200 lg:hidden"
+              className="flex h-6 w-6 items-center justify-center rounded-full text-[0.6875rem] font-semibold text-slate-400 transition hover:bg-slate-100 hover:text-slate-700 dark:text-slate-500 dark:hover:bg-slate-800 dark:hover:text-slate-200 lg:hidden"
             >
               ✕
             </button>
@@ -471,7 +471,7 @@ const TrackDocs = ({ groups = [], initialId = null }) => {
               aria-label="Collapse topics sidebar"
               title="Collapse sidebar"
               onClick={() => setCollapsed(true)}
-              className="hidden h-6 w-6 items-center justify-center rounded-full text-slate-400 transition hover:bg-slate-100 hover:text-slate-700 dark:text-slate-500 dark:hover:bg-slate-800 dark:hover:text-slate-200 lg:flex"
+              className="hidden h-6 w-6 items-center justify-center rounded-full text-[0.6875rem] font-semibold text-slate-400 transition hover:bg-slate-100 hover:text-slate-700 dark:text-slate-500 dark:hover:bg-slate-800 dark:hover:text-slate-200 lg:flex"
             >
               «
             </button>
@@ -496,7 +496,7 @@ const TrackDocs = ({ groups = [], initialId = null }) => {
             value={query}
             onChange={(event) => setQuery(event.target.value)}
             placeholder="Search guides..."
-            className="w-full rounded-full border border-transparent bg-slate-100 py-2 pl-9 pr-3 text-[0.9375rem] text-slate-900 placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/60 dark:bg-slate-800/80 dark:text-slate-100 dark:placeholder:text-slate-400"
+            className="w-full rounded-full border border-transparent bg-slate-100 py-2 pl-9 pr-3 text-[0.875rem] text-slate-900 placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/60 dark:bg-slate-800/80 dark:text-slate-100 dark:placeholder:text-slate-400"
           />
         </div>
         <div className="mt-2 flex items-center justify-between gap-2 text-[0.6875rem] text-slate-500 dark:text-slate-400">
@@ -522,7 +522,7 @@ const TrackDocs = ({ groups = [], initialId = null }) => {
                 key={id}
                 type="button"
                 onClick={() => choose(id)}
-                className="flex w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-left text-[0.8125rem] text-slate-600 transition hover:bg-slate-100/80 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-800/80 dark:hover:text-white"
+                className="flex w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-left text-[0.75rem] text-slate-600 transition hover:bg-slate-100/80 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-800/80 dark:hover:text-white"
               >
                 <span className="min-w-0 flex-1 truncate">{item.title}</span>
                 <span className="shrink-0 rounded-full bg-emerald-50 px-1.5 py-0.5 text-[0.6875rem] font-semibold tabular-nums text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300">
@@ -548,7 +548,7 @@ const TrackDocs = ({ groups = [], initialId = null }) => {
                   type="button"
                   onClick={() => toggleGroup(group.name)}
                   aria-expanded={expanded}
-                  className="flex w-full items-center justify-between gap-2 rounded-lg px-2.5 py-1.5 text-left text-[0.875rem] font-medium tracking-normal text-slate-600 transition hover:bg-slate-100/80 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-800/80 dark:hover:text-white"
+                  className="flex w-full items-center justify-between gap-2 rounded-lg px-2.5 py-1.5 text-left text-[0.8125rem] font-medium tracking-normal text-slate-600 transition hover:bg-slate-100/80 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-800/80 dark:hover:text-white"
                 >
                   <span className="flex min-w-0 items-center gap-1.5">
                     <span
@@ -561,7 +561,7 @@ const TrackDocs = ({ groups = [], initialId = null }) => {
                     </span>
                     <span className="min-w-0 break-words">{group.name}</span>
                   </span>
-                  <span className="shrink-0 rounded-full bg-slate-100 px-1.5 py-0.5 text-[0.75rem] font-medium tabular-nums text-slate-500 dark:bg-slate-800 dark:text-slate-400">
+                  <span className="shrink-0 rounded-full bg-slate-100 px-1.5 py-0.5 text-[0.6875rem] font-medium tabular-nums text-slate-500 dark:bg-slate-800 dark:text-slate-400">
                     {group.items.length}
                   </span>
                 </button>
@@ -596,14 +596,14 @@ const TrackDocs = ({ groups = [], initialId = null }) => {
                             type="button"
                             onClick={() => choose(id)}
                             aria-current={active ? "page" : undefined}
-                            className={`flex min-w-0 flex-1 items-baseline gap-2 rounded-lg px-2.5 py-2 text-left text-[0.9375rem] leading-snug ${
+                            className={`flex min-w-0 flex-1 items-baseline gap-2 rounded-lg px-2.5 py-2 text-left text-[0.875rem] leading-relaxed ${
                               active
                                 ? "font-medium text-emerald-900 dark:text-emerald-200"
                                 : "font-normal text-slate-700 dark:text-slate-200"
                             }`}
                           >
                             {group.items.length > 1 && (
-                              <span className="min-w-4 shrink-0 text-right text-[0.75rem] font-medium tabular-nums text-slate-500 dark:text-slate-400">
+                              <span className="min-w-4 shrink-0 text-right text-[0.6875rem] font-medium tabular-nums text-slate-500 dark:text-slate-400">
                                 {index + 1}.
                               </span>
                             )}
@@ -670,7 +670,7 @@ const TrackDocs = ({ groups = [], initialId = null }) => {
           onClick={() => setMobileOpen(true)}
           aria-label="Open topics"
           data-docs-chrome
-          className="sticky top-[3.75rem] z-30 flex w-fit items-center gap-2 rounded-full border border-slate-300 bg-white px-3.5 py-2 text-sm font-semibold text-slate-700 shadow-sm hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800 lg:hidden"
+          className="sticky top-[2.75rem] z-30 flex w-fit items-center gap-2 rounded-full border border-slate-300 bg-white px-3.5 py-2 text-sm font-semibold text-slate-700 shadow-sm hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800 lg:hidden"
         >
           ☰ Topics
         </button>
@@ -686,7 +686,7 @@ const TrackDocs = ({ groups = [], initialId = null }) => {
 
       <aside
         data-docs-sidebar
-        className={`fixed inset-y-0 left-0 z-50 w-full transform border-r border-slate-200 bg-white shadow-xl transition-transform duration-200 dark:border-slate-800 dark:bg-slate-900 lg:fixed lg:top-0 lg:z-auto lg:h-screen lg:max-h-screen lg:flex-col lg:w-[var(--sidebar-w)] lg:translate-x-0 lg:overflow-hidden lg:rounded-2xl lg:border lg:shadow-none ${
+        className={`fixed inset-y-0 left-0 z-50 w-full transform bg-white shadow-xl transition-transform duration-200 dark:bg-slate-900 lg:fixed lg:top-0 lg:z-auto lg:h-screen lg:max-h-screen lg:flex-col lg:w-[var(--sidebar-w)] lg:translate-x-0 lg:overflow-hidden lg:rounded-2xl lg:shadow-none ${
           collapsed ? "lg:hidden" : "lg:flex"
         } ${mobileOpen ? "translate-x-0" : "-translate-x-full"}`}
       >
@@ -697,9 +697,9 @@ const TrackDocs = ({ groups = [], initialId = null }) => {
           aria-label="Drag to resize topics sidebar"
           title="Drag to resize"
           onPointerDown={startResize}
-          className="group absolute right-0 top-0 hidden h-full w-3 cursor-col-resize touch-none lg:block"
+          className="group absolute right-1 top-0 hidden h-full w-1 cursor-col-resize touch-none lg:block"
         >
-          <span className="absolute right-0 top-1/2 h-12 w-1.5 -translate-y-1/2 rounded-full bg-slate-300 transition-colors group-hover:bg-emerald-500 dark:bg-slate-600" />
+          <span className="absolute right-1 top-1/2 h-12 w-1 -translate-y-1/2 rounded-full bg-slate-300/60 transition-colors group-hover:bg-emerald-500 dark:bg-slate-600/60 dark:group-hover:bg-emerald-500" />
         </div>
       </aside>
 
@@ -714,7 +714,7 @@ const TrackDocs = ({ groups = [], initialId = null }) => {
             aria-label="Show topics sidebar"
             aria-expanded="false"
             data-docs-chrome
-            className="mb-2 hidden w-fit items-center gap-2 rounded-full border border-slate-300 bg-white px-3.5 py-1.5 text-sm font-semibold text-slate-700 shadow-sm hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800 lg:sticky lg:top-[3.75rem] lg:z-30 lg:flex"
+            className="mb-2 hidden w-fit items-center gap-2 rounded-full border border-slate-300 bg-white px-3.5 py-1.5 text-sm font-semibold text-slate-700 shadow-sm hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800 lg:sticky lg:top-[2.75rem] lg:z-30 lg:flex"
           >
             ☰ Topics
           </button>

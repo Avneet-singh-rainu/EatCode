@@ -100,9 +100,59 @@ const rangeFromOffsets = (root, start, end) => {
   return range.collapsed ? null : range;
 };
 
-// Stored shape is { color: [{ start, end }] }. Older saves may also carry a
-// note left over from the highlight-attached note experiment; extras are
-// preserved but ignored by the painter.
+// Find all DOM ranges in `root` whose concatenated text content matches
+// `searchText` (case-insensitive). Used for word-based highlighting: instead of
+// storing brittle character offsets, we store the highlighted words themselves
+// and re-locate them on every render. This survives article text shifts,
+// edits, and reflows as long as the same words still exist.
+const findTextRanges = (root, searchText) => {
+  if (!searchText || !root) return [];
+  const walker = createTextWalker(root);
+  const nodes = [];
+  let pos = 0;
+  while (walker.nextNode()) {
+    const node = walker.currentNode;
+    nodes.push({ node, start: pos, end: pos + (node.nodeValue || "").length });
+    pos += (node.nodeValue || "").length;
+  }
+  const fullText = nodes.map((n) => n.node.nodeValue || "").join("");
+  const ranges = [];
+  const searchLower = searchText.toLowerCase();
+  const fullLower = fullText.toLowerCase();
+  let searchFrom = 0;
+  let foundAt;
+  while ((foundAt = fullLower.indexOf(searchLower, searchFrom)) !== -1) {
+    const foundEnd = foundAt + searchText.length;
+    let startNode = null;
+    let startOffset = 0;
+    let endNode = null;
+    let endOffset = 0;
+    for (const n of nodes) {
+      if (!startNode && foundAt >= n.start && foundAt < n.end) {
+        startNode = n.node;
+        startOffset = foundAt - n.start;
+      }
+      if (!endNode && foundEnd > n.start && foundEnd <= n.end) {
+        endNode = n.node;
+        endOffset = foundEnd - n.start;
+      }
+      if (startNode && endNode) break;
+    }
+    if (startNode && endNode) {
+      const range = document.createRange();
+      range.setStart(startNode, startOffset);
+      range.setEnd(endNode, endOffset);
+      ranges.push(range);
+    }
+    searchFrom = foundAt + 1;
+  }
+  return ranges;
+};
+
+// Stored shape is { color: [{ text?, start?, end? }] }.
+// `text` is the highlighted words (word-based, survives text shifts).
+// `start`/`end` are character offsets kept for backward compatibility with
+// older saves and as a fallback when the text no longer matches.
 const normalizeStored = (stored) => {
   const entries = [];
   HIGHLIGHT_COLORS.forEach(({ key }) => {
@@ -141,15 +191,22 @@ const withoutOverlap = (stored, start, end) => {
   return next;
 };
 
-const addRange = (stored, color, start, end) => {
+const addRange = (stored, color, start, end, text) => {
   const next = withoutOverlap(stored, start, end);
-  next[color] = [...(next[color] || []), { start, end }];
+  next[color] = [...(next[color] || []), { start, end, text }];
   return next;
 };
 
-const findEntryContaining = (stored, start, end) =>
+const findEntryContaining = (stored, start, end, text) =>
   normalizeStored(stored).find(
-    (entry) => entry.start <= start && entry.end >= end
+    (entry) =>
+      (entry.start != null &&
+        entry.end != null &&
+        entry.start <= start &&
+        entry.end >= end) ||
+      (entry.text &&
+        text &&
+        entry.text.toLowerCase() === text.toLowerCase())
   ) || null;
 
 const findEntryAt = (stored, offset) =>
@@ -176,10 +233,21 @@ const paintHighlights = (root, stored) => {
   const entries = normalizeStored(stored);
 
   HIGHLIGHT_COLORS.forEach(({ key }) => {
-    const ranges = entries
-      .filter((entry) => entry.color === key)
-      .map((entry) => rangeFromOffsets(root, entry.start, entry.end))
-      .filter(Boolean);
+    const entriesForColor = entries.filter((entry) => entry.color === key);
+    const ranges = [];
+    for (const entry of entriesForColor) {
+      // Word-based matching: re-locate the highlighted words in the article.
+      // Survives text shifts, edits, and reflows as long as the words exist.
+      if (entry.text) {
+        ranges.push(...findTextRanges(root, entry.text));
+      }
+      // Fall back to character offsets for older saves or when text no longer
+      // matches (e.g. the highlighted words were edited away).
+      else if (entry.start != null && entry.end != null) {
+        const range = rangeFromOffsets(root, entry.start, entry.end);
+        if (range) ranges.push(range);
+      }
+    }
     if (ranges.length > 0) {
       CSS.highlights.set(highlightName(key), new Highlight(...ranges));
     } else {
@@ -1586,6 +1654,7 @@ const MarkdownContent = ({
     }
     const range = selection.getRangeAt(0);
     const offsets = offsetsFromRange(root, range);
+    const selectedText = range.toString();
     if (!offsets) {
       setPopover(null);
       return;
@@ -1595,7 +1664,12 @@ const MarkdownContent = ({
       setPopover(null);
       return;
     }
-    const existing = findEntryContaining(highlightsRef.current, offsets.start, offsets.end);
+    const existing = findEntryContaining(
+      highlightsRef.current,
+      offsets.start,
+      offsets.end,
+      selectedText
+    );
     const sizeEntry = formatsRef.current.find(
       (entry) =>
         entry.prop === "size" &&
@@ -1672,10 +1746,14 @@ const MarkdownContent = ({
   const applyColor = (color) => {
     if (!popover) return;
     const { start, end } = popover;
+    const root = contentRef.current;
+    const selection = window.getSelection();
+    const range = selection && selection.rangeCount > 0 ? selection.getRangeAt(0) : null;
+    const selectedText = range ? range.toString() : "";
     setHighlights((previous) => {
       const base = previous || {};
       if (color === "eraser") return withoutOverlap(base, start, end);
-      return addRange(base, color, start, end);
+      return addRange(base, color, start, end, selectedText);
     });
     if (color !== "eraser") setActiveColor(color);
     window.getSelection()?.removeAllRanges();
