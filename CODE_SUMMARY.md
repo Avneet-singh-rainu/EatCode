@@ -674,3 +674,18 @@ articles, HTML/TipTap articles, and reader notes):
   - `npm run build` passes.
 - No backend or schema changes — annotation JSON is stored as-is.
 - No browser testing per project convention; owner verifies locally.
+
+## 2026-12-13 - Smaller sidebar fonts + better readability
+
+- `client/src/components/TrackDocs.jsx` — Reduced sidebar font sizes across the board:
+  - Container: added `text-sm` base
+  - Count badge: `text-[0.75rem]` → `text-[0.6875rem]`
+  - Shortcut buttons (?, ×, «): `text-[0.75rem]` → `text-[0.6875rem]`
+  - Search input: `text-[0.9375rem]` → `text-[0.875rem]`
+  - Group header: `text-[0.875rem]` → `text-[0.8125rem]`
+  - Group count badge: `text-[0.75rem]` → `text-[0.6875rem]`
+  - Guide item title: `text-[0.9375rem]` → `text-[0.875rem]` with `leading-relaxed` (was `leading-snug`)
+  - Continue reading item: `text-[0.8125rem]` → `text-[0.75rem]`
+  - Index number: `text-[0.75rem]` → `text-[0.6875rem]`
+- `npm run build` passes.
+- No browser testing per project convention; owner verifies locally at http://localhost:5173/topics/agentic%20ai.

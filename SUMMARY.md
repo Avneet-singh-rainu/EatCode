@@ -500,3 +500,8 @@
 
 - `client/src/components/MarkdownContent.jsx`: highlights are now stored as word text (`{ text: "highlighted words", ... }`) instead of brittle character offsets. On page load, `findTextRanges` searches the article text for the stored words and highlights every occurrence, so highlights survive article edits, reflows, and text shifts. Falls back to character offsets for old saved data or when the words no longer match.
 - `npm run build` passes.
+
+## 2026-12-13 - Smaller sidebar fonts + better readability
+
+- `client/src/components/TrackDocs.jsx`: sidebar font sizes reduced throughout (count badges, shortcut buttons, search input, group headers, guide item titles, continue reading items, index numbers). Added `leading-relaxed` to guide item titles for better readability. Base `text-sm` applied to sidebar container.
+- `npm run build` passes.
