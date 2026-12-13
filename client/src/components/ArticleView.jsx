@@ -494,7 +494,7 @@ const ArticleView = ({ data, bookmarked, onToggleBookmark }) => {
   return (
     <div
       ref={cardRef}
-      className="relative bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg p-4 sm:p-6 lg:p-4 lg:overflow-y-auto lg:min-h-0"
+      className="relative bg-white dark:bg-slate-900 rounded-lg p-4 sm:p-6 lg:p-4 lg:overflow-y-auto lg:min-h-0"
     >
       {hasProgress && (
         <div
