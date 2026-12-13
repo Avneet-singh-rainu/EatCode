@@ -4,6 +4,7 @@ import { Link, NavLink, useNavigate } from "react-router-dom";
 import { useSelector, useDispatch } from "react-redux";
 import { logOut } from "../store/userSlice";
 import { useTheme } from "../hooks/useTheme";
+import { SITE } from "../config/site";
 import MenuIcon from "@mui/icons-material/Menu";
 import CloseIcon from "@mui/icons-material/Close";
 import DarkModeIcon from "@mui/icons-material/DarkMode";
@@ -86,9 +87,14 @@ const Navbar = () => {
     >
       <div className="w-full px-4 h-14 flex items-center justify-between gap-4">
         <Link to="/" className="flex items-center gap-2 shrink-0">
-          <span className="w-8 h-8 rounded-lg bg-emerald-600 flex items-center justify-center text-white text-sm font-bold">
-            {"</>"}
-          </span>
+          <img
+            src={SITE.logo}
+            alt={SITE.logoAlt}
+            className="w-8 h-8 rounded-lg object-cover"
+            onError={(e) => {
+              e.target.src = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%2310b981' rx='6'/%3E%3Ctext x='16' y='22' font-family='Arial' font-size='20' font-weight='bold' fill='white' text-anchor='middle'%3E%3C/text%3E%3C/svg%3E";
+            }}
+          />
           <span className="text-emerald-700 dark:text-emerald-300 font-bold">
             EatCode
           </span>
