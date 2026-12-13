@@ -1109,7 +1109,7 @@ function convertHtmlNode(node, images, inPre) {
           src={resolveHtmlImg(node.getAttribute("src"), images)}
           alt={node.getAttribute("alt") || "diagram"}
           loading="lazy"
-          className="my-4 w-full rounded-lg border border-slate-200 dark:border-slate-800"
+          className="my-4 max-w-full max-h-[60vh] w-auto h-auto rounded-lg border border-slate-200 dark:border-slate-800"
         />
       );
     case "HR":
@@ -1536,7 +1536,7 @@ const MarkdownContent = ({
             src={resolved}
             alt={alt || "diagram"}
             loading="lazy"
-            className="my-4 w-full rounded-lg border border-slate-200 dark:border-slate-800"
+            className="my-4 max-w-full max-h-[60vh] w-auto h-auto rounded-lg border border-slate-200 dark:border-slate-800"
           />
         );
       },

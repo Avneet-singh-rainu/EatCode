@@ -636,7 +636,7 @@ const ArticleView = ({ data, bookmarked, onToggleBookmark }) => {
                 <img
                   src={src}
                   alt={`${data.title} diagram ${i + 1}`}
-                  className="rounded-lg border border-slate-200 dark:border-slate-800 w-full"
+                  className="max-w-full max-h-[60vh] w-auto h-auto rounded-lg border border-slate-200 dark:border-slate-800"
                   loading="lazy"
                 />
                 <figcaption className="text-xs text-slate-500 dark:text-slate-400 mt-1 text-center">

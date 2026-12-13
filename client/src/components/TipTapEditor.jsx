@@ -216,6 +216,70 @@ const TipTapEditor = ({ initialContent = "", onChange, onAddImages }) => {
   const chain = () => editor.chain().focus();
   const is = (...args) => editor.isActive(...args);
 
+  // Make images in the editor resizable via a bottom-right drag handle.
+  const editorContentRef = useRef(null);
+  useEffect(() => {
+    if (!editor || !editorContentRef.current) return undefined;
+
+    let resizeTarget = null;
+    let startX = 0;
+    let startWidth = 0;
+
+    const wrapImages = () => {
+      editorContentRef.current.querySelectorAll("img:not([data-resize-wrapped])").forEach((img) => {
+        img.setAttribute("data-resize-wrapped", "true");
+        const wrapper = document.createElement("div");
+        wrapper.className = "image-resize-wrapper";
+        img.parentNode.insertBefore(wrapper, img);
+        wrapper.appendChild(img);
+
+        const handle = document.createElement("div");
+        handle.className = "image-resize-handle";
+        wrapper.appendChild(handle);
+
+        handle.addEventListener("mousedown", (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          resizeTarget = img;
+          startX = e.clientX;
+          startWidth = img.clientWidth;
+          document.body.classList.add("image-resizing");
+          document.addEventListener("mousemove", onMouseMove);
+          document.addEventListener("mouseup", onMouseUp);
+        });
+      });
+    };
+
+    const onMouseMove = (e) => {
+      if (!resizeTarget) return;
+      const dx = e.clientX - startX;
+      const nextWidth = Math.max(100, startWidth + dx);
+      resizeTarget.style.width = `${nextWidth}px`;
+      editor.chain().focus().run();
+      editor
+        .chain()
+        .setImage({ src: resizeTarget.getAttribute("src"), width: nextWidth })
+        .run();
+    };
+
+    const onMouseUp = () => {
+      resizeTarget = null;
+      document.body.classList.remove("image-resizing");
+      document.removeEventListener("mousemove", onMouseMove);
+      document.removeEventListener("mouseup", onMouseUp);
+    };
+
+    editor.on("transaction", () => {
+      wrapImages();
+    });
+    wrapImages();
+
+    return () => {
+      document.removeEventListener("mousemove", onMouseMove);
+      document.removeEventListener("mouseup", onMouseUp);
+    };
+  }, [editor]);
+
   const setLink = () => {
     const previous = editor.getAttributes("link").href || "";
     const url = window.prompt("Link URL (empty to remove)", previous);
@@ -397,7 +461,7 @@ const TipTapEditor = ({ initialContent = "", onChange, onAddImages }) => {
         }}
       />
 
-      <EditorContent editor={editor} className="tiptap-editor" />
+      <EditorContent editor={editor} className="tiptap-editor" ref={editorContentRef} />
 
       <div className="flex items-center justify-between border-t border-slate-200 px-3 py-1.5 text-[11px] text-slate-400 dark:border-slate-800 dark:text-slate-500">
         <span>
