@@ -689,3 +689,16 @@ articles, HTML/TipTap articles, and reader notes):
   - Index number: `text-[0.75rem]` → `text-[0.6875rem]`
 - `npm run build` passes.
 - No browser testing per project convention; owner verifies locally at http://localhost:5173/topics/agentic%20ai.
+
+## 2026-12-13 - iOS-style minimal scrollbars
+
+- `client/src/index.css` — Replaced all scrollbar styles with iOS-style minimal scrollbars:
+  - Thin 6px track, hidden by default, appears on scroll/hover
+  - Rounded pill-shaped thumb with soft shadow
+  - Light mode: dark gray thumb on transparent track
+  - Dark mode: light gray thumb on transparent track
+  - Hover state slightly darkens/lightens the thumb
+  - Applies globally: sidebar, article card, code blocks, and any scrollable element
+  - Article body and article text keep `scrollbar-width: none` (clean flow, no scrollbar)
+- `npm run build` passes.
+- No browser testing per project convention; owner verifies locally at http://localhost:5173/topics/agentic%20ai

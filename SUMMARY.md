@@ -505,3 +505,8 @@
 
 - `client/src/components/TrackDocs.jsx`: sidebar font sizes reduced throughout (count badges, shortcut buttons, search input, group headers, guide item titles, continue reading items, index numbers). Added `leading-relaxed` to guide item titles for better readability. Base `text-sm` applied to sidebar container.
 - `npm run build` passes.
+
+## 2026-12-13 - iOS-style minimal scrollbars
+
+- `client/src/index.css`: thin 6px scrollbars with rounded pill thumbs, subtle hover state, light/dark variants. Applies globally to sidebar, article card, code blocks. Article body keeps no scrollbar.
+- `npm run build` passes.
