@@ -509,7 +509,8 @@ const TrackDocs = ({ groups = [], initialId = null }) => {
 
       <nav
         ref={navRef}
-        className="min-h-0 flex-1 overflow-y-auto px-2 py-2"
+        className="min-h-0 flex-1 overflow-y-auto px-2 py-2 pr-6 relative"
+        style={{ scrollbarGutter: "stable" }}
         aria-label="Guide topics"
       >
         {!query && continueItems.length > 0 && (
@@ -655,6 +656,16 @@ const TrackDocs = ({ groups = [], initialId = null }) => {
             );
           })
         )}
+        <div
+          role="separator"
+          aria-orientation="vertical"
+          aria-label="Drag to resize topics sidebar"
+          title="Drag to resize"
+          onPointerDown={startResize}
+          className="group absolute right-0 top-0 hidden h-full w-2 cursor-col-resize touch-none lg:block"
+        >
+          <span className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-1 h-full bg-slate-300/60 transition-colors group-hover:bg-emerald-500 dark:bg-slate-600/60 dark:group-hover:bg-emerald-500" />
+        </div>
       </nav>
     </div>
   );
@@ -691,16 +702,6 @@ const TrackDocs = ({ groups = [], initialId = null }) => {
         } ${mobileOpen ? "translate-x-0" : "-translate-x-full"}`}
       >
         {sidebar}
-        <div
-          role="separator"
-          aria-orientation="vertical"
-          aria-label="Drag to resize topics sidebar"
-          title="Drag to resize"
-          onPointerDown={startResize}
-          className="group absolute right-1 top-0 hidden h-full w-1 cursor-col-resize touch-none lg:block"
-        >
-          <span className="absolute right-1 top-1/2 h-12 w-1 -translate-y-1/2 rounded-full bg-slate-300/60 transition-colors group-hover:bg-emerald-500 dark:bg-slate-600/60 dark:group-hover:bg-emerald-500" />
-        </div>
       </aside>
 
       <div
