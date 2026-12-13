@@ -34,7 +34,7 @@ function isAdminUser(user) {
 }
 
 const linkClass = ({ isActive }) =>
-  `px-3 py-2 rounded-lg text-sm font-medium ${
+  `px-2.5 py-1.5 rounded-lg text-xs font-medium ${
     isActive
       ? "text-emerald-700 bg-emerald-100 dark:text-emerald-300 dark:bg-slate-800"
       : "text-slate-600 hover:text-slate-900 hover:bg-slate-200 dark:text-slate-300 dark:hover:text-white dark:hover:bg-slate-800"
@@ -90,12 +90,12 @@ const Navbar = () => {
           <img
             src={SITE.logo}
             alt={SITE.logoAlt}
-            className="w-8 h-8 rounded-lg object-cover"
+            className="w-6 h-6 rounded-lg object-cover"
             onError={(e) => {
               e.target.src = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%2310b981' rx='6'/%3E%3Ctext x='16' y='22' font-family='Arial' font-size='20' font-weight='bold' fill='white' text-anchor='middle'%3E%3C/text%3E%3C/svg%3E";
             }}
           />
-          <span className="text-emerald-700 dark:text-emerald-300 font-bold">
+          <span className="text-emerald-700 dark:text-emerald-300 font-bold text-sm">
             EatCode
           </span>
         </Link>
@@ -115,11 +115,11 @@ const Navbar = () => {
             onClick={openPalette}
             title="Search everything (Ctrl/⌘ K)"
             aria-label="Search everything"
-            className="hidden lg:flex items-center gap-2 rounded-lg border border-slate-200 px-2.5 py-1.5 text-sm text-slate-500 transition hover:bg-slate-200 hover:text-slate-900 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white"
+            className="hidden lg:flex items-center gap-2 rounded-lg border border-slate-200 px-2 py-1 text-xs text-slate-500 transition hover:bg-slate-200 hover:text-slate-900 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white"
           >
             <span aria-hidden="true">⌕</span>
             <span>Search</span>
-            <kbd className="rounded border border-slate-200 px-1 py-0.5 text-[10px] text-slate-400 dark:border-slate-600 dark:text-slate-500">
+            <kbd className="rounded border border-slate-200 px-0.5 py-0 text-[9px] text-slate-400 dark:border-slate-600 dark:text-slate-500">
               ⌘K
             </kbd>
           </button>
@@ -127,14 +127,14 @@ const Navbar = () => {
             onClick={() => go("/settings")}
             title="Settings"
             aria-label="Settings"
-            className="p-2 rounded-lg text-slate-500 hover:text-slate-900 hover:bg-slate-200 dark:text-slate-300 dark:hover:text-white dark:hover:bg-slate-800"
+            className="p-1.5 rounded-lg text-slate-500 hover:text-slate-900 hover:bg-slate-200 dark:text-slate-300 dark:hover:text-white dark:hover:bg-slate-800"
           >
             <SettingsIcon />
           </button>
           <button
             onClick={toggle}
             title={isDark ? "Switch to light mode" : "Switch to dark mode"}
-            className="p-2 rounded-lg text-slate-500 hover:text-slate-900 hover:bg-slate-200 dark:text-slate-300 dark:hover:text-white dark:hover:bg-slate-800"
+            className="p-1.5 rounded-lg text-slate-500 hover:text-slate-900 hover:bg-slate-200 dark:text-slate-300 dark:hover:text-white dark:hover:bg-slate-800"
           >
             {isDark ? <LightModeIcon /> : <DarkModeIcon />}
           </button>
@@ -143,7 +143,7 @@ const Navbar = () => {
               <button
                 onClick={() => setMenuOpen((o) => !o)}
                 title={user?.name}
-                className="w-8 h-8 rounded-full bg-emerald-700 flex items-center justify-center text-xs font-bold text-white"
+                className="w-6 h-6 rounded-full bg-emerald-700 flex items-center justify-center text-[10px] font-bold text-white"
               >
                 {initials(user?.name)}
               </button>
@@ -170,13 +170,13 @@ const Navbar = () => {
             <>
               <button
                 onClick={() => go("/login")}
-                className="text-sm px-3 py-2 rounded-lg text-slate-600 hover:text-slate-900 hover:bg-slate-200 dark:text-slate-300 dark:hover:text-white dark:hover:bg-slate-800"
+                className="text-xs px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-slate-900 hover:bg-slate-200 dark:text-slate-300 dark:hover:text-white dark:hover:bg-slate-800"
               >
                 Log in
               </button>
               <button
                 onClick={() => go("/signup")}
-                className="text-sm px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-semibold"
+                className="text-xs px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-semibold"
               >
                 Sign up
               </button>
@@ -189,23 +189,23 @@ const Navbar = () => {
           <button
             onClick={openPalette}
             aria-label="Search everything"
-            className="text-slate-500 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white p-2"
+            className="text-slate-500 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white p-1.5"
           >
-            <span aria-hidden="true" className="text-lg leading-none">
+            <span aria-hidden="true" className="text-base leading-none">
               ⌕
             </span>
           </button>
           <button
             onClick={toggle}
             aria-label="Toggle theme"
-            className="text-slate-500 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white p-2"
+            className="text-slate-500 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white p-1.5"
           >
             {isDark ? <LightModeIcon /> : <DarkModeIcon />}
           </button>
           <button
             onClick={() => setOpen((o) => !o)}
             aria-label="Toggle menu"
-            className="text-slate-500 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white p-2"
+            className="text-slate-500 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white p-1.5"
           >
             {open ? <CloseIcon /> : <MenuIcon />}
           </button>
@@ -214,7 +214,7 @@ const Navbar = () => {
 
       {/* Mobile panel */}
       {open && (
-        <nav className="md:hidden border-t border-slate-200 dark:border-slate-800 px-4 py-3 space-y-1">
+        <nav className="md:hidden border-t border-slate-200 dark:border-slate-800 px-4 py-2 space-y-1">
           {LINKS.map((l) => (
             <NavLink
               key={l.to}
