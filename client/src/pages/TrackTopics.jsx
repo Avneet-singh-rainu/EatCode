@@ -201,7 +201,7 @@ const TrackTopics = () => {
             <Link to="/topics" className="ec-track-back-link">← All learning tracks</Link>
           </header>
         )}
-        {!allArticles && (
+        {!loading && !allArticles && (
           <div className="ec-track-filters flex flex-col md:flex-row gap-2 mb-4">
             <input
               value={query}
@@ -346,7 +346,7 @@ const TrackTopics = () => {
           </>
         )}
       </div>
-    </div>
+    </main>
   );
 };
 
