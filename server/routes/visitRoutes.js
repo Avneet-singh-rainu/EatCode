@@ -2,7 +2,7 @@ const express = require("express");
 const crypto = require("crypto");
 const router = express.Router();
 const prisma = require("../utils/prisma");
-const { authMiddleware, adminMiddleware } = require("../utils/auth");
+const { authMiddleware, optionalAuthMiddleware, adminMiddleware } = require("../utils/auth");
 
 function today() {
   return new Date().toISOString().slice(0, 10);
@@ -46,7 +46,7 @@ router.get("/stats", authMiddleware, adminMiddleware, async (req, res) => {
 
     const [perDay, topPaths, topTracks, signups, totals] = await Promise.all([
       prisma.$queryRaw`
-        SELECT day, COUNT(*)::int AS views, COUNT(DISTINCT "ipHash")::int AS visitors
+        SELECT day, COUNT(*)::int AS views, COUNT(DISTINCT COALESCE("userId", "ipHash"))::int AS visitors,\n               COUNT(DISTINCT "userId")::int AS signedInVisitors,\n               COUNT(DISTINCT CASE WHEN "userId" IS NULL THEN "ipHash" END)::int AS anonymousVisitorDays
         FROM "Visit" WHERE day >= ${sinceDay}
         GROUP BY day ORDER BY day ASC`,
       prisma.$queryRaw`
@@ -67,7 +67,7 @@ router.get("/stats", authMiddleware, adminMiddleware, async (req, res) => {
         FROM "Visit" WHERE day >= ${sinceDay}`,
     ]);
 
-    res.json({ days, perDay, topPaths, topTracks, signups, totals: totals[0] });
+    res.json({\n      days,\n      perDay,\n      topPaths,\n      topTracks,\n      signups,\n      totals: totals[0],\n      metricDefinitions: {\n        views: "Recorded page-view beacons; reloads and repeat visits count again.",\n        visitors: "Distinct authenticated accounts plus anonymous daily IP hashes in the selected period.",\n        signups: "New User records created in the selected period.",\n      },\n    });
   } catch (e) {
     console.error("stats failed:", e.message);
     res.status(500).json({ message: "stats failed" });
