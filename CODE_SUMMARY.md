@@ -932,3 +932,34 @@ PR #26 (`feat/resizable-inline-edit`) carries these changes: https://github.com/
 - `client/src/index.css`
 - `SUMMARY.md`
 - `CODE_SUMMARY.md`
+
+
+## 2026-12-14 - Article Reading Experience v2
+
+### Changed files
+
+- `client/src/components/ArticleView.jsx`
+  - Replaced the heavy bordered/shadowed article card with a centered, responsive reading surface.
+  - Separated the title, tags and description from the compact article action toolbar.
+  - Kept admin edit, completion, bookmark and Zen controls wired to their existing handlers.
+  - Made the table of contents compact and collapsed by default; note instructions now use a quieter hint style.
+- `client/src/components/TrackDocs.jsx`
+  - Changed the default topic sidebar width from 420px to 272px and constrained the resize range to 230–320px (or 32% of the viewport), retaining persisted user widths through clamping.
+  - Preserved the fixed sidebar, mobile drawer, collapse/resize interactions, keyboard navigation and previous/next controls.
+- `client/src/hooks/useReaderSettings.js`
+  - Updated the sidebar reset default to 272px so Settings and the reader use the same baseline.
+- `client/src/index.css`
+  - Replaced the reader's card-heavy styling with a quiet documentation layout, centered 820px article measure, minimal sidebar rail and responsive mobile spacing.
+  - Added long-form paragraph rhythm and safe code/media overflow while preserving existing font, width, spacing, text alignment and Zen-mode selectors.
+
+### Behaviour preserved
+
+- Reading progress, draggable progress marker and resume jump.
+- Synced annotations, highlights, notes and DrawingBoard/SVG content.
+- Inline admin editing, bookmarks, completion and auto-complete.
+- TOC navigation, video/reference links, keyboard shortcuts, mobile sidebar and Zen mode.
+
+### Verification
+
+- Remote source changes committed to the feature branch.
+- Build and browser testing have not been run in this remote edit. Verify light/dark themes, narrow screens, sidebar resize/collapse, Zen mode, progress tracking and article interactions in the deploy preview.
