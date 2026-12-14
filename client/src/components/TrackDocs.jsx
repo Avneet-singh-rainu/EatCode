@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import ArticleView from "./ArticleView";
 import useBookmarks from "../hooks/useBookmarks";
 import fetchUserByid from "../utils/fetchUserById";
@@ -426,9 +426,9 @@ const TrackDocs = ({ groups = [], initialId = null, trackTitle = "", topicCount 
   const sidebar = (
     <div className="flex h-full min-h-0 flex-col pt-[4rem] text-sm lg:pt-0">
       <div className="shrink-0 border-b border-slate-200 px-3 pb-3 pt-3 dark:border-slate-700">
-        <a href="/topics" className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-700 transition hover:text-emerald-800 dark:text-emerald-400 dark:hover:text-emerald-300">
+        <Link to="/topics" className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-700 transition hover:text-emerald-800 dark:text-emerald-400 dark:hover:text-emerald-300">
           <span aria-hidden="true">←</span> All tracks
-        </a>
+        </Link>
         <h2 className="mt-2 truncate text-base font-bold capitalize leading-tight text-slate-900 dark:text-slate-100" title={trackTitle}>{trackTitle}</h2>
         <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">{topicCount} topics · {guideCount} guides</p>
       </div>
