@@ -27,7 +27,7 @@ router.post("/", async (req, res) => {
 });
 
 // Admin-only aggregate analytics. No visitor-level data is returned.
-router.get("/stats", require("../utils/auth").authMiddleware, require("../utils/auth").adminMiddleware, async (req, res) => {
+router.get("/stats", authMiddleware, adminMiddleware, async (req, res) => {
   try {
     const days = Math.min(Math.max(parseInt(req.query.days, 10) || 30, 1), 90);
     const since = new Date();
