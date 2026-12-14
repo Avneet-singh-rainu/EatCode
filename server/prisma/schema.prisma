@@ -55,12 +55,13 @@ model Completed {
 }
 
 model Visit {
-  id        String   @id @default(cuid())
-  path      String
-  day       String
-  ipHash    String
-  userId    String?
-  createdAt DateTime @default(now())
+  id               String   @id @default(cuid())
+  path             String
+  day              String
+  ipHash           String
+  userId           String?
+  identityVerified Boolean  @default(false)
+  createdAt        DateTime @default(now())
 
   @@index([day])
   @@index([path])
