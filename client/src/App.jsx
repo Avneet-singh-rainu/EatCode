@@ -25,7 +25,7 @@ const App = () => {
   useVisitBeacon();
   useZenMode();
   return (
-    <div className="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-200 min-h-screen min-w-full relative">
+    <div className="ec-app-shell min-h-screen min-w-full relative">
       <Navbar />
       <ScrollToTop />
       <div className="container min-w-full p-4">
