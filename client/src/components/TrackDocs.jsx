@@ -41,7 +41,7 @@ const readProgressFor = (id) => {
 // Docs layout for article tracks: organised, collapsible topic sidebar + article.
 // groups: [{ name, items: [{...article}] }]
 const clampWidth = (width) =>
-  Math.min(360, Math.max(280, Math.min(width, window.innerWidth * 0.32)));
+  Math.min(360, Math.max(280, Math.min(width, window.innerWidth * 0.34)));
 
 const SHORTCUTS = [
   ["J / K", "Next / previous guide"],
@@ -91,9 +91,9 @@ const TrackDocs = ({ groups = [], initialId = null, trackTitle = "", topicCount 
   const [sidebarWidth, setSidebarWidth] = useState(() => {
     try {
       const saved = Number(localStorage.getItem("eatcode-docs-sidebar-width"));
-      return clampWidth(Number.isFinite(saved) && saved > 0 ? saved : 310);
+      return clampWidth(Number.isFinite(saved) && saved > 0 ? saved : 320);
     } catch {
-      return clampWidth(310);
+      return clampWidth(320);
     }
   });
   // Desktop users can fold the sidebar away; the choice is remembered.
@@ -130,10 +130,12 @@ const TrackDocs = ({ groups = [], initialId = null, trackTitle = "", topicCount 
 
   // Every group starts collapsed unless the reader expanded it before. Tap a
   // group name to toggle it.
+  // Accordion navigation: only one topic can be expanded at a time.
   const [openGroups, setOpenGroups] = useState(() => {
     try {
       const raw = JSON.parse(localStorage.getItem(GROUPS_KEY) || "[]");
-      return new Set(Array.isArray(raw) ? raw : []);
+      const lastOpen = Array.isArray(raw) ? raw[raw.length - 1] : null;
+      return new Set(lastOpen ? [lastOpen] : []);
     } catch {
       return new Set();
     }
@@ -242,12 +244,11 @@ const TrackDocs = ({ groups = [], initialId = null, trackTitle = "", topicCount 
   useEffect(() => {
     const groupName = selected?.group;
     if (!groupName) return;
-    setOpenGroups((previous) => {
-      if (previous.has(groupName)) return previous;
-      const next = new Set(previous);
-      next.add(groupName);
-      return next;
-    });
+    setOpenGroups((previous) =>
+      previous.size === 1 && previous.has(groupName)
+        ? previous
+        : new Set([groupName])
+    );
   }, [selected?.group]);
 
   const visibleGroups = useMemo(() => {
@@ -274,12 +275,9 @@ const TrackDocs = ({ groups = [], initialId = null, trackTitle = "", topicCount 
     : 0;
 
   const toggleGroup = (name) => {
-    setOpenGroups((previous) => {
-      const next = new Set(previous);
-      if (next.has(name)) next.delete(name);
-      else next.add(name);
-      return next;
-    });
+    setOpenGroups((previous) =>
+      previous.has(name) ? new Set() : new Set([name])
+    );
   };
 
   const choose = (id) => {
@@ -674,8 +672,8 @@ const TrackDocs = ({ groups = [], initialId = null, trackTitle = "", topicCount 
 
       <div
         data-docs-main
-        className="ec-reader-main min-w-0 flex-1"
-        style={{ marginLeft: !collapsed ? `${sidebarWidth}px` : 0 }}
+        className="ec-reader-main min-w-0"
+        style={{ "--reader-sidebar-width": collapsed ? "0px" : `${sidebarWidth}px` }}
       >
         {collapsed && (
           <button
