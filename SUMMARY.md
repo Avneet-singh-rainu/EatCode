@@ -616,3 +616,18 @@
 - `client/src/components/Navbar.jsx` - responsive navigation layout and interaction polish
 - `client/src/index.css` - navbar tokens, states, dropdown and mobile panel styling
 - `SUMMARY.md`, `CODE_SUMMARY.md` - change log and implementation notes
+
+
+## 2026-12-14 - Modern UI redesign: home dashboard
+
+- Rebuilt the Home page around a responsive learning-focused hero, compact library statistics, a continue-learning panel and a learning-path card grid.
+- Kept the existing track/topic/user data sources and completion lookup. Continue learning still opens the same next incomplete topic and preserves the topic object in router state.
+- Added loading skeletons and an empty state for the learning-path list.
+- Applied the shared semantic design tokens for light/dark themes and added mobile/tablet layouts, visible keyboard focus and reduced-motion handling.
+- Build and browser verification have not been run in this remote edit.
+
+### Files changed
+
+- `client/src/pages/Home.jsx` - home dashboard structure and existing data behaviour
+- `client/src/index.css` - home layout, responsive cards, hero and theme styling
+- `SUMMARY.md`, `CODE_SUMMARY.md` - implementation notes
