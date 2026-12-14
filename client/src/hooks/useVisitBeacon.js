@@ -2,32 +2,32 @@ import { useEffect } from "react";
 import { useLocation } from "react-router-dom";
 import { API_BASE } from "../utils/apiBase";
 
-function readUserId() {
+function readToken() {
   try {
-    const raw = sessionStorage.getItem("user");
-    if (!raw) return null;
-    const u = JSON.parse(raw);
-    return u?._id || u?.id || null;
+    return sessionStorage.getItem("token");
   } catch {
     return null;
   }
 }
 
-// Fire-and-forget page-view beacon. Public endpoint, no cookies, no UI.
+// Fire-and-forget page-view beacon. Admin pages are excluded from analytics.
 export default function useVisitBeacon() {
   const { pathname } = useLocation();
   useEffect(() => {
-    if (pathname.startsWith("/admin")) return; // keep stats free of own admin views
-    const body = JSON.stringify({ path: pathname, userId: readUserId() });
+    if (pathname.startsWith("/admin")) return;
+    const token = readToken();
     try {
       fetch(`${API_BASE}/api/visits`, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body,
+        headers: {
+          "Content-Type": "application/json",
+          ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        },
+        body: JSON.stringify({ path: pathname }),
         keepalive: true,
       }).catch(() => {});
     } catch {
-      // analytics must never break the app
+      // Analytics must never break the app.
     }
   }, [pathname]);
 }
