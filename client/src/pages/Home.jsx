@@ -16,12 +16,19 @@ function getStoredUser() {
 }
 
 function difficultyColor(d) {
-  if (d === "Easy") return "text-emerald-600 dark:text-emerald-400";
-  if (d === "Medium") return "text-amber-600 dark:text-amber-400";
-  return "text-rose-600 dark:text-rose-400";
+  if (d === "Easy") return "ec-difficulty-easy";
+  if (d === "Medium") return "ec-difficulty-medium";
+  return "ec-difficulty-hard";
 }
 
-// Home: bold hero + personal continue band + live tracks.
+function TrackMark({ name }) {
+  return (
+    <span className="ec-track-mark" aria-hidden="true">
+      {(name || "EC").slice(0, 2).toUpperCase()}
+    </span>
+  );
+}
+
 const Home = () => {
   const [tracks, setTracks] = useState([]);
   const [topics, setTopics] = useState([]);
@@ -61,72 +68,104 @@ const Home = () => {
   );
 
   const solved = completedIds.size;
-  const rate = topics.length > 0 ? Math.round((solved / topics.length) * 100) : 0;
+  const rate = topics.length > 0 ? Math.min(100, Math.round((solved / topics.length) * 100)) : 0;
 
-  const openTopic = (t) => {
+  const openTopic = (topic) => {
     navigate(
-      `/topics/${trackSlug(t.track)}/${topicSlug(t.name)}/${t._id || t.id}`,
-      { state: { data: t } }
+      `/topics/${trackSlug(topic.track)}/${topicSlug(topic.name)}/${topic._id || topic.id}`,
+      { state: { data: topic } }
     );
   };
 
   return (
-    <div className="w-full">
-      <div className="w-full max-w-4xl mx-auto bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-200 min-h-screen px-4">
-        {/* Hero */}
-        <section className="pt-16 pb-10 text-center">
-          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-emerald-700 dark:text-emerald-400 mb-4">
-            DSA · AI · Hands-on
-          </p>
-          <h1 className="text-5xl md:text-7xl font-extrabold leading-tight">
-            Learn by{" "}
-            <span className="bg-gradient-to-r from-emerald-600 to-teal-400 dark:from-emerald-400 dark:to-teal-300 bg-clip-text text-transparent">
-              solving
+    <main className="ec-home-page">
+      <div className="ec-home-container">
+        <section className="ec-home-hero">
+          <div className="ec-home-hero-copy">
+            <span className="ec-home-kicker">
+              <span className="ec-home-kicker-dot" />
+              A better way to learn
             </span>
-            ,<br />
-            not just reading.
-          </h1>
-          <p className="text-lg text-slate-600 dark:text-slate-300 mt-5 mb-8">
-            {loading
-              ? "Loading content..."
-              : `${topics.length} problems · ${topicCount} topics · ${tracks.length} tracks and growing.`}
-          </p>
-          <div className="flex justify-center gap-3">
-            <Link
-              to="/topics"
-              className="bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-3 px-7 rounded-full"
-            >
-              Start solving
-            </Link>
-            {!uid && (
-              <Link
-                to="/signup"
-                className="py-3 px-7 rounded-full font-bold border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-900"
-              >
-                Create account
+            <h1>
+              Build your skills.
+              <br />
+              <span>One problem at a time.</span>
+            </h1>
+            <p className="ec-home-intro">
+              Practical programming, data structures and algorithms — explained
+              clearly, then learned by doing.
+            </p>
+            <div className="ec-home-actions">
+              <Link to="/topics" className="ec-home-primary-action">
+                Explore learning paths <span aria-hidden="true">→</span>
               </Link>
-            )}
+              {!uid && (
+                <Link to="/signup" className="ec-home-secondary-action">
+                  Create a free account
+                </Link>
+              )}
+            </div>
+          </div>
+
+          <div className="ec-home-hero-art" aria-hidden="true">
+            <div className="ec-home-art-orbit ec-home-art-orbit-one" />
+            <div className="ec-home-art-orbit ec-home-art-orbit-two" />
+            <div className="ec-home-code-window">
+              <div className="ec-home-code-top">
+                <span /><span /><span />
+                <small>solution.java</small>
+              </div>
+              <div className="ec-home-code-lines">
+                <p><i>01</i><b>class</b> <strong>Solution</strong> {"{"}</p>
+                <p><i>02</i>  <b>public int</b> solve() {"{"}</p>
+                <p><i>03</i>    <em>return</em> <strong>practice</strong>();</p>
+                <p><i>04</i>  {"}"}</p>
+                <p><i>05</i>{"}"}</p>
+              </div>
+              <div className="ec-home-code-status">
+                <span className="ec-home-status-check">✓</span>
+                Keep learning. Keep building.
+              </div>
+            </div>
+            <span className="ec-home-art-chip ec-home-art-chip-top">Learn</span>
+            <span className="ec-home-art-chip ec-home-art-chip-bottom">Practice</span>
           </div>
         </section>
 
-        {/* Continue band */}
+        <section className="ec-home-stats" aria-label="Learning library statistics">
+          <div className="ec-home-stat">
+            <span className="ec-home-stat-value">{loading ? "—" : topics.length}</span>
+            <span className="ec-home-stat-label">Problems & articles</span>
+          </div>
+          <div className="ec-home-stat">
+            <span className="ec-home-stat-value">{loading ? "—" : topicCount}</span>
+            <span className="ec-home-stat-label">Topics</span>
+          </div>
+          <div className="ec-home-stat">
+            <span className="ec-home-stat-value">{loading ? "—" : tracks.length}</span>
+            <span className="ec-home-stat-label">Learning paths</span>
+          </div>
+          {uid && (
+            <div className="ec-home-stat">
+              <span className="ec-home-stat-value">{loading ? "—" : solved}</span>
+              <span className="ec-home-stat-label">Completed</span>
+            </div>
+          )}
+        </section>
+
         {!loading && upNext && (
-          <section className="mb-10 rounded-2xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-900 p-5 flex flex-wrap items-center gap-4">
-            <div className="flex-1 min-w-0">
-              <p className="text-xs font-semibold uppercase tracking-widest text-emerald-700 dark:text-emerald-400">
-                {solved > 0 ? "Pick up where you left off" : "Start here"}
-              </p>
-              <button
-                onClick={() => openTopic(upNext)}
-                className="text-lg font-bold text-left hover:underline truncate block w-full"
-              >
-                {upNext.title}
-              </button>
-              <p className="text-sm text-slate-500 dark:text-slate-400">
-                {upNext.track} · {upNext.name}
+          <section className="ec-home-continue">
+            <div className="ec-home-continue-icon" aria-hidden="true">↗</div>
+            <div className="ec-home-continue-copy">
+              <span className="ec-home-section-kicker">
+                {solved > 0 ? "Keep your momentum" : "A good place to start"}
+              </span>
+              <h2>{upNext.title}</h2>
+              <p>
+                {upNext.track} <span>·</span> {upNext.name}
                 {upNext.kind !== "article" && (
                   <>
-                    {" · "}
+                    <span>·</span>
                     <span className={difficultyColor(upNext.difficulty)}>
                       {upNext.difficulty}
                     </span>
@@ -134,72 +173,84 @@ const Home = () => {
                 )}
               </p>
               {uid && (
-                <div className="mt-2 h-1.5 rounded-full bg-emerald-200/60 dark:bg-slate-800 overflow-hidden">
-                  <div
-                    className="h-full rounded-full bg-emerald-500"
-                    style={{ width: `${rate}%` }}
-                  />
+                <div
+                  className="ec-home-progress"
+                  role="progressbar"
+                  aria-label="Overall completion"
+                  aria-valuemin={0}
+                  aria-valuemax={100}
+                  aria-valuenow={rate}
+                >
+                  <span style={{ width: `${rate}%` }} />
                 </div>
               )}
             </div>
             <button
+              type="button"
               onClick={() => openTopic(upNext)}
-              className="shrink-0 bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-2.5 px-6 rounded-full"
+              className="ec-home-continue-action"
             >
-              {upNext.kind === "article" ? "Read →" : "Solve →"}
+              {upNext.kind === "article" ? "Read article" : "Continue solving"}
+              <span aria-hidden="true">→</span>
             </button>
           </section>
         )}
 
-        {/* Tracks */}
-        <section className="pb-10">
-          <div className="flex items-baseline justify-between mb-2">
-            <h2 className="text-xl font-bold">Tracks</h2>
-            <Link
-              to="/topics"
-              className="text-sm text-emerald-700 dark:text-emerald-400 hover:underline"
-            >
-              View all →
+        <section className="ec-home-paths">
+          <div className="ec-home-section-header">
+            <div>
+              <span className="ec-home-section-kicker">Choose your direction</span>
+              <h2>Explore learning paths</h2>
+              <p>Pick a track and make steady progress at your own pace.</p>
+            </div>
+            <Link to="/topics" className="ec-home-view-all">
+              Browse all <span aria-hidden="true">→</span>
             </Link>
           </div>
+
           {loading ? (
-            <p className="text-slate-500 dark:text-slate-400 py-6 text-center">
-              Loading tracks...
-            </p>
-          ) : (
-            <div className="divide-y divide-slate-200 dark:divide-slate-800 border-y border-slate-200 dark:border-slate-800">
-              {tracks.map((t) => (
+            <div className="ec-home-track-grid" aria-label="Loading learning paths">
+              {[1, 2, 3].map((item) => (
+                <div className="ec-home-track-skeleton" key={item}>
+                  <span /><i /><i />
+                </div>
+              ))}
+            </div>
+          ) : tracks.length > 0 ? (
+            <div className="ec-home-track-grid">
+              {tracks.map((track) => (
                 <Link
-                  key={t.track}
-                  to={`/topics/${t.track.toLowerCase()}`}
-                  className="flex items-center gap-4 py-3 hover:bg-slate-100 dark:hover:bg-slate-900 px-2 rounded"
+                  key={track.track}
+                  to={`/topics/${trackSlug(track.track)}`}
+                  className="ec-home-track-card"
                 >
-                  <span className="w-9 h-9 rounded-lg bg-emerald-600 flex items-center justify-center text-sm font-bold text-white shrink-0">
-                    {t.track.slice(0, 2).toUpperCase()}
-                  </span>
-                  <span className="min-w-0 flex-1">
-                    <span className="block font-semibold">{t.track}</span>
-                    <span className="block text-xs text-slate-500 dark:text-slate-400">
-                      {t.topics} topic{t.topics !== 1 ? "s" : ""} · {t.problems}{" "}
-                      problem{t.problems !== 1 ? "s" : ""}
-                    </span>
-                  </span>
-                  <span className="text-slate-400 dark:text-slate-500 shrink-0">
-                    →
-                  </span>
+                  <div className="ec-home-track-card-top">
+                    <TrackMark name={track.track} />
+                    <span className="ec-home-track-arrow" aria-hidden="true">↗</span>
+                  </div>
+                  <h3>{track.track}</h3>
+                  <p>
+                    {track.topics} topic{track.topics !== 1 ? "s" : ""}
+                    <span>·</span>
+                    {track.problems} problem{track.problems !== 1 ? "s" : ""}
+                  </p>
                 </Link>
               ))}
+            </div>
+          ) : (
+            <div className="ec-home-empty">
+              <p>No learning paths are available right now.</p>
+              <Link to="/topics">Visit Explore</Link>
             </div>
           )}
         </section>
 
-        <footer className="py-6 text-center">
-          <p className="text-sm text-slate-500 dark:text-slate-400">
-            &copy; 2024 EatCode. All rights reserved.
-          </p>
+        <footer className="ec-home-footer">
+          <span>EatCode</span>
+          <span>Learn with intent. Improve with practice.</span>
         </footer>
       </div>
-    </div>
+    </main>
   );
 };
 
