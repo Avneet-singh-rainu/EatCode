@@ -112,13 +112,18 @@ const ArticleView = ({ data: initialData, bookmarked, onToggleBookmark }) => {
   const { settings: readerSettings } = useReaderSettings();
   const autoDoneRef = useRef(false);
   const setDoneStateRef = useRef(null);
-  const [toc, setToc] = useState([]);
-  const tocArticleKeyRef = useRef(key);
+  const [tocState, setTocState] = useState({ articleKey: key, headings: [] });
   const [rulerY, setRulerY] = useState(null);
-  const handleHeadings = useCallback((next) => setToc(next), []);
+  const handleHeadings = useCallback(
+    (headings) => setTocState({ articleKey: key, headings }),
+    [key]
+  );
   const tocItems = useMemo(
-    () => toc.filter((heading) => heading.level >= 2),
-    [toc]
+    () =>
+      (tocState.articleKey === key ? tocState.headings : []).filter(
+        (heading) => heading.level >= 2
+      ),
+    [tocState, key]
   );
 
   // Articles reuse the same completion list as problems, so a finished read
@@ -394,12 +399,6 @@ const ArticleView = ({ data: initialData, bookmarked, onToggleBookmark }) => {
     setMarkerOffscreen(false);
     setResumeReady(false);
     setRulerY(null);
-    // Do not clear the TOC on the initial mount: MarkdownContent may have
-    // already reported its headings in the same commit's passive effects.
-    if (tocArticleKeyRef.current !== key) {
-      tocArticleKeyRef.current = key;
-      setToc([]);
-    }
     autoDoneRef.current = false;
   }, [key]);
 
