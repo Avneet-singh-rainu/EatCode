@@ -585,3 +585,19 @@
 - Article H1/H2 now use Source Serif 4 with stronger scale, weight and spacing; H3/H4 use Inter for clear subsection scanning. Body text continues to use the selected reader font (Merriweather by default).
 - Applied matching heading families in the TipTap editor so authoring preview aligns with published articles.
 - Build and browser verification pending.
+
+
+## 2026-12-14 - Modern UI redesign: shared design system
+
+- Established shared light/dark design tokens for page backgrounds, surfaces, borders, text, accent, focus rings, shadows and radii.
+- Added reusable primitives for cards, interactive cards, page containers, section headings, labels, inputs and button variants.
+- Added accessible focus-visible styling, text selection styling and reduced-motion handling.
+- Updated the application root to use the shared shell class. Existing screens retain their current markup and behaviour; later redesign phases will progressively adopt the new primitives.
+- Build and browser verification pending; inspect both themes in the Netlify deploy preview.
+
+### Files changed
+
+- `client/src/index.css` - shared design tokens and reusable UI primitives
+- `client/src/App.jsx` - applies the shared application shell
+- `SUMMARY.md` - overall change log
+- `CODE_SUMMARY.md` - implementation notes
