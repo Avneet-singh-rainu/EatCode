@@ -2351,3 +2351,38 @@ body {
     padding-inline: clamp(1.25rem, 2.2vw, 2.5rem);
   }
 }
+
+
+/* Reader visual reset: use one clean canvas and avoid nested card borders. */
+.ec-reader-layout,
+.ec-reader-main,
+.ec-article-surface,
+.ec-reader-sidebar {
+  background: #fff !important;
+}
+.ec-reader-sidebar {
+  border: 0 !important;
+  border-right: 1px solid #e5e7eb !important;
+  box-shadow: none !important;
+}
+.ec-reader-main { padding-top: 1.25rem; }
+.ec-article-reading-grid { max-width: none; }
+.ec-article-reading-grid.has-toc {
+  grid-template-columns: minmax(0, 1fr) 210px;
+  column-gap: clamp(1.5rem, 2vw, 2.25rem);
+}
+.ec-article-surface { padding-inline: clamp(1.25rem, 2.5vw, 2.75rem); }
+.ec-article-toc-rail { padding-top: 1.25rem; }
+.ec-reader-sidebar nav[aria-label="Guide topics"] section > button,
+.ec-reader-sidebar nav[aria-label="Guide topics"] [data-guide-id] {
+  border: 0 !important;
+  box-shadow: none !important;
+}
+@media (max-width: 1399px) {
+  .ec-article-reading-grid.has-toc { grid-template-columns: minmax(0, 1fr); }
+}
+.dark .ec-reader-layout,
+.dark .ec-reader-main,
+.dark .ec-article-surface,
+.dark .ec-reader-sidebar { background: #0f172a !important; }
+.dark .ec-reader-sidebar { border-right-color: #334155 !important; }
