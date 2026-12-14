@@ -1896,3 +1896,87 @@ body {
     animation-duration: 0.01ms !important;
   }
 }
+
+
+/* Article reader and topic sidebar redesign */
+.ec-reader-layout {
+  color: var(--ec-text);
+}
+.ec-reader-sidebar {
+  border: 1px solid var(--ec-border);
+  border-radius: var(--ec-radius-xl);
+  background: var(--ec-surface);
+  box-shadow: var(--ec-shadow-card);
+}
+.ec-reader-sidebar [data-docs-chrome] {
+  border-color: var(--ec-border);
+  background: var(--ec-surface);
+  color: var(--ec-text-secondary);
+}
+.ec-reader-sidebar input,
+.ec-reader-sidebar select {
+  border-color: var(--ec-border);
+  border-radius: var(--ec-radius-md);
+  background: var(--ec-surface-muted);
+  color: var(--ec-text);
+}
+.ec-reader-sidebar input:focus,
+.ec-reader-sidebar select:focus {
+  border-color: var(--ec-accent);
+  outline: none;
+  box-shadow: 0 0 0 3px var(--ec-focus);
+}
+.ec-reader-sidebar button:focus-visible,
+.ec-reader-layout nav button:focus-visible {
+  outline: 3px solid var(--ec-focus);
+  outline-offset: 2px;
+}
+.ec-reader-main {
+  min-width: 0;
+}
+.ec-article-surface {
+  border-color: var(--ec-border);
+  border-radius: var(--ec-radius-xl);
+  background: var(--ec-surface);
+  color: var(--ec-text);
+  box-shadow: var(--ec-shadow-card);
+}
+.ec-article-surface > div:first-of-type h1 {
+  color: var(--ec-text);
+  letter-spacing: -0.04em;
+  line-height: 1.2;
+}
+.ec-reader-main > nav[aria-label="Guide navigation"] button {
+  min-height: 2.9rem;
+  border-color: var(--ec-border);
+  border-radius: var(--ec-radius-md);
+  background: var(--ec-surface);
+  color: var(--ec-text-secondary);
+  box-shadow: var(--ec-shadow-sm);
+}
+.ec-reader-main > nav[aria-label="Guide navigation"] button:not(:disabled):hover {
+  border-color: var(--ec-accent);
+  background: var(--ec-accent-soft);
+  color: var(--ec-accent);
+}
+@media (min-width: 1024px) {
+  .ec-reader-layout { gap: 1.25rem; }
+  .ec-reader-sidebar { border-radius: var(--ec-radius-lg); }
+  .ec-reader-main { padding-block: 0.25rem; }
+}
+@media (max-width: 1023px) {
+  .ec-reader-sidebar {
+    border: 0;
+    border-radius: 0;
+    background: var(--ec-surface);
+  }
+  .ec-article-surface { padding: 1.15rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ec-reader-layout *,
+  .ec-reader-layout *::before,
+  .ec-reader-layout *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}
