@@ -170,6 +170,20 @@ const TrackTopics = () => {
   const allArticles =
     topics.length > 0 &&
     topics.every((t) => (t.kind || "problem") === "article");
+  const displayTrack = topics[0]?.track || track || "Learning track";
+  const trackDescription = allArticles
+    ? `Read structured ${displayTrack} guides and tutorials on EatCode.`
+    : `Explore ${topics.length} ${displayTrack} coding problems, practise core concepts and improve your problem-solving skills.`;
+  usePageSeo({
+    title: `${displayTrack} ${allArticles ? "Guides and Tutorials" : "Problems and Practice"}`,
+    description: trackDescription,
+    structuredData: {
+      "@context": "https://schema.org",
+      "@type": "CollectionPage",
+      name: `${displayTrack} learning path`,
+      description: trackDescription,
+    },
+  });
 
   const openItem = (groupName, item) => {
     const id = item._id || item.id;
