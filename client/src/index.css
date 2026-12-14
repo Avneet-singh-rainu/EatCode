@@ -3424,3 +3424,20 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .ec-track-loading { animation: none; }
 }
+
+
+/* The docs reader must not inherit the 76rem content cap used by problem tracks. */
+.ec-track-page > .ec-track-docs-shell {
+  width: 100%;
+  max-width: none;
+  margin-inline: 0;
+  padding-inline: 0;
+}
+@media (min-width: 1024px) {
+  .ec-reader-layout {
+    grid-template-columns: var(--sidebar-w) minmax(0, 1fr);
+  }
+  .ec-reader-layout.is-sidebar-collapsed {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
