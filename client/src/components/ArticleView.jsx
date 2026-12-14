@@ -617,7 +617,6 @@ const ArticleView = ({ data: initialData, bookmarked, onToggleBookmark }) => {
             <span aria-hidden="true">⤢</span>
           </button>
         </div>
-        </div>
       </header>
 
       {data.content && (
