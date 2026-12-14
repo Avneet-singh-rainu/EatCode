@@ -1303,28 +1303,44 @@ const MarkdownContent = ({
     );
   }, [noteList, setNotes, storageKey]);
 
-  // Give every heading a stable id and report the outline to the parent, which
-  // renders the "On this page" table of contents. Runs after each render since
-  // react-markdown rebuilds the nodes when the article content changes.
+  // Build the TOC after the rendered DOM is ready, and keep it in sync
+  // if markdown/HTML rendering inserts or changes headings asynchronously.
   useEffect(() => {
-    if (!onHeadings) return;
+    if (!onHeadings) return undefined;
     const root = contentRef.current;
-    if (!root) return;
-    const used = new Set();
-    const headings = [];
-    root.querySelectorAll("h1, h2, h3, h4").forEach((node) => {
-      if (node.closest("[data-note-ui]")) return;
-      const text = (node.textContent || "").replace(/\s+/g, " ").trim();
-      if (!text) return;
-      const base = headingSlug(text);
-      let id = base;
-      let suffix = 2;
-      while (used.has(id)) id = `${base}-${suffix++}`;
-      used.add(id);
-      if (node.id !== id) node.id = id;
-      headings.push({ id, text, level: Number(node.tagName.slice(1)) });
-    });
-    onHeadings(headings);
+    if (!root) {
+      onHeadings([]);
+      return undefined;
+    }
+    let frame = 0;
+    const report = () => {
+      const used = new Set();
+      const headings = [];
+      root.querySelectorAll("h1, h2, h3, h4").forEach((node) => {
+        if (node.closest("[data-note-ui]")) return;
+        const text = (node.textContent || "").replace(/\\s+/g, " ").trim();
+        if (!text) return;
+        const base = headingSlug(text);
+        let id = base;
+        let suffix = 2;
+        while (used.has(id)) id = `${base}-${suffix++}`;
+        used.add(id);
+        if (node.id !== id) node.id = id;
+        headings.push({ id, text, level: Number(node.tagName.slice(1)) });
+      });
+      onHeadings(headings);
+    };
+    const scheduleReport = () => {
+      if (frame) window.cancelAnimationFrame(frame);
+      frame = window.requestAnimationFrame(report);
+    };
+    scheduleReport();
+    const observer = new MutationObserver(scheduleReport);
+    observer.observe(root, { childList: true, subtree: true, characterData: true });
+    return () => {
+      if (frame) window.cancelAnimationFrame(frame);
+      observer.disconnect();
+    };
   }, [content, onHeadings]);
 
   const [popover, setPopover] = useState(null);
