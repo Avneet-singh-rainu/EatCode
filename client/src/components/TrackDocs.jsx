@@ -704,6 +704,7 @@ const TrackDocs = ({ groups = [], initialId = null }) => {
       </aside>
 
       <div
+        data-docs-main
         className="min-w-0 flex-1"
         style={{ marginLeft: !collapsed ? `${sidebarWidth}px` : 0 }}
       >
