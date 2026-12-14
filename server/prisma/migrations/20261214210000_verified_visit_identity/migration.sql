@@ -1,0 +1,2 @@
+ALTER TABLE "Visit"
+ADD COLUMN "identityVerified" BOOLEAN NOT NULL DEFAULT false;
