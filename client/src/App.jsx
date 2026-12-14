@@ -1,6 +1,7 @@
 import "./index.css";
 import { Suspense } from "react";
 import Navbar from "./components/Navbar";
+import Footer from "./components/Footer";
 import { Routes, Route } from "react-router-dom";
 import Home from "./pages/Home";
 import Topics from "./pages/Topics";
@@ -25,10 +26,10 @@ const App = () => {
   useVisitBeacon();
   useZenMode();
   return (
-    <div className="ec-app-shell min-h-screen min-w-full relative">
+    <div className="ec-app-shell flex min-h-screen min-w-full flex-col relative">
       <Navbar />
       <ScrollToTop />
-      <div className="container min-w-full p-4">
+      <div className="container min-w-full flex-1 p-4">
         <Suspense fallback={<div>...loading your content</div>}>
           <Routes>
             <Route path="/" element={<Home />} />
@@ -54,6 +55,7 @@ const App = () => {
           </Routes>
         </Suspense>
       </div>
+      <Footer />
       <CommandPalette />
       <Toaster />
     </div>
