@@ -831,3 +831,25 @@ PR #26 (`feat/resizable-inline-edit`) carries these changes: https://github.com/
 - `client/src/App.jsx`
 - `SUMMARY.md`
 - `CODE_SUMMARY.md`
+
+
+## 2026-12-14 - Responsive application navbar
+
+- `client/src/components/Navbar.jsx`
+  - Updated the header to a 56px layout with a compact EatCode wordmark and semantic design-system colours.
+  - Replaced the old text links with active-route pills; the Topics destination is presented as Explore while retaining the same `/topics` route.
+  - Refined search, settings, theme, login/signup and account controls for desktop.
+  - Added an account dropdown heading, consistent menu rows and clearer logout hover treatment.
+  - Rebuilt the mobile menu as a vertical navigation panel with larger touch targets and matching authentication actions.
+  - Preserved Redux logout, navigation destinations, theme toggle, admin-only link and `eatcode:palette-open` event. Added Escape-to-close and `aria-expanded` state.
+- `client/src/index.css`
+  - Added responsive navbar styles using the shared `--ec-*` tokens for both themes.
+  - Added active/hover/focus states, dropdown shadow, mobile panel styling and reduced-motion handling.
+- Verification: source edits committed remotely; no local build or browser test has been run.
+
+### Files changed
+
+- `client/src/components/Navbar.jsx`
+- `client/src/index.css`
+- `SUMMARY.md`
+- `CODE_SUMMARY.md`
