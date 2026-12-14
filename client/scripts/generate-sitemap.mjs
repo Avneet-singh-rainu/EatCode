@@ -1,5 +1,5 @@
 import { mkdir, writeFile } from "node:fs/promises";
-import { dirname, resolve } from "node:path";
+import { resolve } from "node:path";
 
 const rawSiteUrl =
   process.env.VITE_SITE_URL ||
@@ -44,10 +44,10 @@ try {
     const track = item?.track;
     const id = item?._id || item?.id;
     if (!track) continue;
-    const trackPath = `/topics/${trackSlug(track)}`;
+    const trackPath = `/topics/${encodeURIComponent(trackSlug(track))}`;
     paths.add(trackPath);
     if (id) {
-      paths.add(`${trackPath}/${topicSlug(item.name)}/${encodeURIComponent(String(id))}`);
+      paths.add(`${trackPath}/${encodeURIComponent(topicSlug(item.name))}/${encodeURIComponent(String(id))}`);
     }
   }
   console.log(`[seo] Added ${topics.length} public topic URLs to the sitemap.`);
