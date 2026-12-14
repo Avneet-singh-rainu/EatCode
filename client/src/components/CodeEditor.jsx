@@ -106,7 +106,37 @@ function CodeEditor() {
   // Progress tracking (replaces the old per-topic list page)
   const [isSaved, setIsSaved] = useState(false);
   const [isDone, setIsDone] = useState(false);
-  const pid = data?._id || data?.id;\n  const seoDescription = String(\n    data?.description || data?.statement || data?.content ||\n    `Practise ${data?.title || "coding problems"} with explanations and code examples on EatCode.`\n  ).replace(/[#>*_`\\[\\]()]/g, " ").replace(/\\s+/g, " ").trim().slice(0, 160);\n  const isArticle = (data?.kind || "problem") === "article";\n  usePageSeo({\n    title: data?.title\n      ? `${data.title} ${isArticle ? "Guide" : "Coding Problem"}`\n      : "Coding Problems and Practice",\n    description: seoDescription,\n    type: isArticle ? "article" : "website",\n    indexable: Boolean(data) && !loadingProblem,\n    structuredData: data\n      ? {\n          "@context": "https://schema.org",\n          "@type": isArticle ? "Article" : "LearningResource",\n          headline: data.title,\n          name: data.title,\n          description: seoDescription,\n          learningResourceType: isArticle ? "Programming guide" : "Coding problem",\n          ...(data.difficulty ? { educationalLevel: data.difficulty } : {}),\n        }\n      : null,\n  });
+  const pid = data?._id || data?.id;
+  const seoDescription = String(
+    data?.description ||
+      data?.statement ||
+      data?.content ||
+      `Practise ${data?.title || "coding problems"} with explanations and code examples on EatCode.`
+  )
+    .replace(/[#>*_`\[\]()]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim()
+    .slice(0, 160);
+  const isArticle = (data?.kind || "problem") === "article";
+  usePageSeo({
+    title: data?.title
+      ? `${data.title} ${isArticle ? "Guide" : "Coding Problem"}`
+      : "Coding Problems and Practice",
+    description: seoDescription,
+    type: isArticle ? "article" : "website",
+    indexable: Boolean(data) && !loadingProblem,
+    structuredData: data
+      ? {
+          "@context": "https://schema.org",
+          "@type": isArticle ? "Article" : "LearningResource",
+          headline: data.title,
+          name: data.title,
+          description: seoDescription,
+          learningResourceType: isArticle ? "Programming guide" : "Coding problem",
+          ...(data.difficulty ? { educationalLevel: data.difficulty } : {}),
+        }
+      : null,
+  });
   const storedUid = getStoredUser();
   const myId = storedUid?._id || storedUid?.id;
 
