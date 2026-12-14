@@ -278,25 +278,31 @@ const Settings = () => {
           </div>
 
           <div className="mt-4 rounded-lg border border-slate-200 bg-slate-50 p-4 dark:border-slate-700 dark:bg-slate-950">
-            <div
-              className="markdown-body reader-surface font-reading text-slate-700 dark:text-slate-200"
-              style={{
-                lineHeight: LINE_SPACING_VALUES[settings.lineSpacing],
-                textAlign: settings.textAlign,
-                hyphens: settings.hyphenate ? "auto" : "none",
-              }}
-            >
-              <h3 className="mb-1.5 text-lg font-semibold text-slate-900 dark:text-white">
-                Heading preview
-              </h3>
-              <p className="text-base">
-                Preview: this paragraph uses the article typeface and line
-                spacing you picked. <span className="ink-blue">Blue words</span>{" "}
-                and <span className="ink-rose">rose words</span> stay crisp, and{" "}
-                <mark className="hl-yellow">highlighted text</mark> keeps its
-                contrast. The line width applies to guide pages, where the text
-                column is centred instead of running edge to edge.
-              </p>
+            {/* .reader-surface must be an ancestor of .font-reading: the font
+                rules in index.css use a descendant selector, so putting both
+                classes on one element meant the preview never changed. */}
+            <div className="reader-surface">
+              <div
+                className="markdown-body font-reading text-slate-700 dark:text-slate-200"
+                style={{
+                  lineHeight: LINE_SPACING_VALUES[settings.lineSpacing],
+                  textAlign: settings.textAlign,
+                  hyphens: settings.hyphenate ? "auto" : "none",
+                }}
+              >
+                <h3 className="mb-1.5 text-lg font-semibold text-slate-900 dark:text-white">
+                  Heading preview
+                </h3>
+                <p className="text-base">
+                  Preview: this paragraph uses the article typeface and line
+                  spacing you picked.{" "}
+                  <span className="ink-blue">Blue words</span> and{" "}
+                  <span className="ink-rose">rose words</span> stay crisp, and{" "}
+                  <mark className="hl-yellow">highlighted text</mark> keeps its
+                  contrast. The line width applies to guide pages, where the
+                  text column is centred instead of running edge to edge.
+                </p>
+              </div>
             </div>
           </div>
         </Section>

@@ -771,3 +771,7 @@ PR #26 (`feat/resizable-inline-edit`) carries these changes: https://github.com/
 
 - `npm run build` passes.
 - No browser testing per project convention.
+
+### Follow-up - font preview selector fix
+
+- `client/src/pages/Settings.jsx` - the Reading preview now nests `.markdown-body font-reading` inside a `.reader-surface` wrapper. The font rules in `index.css` are descendant selectors, so having both classes on one element meant the preset never applied to the preview heading or paragraph. `npm run build` passes.
