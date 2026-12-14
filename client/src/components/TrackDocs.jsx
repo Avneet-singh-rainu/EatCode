@@ -423,80 +423,32 @@ const TrackDocs = ({ groups = [], initialId = null, trackTitle = "", topicCount 
 
   const sidebar = (
     <div className="flex h-full min-h-0 flex-col pt-[4rem] text-sm lg:pt-0">
-      <div className="shrink-0 border-b border-slate-200 px-3 pb-3 pt-3 dark:border-slate-700">
-        <Link to="/topics" className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-700 transition hover:text-emerald-800 dark:text-emerald-400 dark:hover:text-emerald-300">
-          <span aria-hidden="true">←</span> All tracks
-        </Link>
-        <h2 className="mt-2 truncate text-base font-bold capitalize leading-tight text-slate-900 dark:text-slate-100" title={trackTitle}>{trackTitle}</h2>
-        <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">{topicCount} topics · {guideCount} guides</p>
-      </div>
-      <div className="shrink-0 px-3 pb-2 pt-2">
-        <div className="flex items-center justify-between gap-2">
-          <span className="shrink-0 rounded-full bg-slate-100 px-2 py-0.5 text-[0.6875rem] font-medium tabular-nums text-slate-600 dark:bg-slate-800 dark:text-slate-300">
-            {all.length}
-          </span>
+      <div className="shrink-0 px-5 pb-4 pt-5">
+        <div className="mb-5 flex items-center justify-between">
+          <Link to="/topics" className="inline-flex items-center gap-2 text-xs font-medium text-slate-500 transition hover:text-emerald-700 dark:text-slate-400 dark:hover:text-emerald-400"><span aria-hidden="true">←</span> All tracks</Link>
           <div className="flex items-center gap-1">
-            <button
-              type="button"
-              aria-label="Keyboard shortcuts"
-              title="Keyboard shortcuts (?)"
-              onClick={() => setShowHelp(true)}
-              className="flex h-6 w-6 items-center justify-center rounded-full text-[0.6875rem] font-semibold text-slate-400 transition hover:bg-slate-100 hover:text-slate-700 dark:text-slate-500 dark:hover:bg-slate-800 dark:hover:text-slate-200"
-            >
-              ?
-            </button>
-            <button
-              type="button"
-              aria-label="Close topics"
-              onClick={() => setMobileOpen(false)}
-              className="flex h-6 w-6 items-center justify-center rounded-full text-[0.6875rem] font-semibold text-slate-400 transition hover:bg-slate-100 hover:text-slate-700 dark:text-slate-500 dark:hover:bg-slate-800 dark:hover:text-slate-200 lg:hidden"
-            >
-              ✕
-            </button>
-            <button
-              type="button"
-              aria-label="Collapse topics sidebar"
-              title="Collapse sidebar"
-              onClick={() => setCollapsed(true)}
-              className="hidden h-6 w-6 items-center justify-center rounded-full text-[0.6875rem] font-semibold text-slate-400 transition hover:bg-slate-100 hover:text-slate-700 dark:text-slate-500 dark:hover:bg-slate-800 dark:hover:text-slate-200 lg:flex"
-            >
-              «
-            </button>
+            <button type="button" aria-label="Keyboard shortcuts" title="Keyboard shortcuts (?)" onClick={() => setShowHelp(true)} className="flex h-7 w-7 items-center justify-center rounded-lg text-xs text-slate-400 transition hover:bg-slate-100 hover:text-slate-700 dark:text-slate-500 dark:hover:bg-slate-800 dark:hover:text-slate-200">?</button>
+            <button type="button" aria-label="Close topics" onClick={() => setMobileOpen(false)} className="flex h-7 w-7 items-center justify-center rounded-lg text-xs text-slate-400 transition hover:bg-slate-100 hover:text-slate-700 dark:text-slate-500 dark:hover:bg-slate-800 dark:hover:text-slate-200 lg:hidden">✕</button>
+            <button type="button" aria-label="Collapse topics sidebar" title="Collapse sidebar" onClick={() => setCollapsed(true)} className="hidden h-7 w-7 items-center justify-center rounded-lg text-xs text-slate-400 transition hover:bg-slate-100 hover:text-slate-700 dark:text-slate-500 dark:hover:bg-slate-800 dark:hover:text-slate-200 lg:flex">«</button>
           </div>
         </div>
-        <div className="mt-2 relative">
-          <svg
-            aria-hidden="true"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
-            strokeLinecap="round"
-            className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400 dark:text-slate-500"
-          >
-            <circle cx="11" cy="11" r="7" />
-            <path d="m20 20-3.5-3.5" />
-          </svg>
-          <input
-            ref={searchRef}
-            type="search"
-            value={query}
-            onChange={(event) => setQuery(event.target.value)}
-            placeholder="Search guides..."
-            className="w-full rounded-full border border-transparent bg-slate-100 py-2 pl-9 pr-3 text-[0.875rem] text-slate-900 placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/60 dark:bg-slate-800/80 dark:text-slate-100 dark:placeholder:text-slate-400"
-          />
-        </div>
-        <div className="mt-2 flex items-center justify-between gap-2 text-[0.6875rem] text-slate-500 dark:text-slate-400">
-          <span className="shrink-0 tabular-nums">
-            {doneCount}/{all.length} done
-          </span>
-          <span className="shrink-0 tabular-nums">{donePercent}%</span>
+        <div className="flex items-center gap-2">
+          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-400"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className="h-5 w-5"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21.5z"/><path d="M4 5.5v16M8 7h8M8 11h8"/></svg></span>
+          <div className="min-w-0 flex-1"><h2 className="truncate text-[1.05rem] font-bold capitalize tracking-tight text-slate-900 dark:text-slate-100" title={trackTitle}>{trackTitle}</h2><p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">{topicCount} topics · {guideCount} guides</p></div>
         </div>
       </div>
-
+      <div className="shrink-0 px-5 pb-4">
+        <div className="relative">
+          <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          <input ref={searchRef} type="search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search topics and guides..." className="w-full rounded-xl border-0 bg-slate-100/80 py-2.5 pl-9 pr-3 text-[0.8125rem] text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/50 dark:bg-slate-800/70 dark:text-slate-100 dark:placeholder:text-slate-500"/>
+        </div>
+        <div className="mt-4 flex items-center justify-between text-[0.6875rem]"><span className="font-medium text-slate-500 dark:text-slate-400">YOUR PROGRESS</span><span className="tabular-nums font-semibold text-slate-700 dark:text-slate-300">{doneCount}/{all.length}</span></div>
+        <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800"><div className="h-full rounded-full bg-emerald-500 transition-[width] duration-300" style={{ width: `${donePercent}%` }}/></div>
+      </div>
+      <div className="mx-5 h-px shrink-0 bg-slate-100 dark:bg-slate-800"/>
       <nav
         ref={navRef}
-        className="min-h-0 flex-1 overflow-y-auto px-2 py-2"
+        className="min-h-0 flex-1 overflow-y-auto px-3 py-4"
         aria-label="Guide topics"
       >
         {visibleGroups.length === 0 ? (
@@ -510,12 +462,12 @@ const TrackDocs = ({ groups = [], initialId = null, trackTitle = "", topicCount 
               group.name === selected.group ||
               openGroups.has(group.name);
             return (
-              <section key={group.name} className="mb-3.5">
+              <section key={group.name} className="mb-1.5">
                 <button
                   type="button"
                   onClick={() => toggleGroup(group.name)}
                   aria-expanded={expanded}
-                  className="flex w-full min-w-0 items-start justify-between gap-2 rounded-md bg-slate-50 px-2.5 py-2 text-left text-[0.8125rem] font-semibold tracking-normal text-slate-800 transition hover:bg-slate-100 dark:bg-slate-800/70 dark:text-slate-100 dark:hover:bg-slate-800"
+                  className="flex w-full min-w-0 items-center justify-between gap-2 rounded-lg px-2.5 py-2.5 text-left text-[0.8125rem] font-semibold tracking-normal text-slate-700 transition hover:bg-slate-50 dark:text-slate-200 dark:hover:bg-slate-800/60"
                 >
                   <span className="flex min-w-0 items-center gap-1.5">
                     <span
@@ -534,7 +486,7 @@ const TrackDocs = ({ groups = [], initialId = null, trackTitle = "", topicCount 
                 </button>
 
                 {expanded && (
-                  <div className="ml-2 mt-1 space-y-1 border-l border-slate-200 pl-2.5 dark:border-slate-700">
+                  <div className="ml-3 mt-1 space-y-0.5 border-l border-slate-100 pl-2.5 dark:border-slate-800">
                     {group.items.map((item, index) => {
                       const id = item._id || item.id;
                       const active = (selected._id || selected.id) === id;
@@ -547,9 +499,9 @@ const TrackDocs = ({ groups = [], initialId = null, trackTitle = "", topicCount 
                         <div
                           key={id}
                           data-guide-id={id}
-                          className={`group relative flex min-w-0 items-start rounded-md transition-colors ${
+                          className={`group relative flex min-w-0 items-start rounded-lg transition-colors ${
                             active
-                              ? "bg-emerald-50 dark:bg-emerald-950/40"
+                              ? "bg-emerald-50/80 dark:bg-emerald-950/30"
                               : "bg-transparent hover:bg-slate-50 dark:bg-transparent dark:hover:bg-slate-800/60"
                           }`}
                         >
@@ -563,7 +515,7 @@ const TrackDocs = ({ groups = [], initialId = null, trackTitle = "", topicCount 
                             type="button"
                             onClick={() => choose(id)}
                             aria-current={active ? "page" : undefined}
-                            className={`flex min-w-0 flex-1 items-start gap-2 rounded-lg px-2 py-2 text-left text-[0.8125rem] leading-snug ${
+                            className={`flex min-w-0 flex-1 items-start gap-2 rounded-lg px-2.5 py-2.5 text-left text-[0.8125rem] leading-snug ${
                               active
                                 ? "font-medium text-emerald-900 dark:text-emerald-200"
                                 : "font-normal text-slate-700 dark:text-slate-200"
