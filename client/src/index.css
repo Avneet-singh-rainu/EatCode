@@ -1980,3 +1980,98 @@ body {
     animation-duration: 0.01ms !important;
   }
 }
+
+
+/* Settings page: preference-focused layout */
+.ec-settings-page {
+  color: var(--ec-text);
+}
+.ec-settings-page > h1 {
+  color: var(--ec-text);
+  font-size: clamp(1.8rem, 3vw, 2.25rem);
+  letter-spacing: -0.045em;
+}
+.ec-settings-page > p {
+  color: var(--ec-text-muted);
+}
+.ec-settings-page > .space-y-4 {
+  display: grid;
+  gap: 1rem;
+}
+.ec-settings-section {
+  border-color: var(--ec-border);
+  border-radius: var(--ec-radius-xl);
+  background: var(--ec-surface);
+  box-shadow: var(--ec-shadow-card);
+  padding: clamp(1rem, 2.5vw, 1.5rem);
+}
+.ec-settings-section h2 {
+  color: var(--ec-text);
+  letter-spacing: -0.015em;
+}
+.ec-settings-section p {
+  color: var(--ec-text-muted);
+}
+.ec-settings-section button {
+  transition: border-color 150ms ease, background-color 150ms ease, color 150ms ease, box-shadow 150ms ease;
+}
+.ec-settings-section button:focus-visible {
+  outline: 3px solid var(--ec-focus);
+  outline-offset: 2px;
+}
+.ec-settings-section [role="radiogroup"] button,
+.ec-settings-section [aria-pressed] {
+  border-color: var(--ec-border);
+  background-color: var(--ec-surface);
+  color: var(--ec-text-secondary);
+}
+.ec-settings-section [role="radiogroup"] button[aria-checked="true"],
+.ec-settings-section [aria-pressed="true"] {
+  border-color: var(--ec-accent);
+  background: var(--ec-accent-soft);
+  color: var(--ec-accent);
+  box-shadow: 0 0 0 1px var(--ec-accent);
+}
+.ec-settings-section [role="radiogroup"] button:hover,
+.ec-settings-section [aria-pressed="false"]:hover {
+  border-color: var(--ec-accent);
+}
+.ec-settings-section [role="switch"] {
+  border: 1px solid var(--ec-border);
+}
+.ec-settings-section [role="switch"][aria-checked="true"] {
+  border-color: var(--ec-accent);
+  background: var(--ec-accent);
+}
+.ec-settings-section [role="switch"][aria-checked="false"] {
+  background: var(--ec-border-strong, var(--ec-border));
+}
+.ec-settings-section .reader-surface {
+  border-radius: var(--ec-radius-md);
+  background: var(--ec-surface);
+  padding: 1rem;
+}
+.ec-settings-section .divide-y {
+  border-color: var(--ec-border);
+}
+.ec-settings-section .bg-slate-50 {
+  background: var(--ec-surface-muted);
+}
+.ec-settings-section .border-slate-200,
+.ec-settings-section .dark\\:border-slate-700 {
+  border-color: var(--ec-border);
+}
+@media (max-width: 640px) {
+  .ec-settings-page { padding-top: 1.5rem; padding-bottom: 2rem; }
+  .ec-settings-section { border-radius: var(--ec-radius-lg); }
+  .ec-settings-choice [role="radiogroup"] { gap: 0.45rem; }
+  .ec-settings-choice [role="radio"] { padding: 0.5rem 0.65rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ec-settings-page *,
+  .ec-settings-page *::before,
+  .ec-settings-page *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}
