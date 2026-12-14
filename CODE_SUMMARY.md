@@ -779,3 +779,7 @@ PR #26 (`feat/resizable-inline-edit`) carries these changes: https://github.com/
 ### Follow-up - Settings toggle knob
 
 - `client/src/pages/Settings.jsx` - `Toggle` knob now uses `absolute left-0.5 top-0.5` with `translate-x-0` / `translate-x-5` (previously `translate-x-0.5` / `translate-x-[1.375rem]` and no `left`, which let the button's centred text alignment displace the knob). Added `duration-200`. `npm run build` passes.
+
+### Follow-up - PR #26 description refreshed
+
+- No code changes. `gh pr edit 26` updated the PR body with the follow-up notes and test plan. The branch head is still the Settings toggle fix (`be30275`).
