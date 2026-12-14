@@ -540,7 +540,7 @@ const ArticleView = ({ data: initialData, bookmarked, onToggleBookmark }) => {
         data.content && tocItems.length >= 2 ? "has-toc" : ""
       }`}
     >
-      <main className="ec-article-reading-main">
+      <div className="ec-article-reading-main">
         <div
           ref={cardRef}
           className="ec-article-surface relative mx-auto w-full max-w-[820px] px-5 py-7 sm:px-8 sm:py-10 lg:px-10"
@@ -776,7 +776,7 @@ const ArticleView = ({ data: initialData, bookmarked, onToggleBookmark }) => {
 
           <DrawingBoard storageKey={key} />
         </div>
-      </main>
+      </div>
 
       {data.content && tocItems.length >= 2 && (
         <aside className="ec-article-toc-rail" aria-label="Article contents">
