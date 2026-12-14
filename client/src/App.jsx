@@ -24,6 +24,50 @@ import Toaster from "./components/Toaster";
 import CommandPalette from "./components/CommandPalette";
 
 const App = () => {
+  const location = useLocation();
+  const staticSeo = {
+    "/": {
+      title: "Learn Data Structures, Algorithms and Coding",
+      description: "Learn DSA, explore programming guides and practise coding problems with EatCode.",
+      structuredData: [
+        { "@context": "https://schema.org", "@type": "WebSite", name: "EatCode" },
+        { "@context": "https://schema.org", "@type": "Organization", name: "EatCode" },
+      ],
+    },
+    "/topics": {
+      title: "Explore Programming Topics and Learning Paths",
+      description: "Explore structured learning paths, programming guides and coding problems across software development topics.",
+      structuredData: {
+        "@context": "https://schema.org",
+        "@type": "CollectionPage",
+        name: "EatCode Learning Library",
+      },
+    },
+    "/about": {
+      title: "About EatCode",
+      description: "Learn about EatCode, a learning platform for programming, data structures and algorithms.",
+    },
+    "/contact": {
+      title: "Contact EatCode",
+      description: "Get in touch with the EatCode team.",
+    },
+    "/login": {
+      title: "Log in",
+      description: "Log in to your EatCode account.",
+      indexable: false,
+    },
+    "/signup": {
+      title: "Create an account",
+      description: "Create an EatCode account to track your learning and coding practice.",
+      indexable: false,
+    },
+    "/profile": { title: "Your profile", indexable: false },
+    "/settings": { title: "Account settings", indexable: false },
+    "/admin": { title: "Administration", indexable: false },
+    "/admin/stats": { title: "Administration statistics", indexable: false },
+  };
+  usePageSeo(staticSeo[location.pathname] || null);
+
   useVisitBeacon();
   useZenMode();
   return (
