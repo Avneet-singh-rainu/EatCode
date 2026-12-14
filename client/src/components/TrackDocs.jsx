@@ -581,7 +581,7 @@ const TrackDocs = ({ groups = [], initialId = null, trackTitle = "", topicCount 
   return (
     <div
       className={`ec-reader-layout flex flex-col gap-3 lg:flex-row lg:items-start lg:gap-0 ${collapsed ? "is-sidebar-collapsed" : ""}`}
-      style={{ gridTemplateColumns: collapsed ? "minmax(0, 1fr)" : `${sidebarWidth}px minmax(0, 1fr)` }}
+      style={{ "--sidebar-w": `${sidebarWidth}px`, gridTemplateColumns: collapsed ? "minmax(0, 1fr)" : `${sidebarWidth}px minmax(0, 1fr)` }}
     >
       {!mobileOpen && (
         <button
