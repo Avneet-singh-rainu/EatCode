@@ -3108,3 +3108,17 @@ body {
     transition-duration: 0.01ms !important;
   }
 }
+
+
+/* Reader topic navigation: keep native scrolling, hide the visual scrollbar. */
+.ec-reader-sidebar,
+.ec-reader-sidebar-scroll {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.ec-reader-sidebar::-webkit-scrollbar,
+.ec-reader-sidebar-scroll::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
+}
