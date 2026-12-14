@@ -113,6 +113,7 @@ const ArticleView = ({ data: initialData, bookmarked, onToggleBookmark }) => {
   const autoDoneRef = useRef(false);
   const setDoneStateRef = useRef(null);
   const [toc, setToc] = useState([]);
+  const tocArticleKeyRef = useRef(key);
   const [rulerY, setRulerY] = useState(null);
   const handleHeadings = useCallback((next) => setToc(next), []);
   const tocItems = useMemo(
@@ -393,7 +394,12 @@ const ArticleView = ({ data: initialData, bookmarked, onToggleBookmark }) => {
     setMarkerOffscreen(false);
     setResumeReady(false);
     setRulerY(null);
-    setToc([]);
+    // Do not clear the TOC on the initial mount: MarkdownContent may have
+    // already reported its headings in the same commit's passive effects.
+    if (tocArticleKeyRef.current !== key) {
+      tocArticleKeyRef.current = key;
+      setToc([]);
+    }
     autoDoneRef.current = false;
   }, [key]);
 
@@ -543,7 +549,7 @@ const ArticleView = ({ data: initialData, bookmarked, onToggleBookmark }) => {
       <div className="ec-article-reading-main">
         <div
           ref={cardRef}
-          className="ec-article-surface relative mx-auto w-full max-w-[820px] px-5 py-7 sm:px-8 sm:py-10 lg:px-10"
+          className="ec-article-surface relative mx-auto w-full px-5 py-7 sm:px-8 sm:py-10 lg:px-10"
         >
       {hasProgress && (
         <div
