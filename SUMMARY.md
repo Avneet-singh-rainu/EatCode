@@ -601,3 +601,18 @@
 - `client/src/App.jsx` - applies the shared application shell
 - `SUMMARY.md` - overall change log
 - `CODE_SUMMARY.md` - implementation notes
+
+
+## 2026-12-14 - Modern UI redesign: responsive navbar
+
+- Reworked the application navbar with a compact 56px header, updated EatCode wordmark treatment, active route pills, and a consistent light/dark semantic colour system.
+- Refined desktop search, settings, theme, account dropdown and authentication actions; added a clearer account header and destructive-action hover treatment.
+- Rebuilt the mobile navigation panel with full-width touch targets and consistent sign-in/account actions.
+- Preserved route destinations, Redux logout, theme switching, command-palette event, admin-only navigation and existing authentication state behaviour. Added Escape-to-close and expanded-state accessibility attributes.
+- Browser/build verification has not been run in this remote edit.
+
+### Files changed
+
+- `client/src/components/Navbar.jsx` - responsive navigation layout and interaction polish
+- `client/src/index.css` - navbar tokens, states, dropdown and mobile panel styling
+- `SUMMARY.md`, `CODE_SUMMARY.md` - change log and implementation notes
