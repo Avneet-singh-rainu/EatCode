@@ -791,3 +791,7 @@ PR #26 (`feat/resizable-inline-edit`) carries these changes: https://github.com/
 ### Follow-up - backend deployment location
 
 - No code changes. Confirmed deployment config: `render.yaml` defines Render service `eatcode-api` (root `server`, `npm install && npx prisma migrate deploy && npx prisma generate`, `npm start`, `/health`); `client/.env.example` uses `VITE_API_URL=https://eatcode-api.onrender.com`; frontend uses Netlify (`netlify.toml`).
+
+### Follow-up - SVG plan review
+
+- No code changes. Evaluated proposed SVG plan against current blockers: `clipboardHtml.js` drops SVG/raster-only data URLs, `uploadRoutes.js` disallows `image/svg+xml`, `TipTapEditor` rasterizes uploads to JPEG, and `MarkdownContent.convertHtmlNode` has no SVG case. Confirmed free stack: DOMPurify/jsdom, native SVG/Canvas APIs, Neon Postgres storage already in use.

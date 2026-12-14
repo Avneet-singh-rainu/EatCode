@@ -567,3 +567,7 @@
 ### Follow-up - backend deployment location
 
 - User asked where the backend is deployed. The repo is configured to deploy the backend on Render as a Node web service named `eatcode-api` (`render.yaml`: `rootDir: server`, build runs Prisma migrate/generate, start `npm start`, health check `/health`). The client env example points to `https://eatcode-api.onrender.com`; frontend is configured for Netlify (`netlify.toml` / Netlify checks). No code changes.
+
+### Follow-up - SVG plan review (free)
+
+- User proposed: create/upload SVG -> sanitize (remove scripts/event handlers/unsafe refs) -> store SVG data in article HTML in Neon Postgres -> reader displays SVG as an image. Review: the plan is sound and free/open-source. Key adjustments for this codebase: use an `<img>` path (not inline `<svg>`), sanitize client+server with DOMPurify/jsdom (free), allow `image/svg+xml` in upload/sanitizer with strict validation and CSP headers, bypass canvas rasterization for SVGs, convert pasted `<svg>` to sanitized image, and prefer sanitized SVG data URLs (or DB-stored bytes) for true persistence on free Render (ephemeral disk makes `/uploads` non-persistent).
