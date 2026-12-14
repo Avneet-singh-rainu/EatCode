@@ -787,3 +787,7 @@ PR #26 (`feat/resizable-inline-edit`) carries these changes: https://github.com/
 ### Follow-up - PR #26 finalized
 
 - No code changes. Verified PR #26 state: OPEN, non-draft, base `master`, head `be30275` -> `d57a178` (docs commit), Netlify deploy preview passing. `SUMMARY.md`/`CODE_SUMMARY.md` updated for this reply.
+
+### Follow-up - backend deployment location
+
+- No code changes. Confirmed deployment config: `render.yaml` defines Render service `eatcode-api` (root `server`, `npm install && npx prisma migrate deploy && npx prisma generate`, `npm start`, `/health`); `client/.env.example` uses `VITE_API_URL=https://eatcode-api.onrender.com`; frontend uses Netlify (`netlify.toml`).

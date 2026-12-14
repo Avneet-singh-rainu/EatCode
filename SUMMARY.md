@@ -563,3 +563,7 @@
 
 - PR #26 is open, not a draft, against `master` from `feat/resizable-inline-edit`, head `d57a178`. The Netlify deploy preview check passes; the other Netlify checks are skipped by design. GitHub still reports mergeability as `UNKNOWN` while it recomputes, which clears on its own.
 - PR body now documents the whole batch: resizable images, in-place admin editing, sticky toolbar, seven free reader fonts, Settings preview fix, toggle knob fix, free-of-cost SVG plan, and a local test checklist.
+
+### Follow-up - backend deployment location
+
+- User asked where the backend is deployed. The repo is configured to deploy the backend on Render as a Node web service named `eatcode-api` (`render.yaml`: `rootDir: server`, build runs Prisma migrate/generate, start `npm start`, health check `/health`). The client env example points to `https://eatcode-api.onrender.com`; frontend is configured for Netlify (`netlify.toml` / Netlify checks). No code changes.
