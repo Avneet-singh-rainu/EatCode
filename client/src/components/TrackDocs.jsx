@@ -486,7 +486,7 @@ const TrackDocs = ({ groups = [], initialId = null, trackTitle = "", topicCount 
                 </button>
 
                 {expanded && (
-                  <div className="ml-3 mt-1 space-y-0.5 border-l border-slate-100 pl-2.5 dark:border-slate-800">
+                  <div className="ml-5 mt-1 space-y-0.5 pl-3">
                     {group.items.map((item, index) => {
                       const id = item._id || item.id;
                       const active = (selected._id || selected.id) === id;
