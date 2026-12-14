@@ -663,3 +663,19 @@
 - `client/src/index.css`
 - `SUMMARY.md`
 - `CODE_SUMMARY.md`
+
+
+## 2026-12-14 - Modern UI redesign: settings and responsive polish
+
+- Redesigned the Settings page as a clearer preference workspace with consistent surfaces, selection states, switch controls, focus indicators and mobile spacing.
+- Applied shared light/dark semantic tokens to settings cards and the reading preview.
+- Added small-screen layout guardrails for the shared app shell and page containers, plus hover-device and reduced-motion considerations.
+- Preserved theme, app font size, reading font/width/spacing/alignment, reading behaviour toggles, sidebar preference and sidebar-width reset logic.
+- Build and browser verification have not been run in this remote edit.
+
+### Files changed
+
+- `client/src/pages/Settings.jsx`
+- `client/src/index.css`
+- `SUMMARY.md`
+- `CODE_SUMMARY.md`
