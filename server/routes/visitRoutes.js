@@ -32,7 +32,9 @@ router.post("/", optionalAuthMiddleware, async (req, res) => {
       .digest("hex");
     const userId = typeof req.auth?.id === "string" ? req.auth.id : null;
 
-    await prisma.visit.create({\n      data: { path, day, ipHash, userId, identityVerified: Boolean(userId) },\n    });
+    await prisma.visit.create({
+      data: { path, day, ipHash, userId, identityVerified: Boolean(userId) },
+    });
     return res.status(201).json({ ok: true });
   } catch (error) {
     // Analytics must never break the application.
