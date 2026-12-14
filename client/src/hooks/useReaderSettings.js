@@ -131,7 +131,7 @@ const EVENT = "eatcode:reader-settings";
 
 export const SIDEBAR_STATE_KEY = "eatcode-docs-sidebar";
 export const SIDEBAR_WIDTH_KEY = "eatcode-docs-sidebar-width";
-export const DEFAULT_SIDEBAR_WIDTH = 420;
+export const DEFAULT_SIDEBAR_WIDTH = 272;
 
 const toStored = (field, value) => {
   const meta = FIELDS[field];
