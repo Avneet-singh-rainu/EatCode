@@ -706,3 +706,230 @@ body {
 .image-resizing img {
   pointer-events: none;
 }
+
+
+/* --------------------------------------------------------------------------
+   EatCode modern design system
+   Shared tokens and primitives for the phased UI refresh. Existing page
+   markup remains compatible; screens adopt these primitives as they are
+   redesigned in later phases.
+   -------------------------------------------------------------------------- */
+
+:root {
+  color-scheme: light;
+  --ec-bg: #f6f8fc;
+  --ec-surface: #ffffff;
+  --ec-surface-raised: #ffffff;
+  --ec-surface-muted: #f0f4f8;
+  --ec-border: #e3e8f0;
+  --ec-border-strong: #cbd5e1;
+  --ec-text: #172033;
+  --ec-text-secondary: #526078;
+  --ec-text-muted: #7b879b;
+  --ec-accent: #059669;
+  --ec-accent-hover: #047857;
+  --ec-accent-soft: #e8f7f1;
+  --ec-accent-contrast: #ffffff;
+  --ec-focus: rgba(16, 185, 129, 0.38);
+  --ec-shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.04);
+  --ec-shadow-card: 0 8px 24px rgba(15, 23, 42, 0.045);
+  --ec-shadow-hover: 0 14px 34px rgba(15, 23, 42, 0.09);
+  --ec-radius-sm: 0.625rem;
+  --ec-radius-md: 0.875rem;
+  --ec-radius-lg: 1.125rem;
+  --ec-radius-xl: 1.375rem;
+}
+
+.dark {
+  color-scheme: dark;
+  --ec-bg: #0b1120;
+  --ec-surface: #111a2b;
+  --ec-surface-raised: #162238;
+  --ec-surface-muted: #1a263a;
+  --ec-border: #26344a;
+  --ec-border-strong: #3a4a63;
+  --ec-text: #edf2f8;
+  --ec-text-secondary: #b4c0d1;
+  --ec-text-muted: #8291a7;
+  --ec-accent: #34d399;
+  --ec-accent-hover: #6ee7b7;
+  --ec-accent-soft: rgba(16, 185, 129, 0.13);
+  --ec-accent-contrast: #052e24;
+  --ec-focus: rgba(52, 211, 153, 0.4);
+  --ec-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.18);
+  --ec-shadow-card: 0 8px 26px rgba(0, 0, 0, 0.16);
+  --ec-shadow-hover: 0 16px 36px rgba(0, 0, 0, 0.25);
+}
+
+html,
+body,
+#root {
+  min-height: 100%;
+}
+
+body {
+  background: var(--ec-bg);
+  color: var(--ec-text);
+  transition: background-color 180ms ease, color 180ms ease;
+}
+
+.ec-app-shell {
+  min-height: 100vh;
+  background: var(--ec-bg);
+  color: var(--ec-text);
+  transition: background-color 180ms ease, color 180ms ease;
+}
+
+.ec-page-container {
+  width: min(100% - 2rem, 88rem);
+  margin-inline: auto;
+}
+
+.ec-card {
+  border: 1px solid var(--ec-border);
+  border-radius: var(--ec-radius-lg);
+  background: var(--ec-surface);
+  box-shadow: var(--ec-shadow-sm);
+}
+
+.ec-card-interactive {
+  transition: border-color 160ms ease, box-shadow 160ms ease,
+    transform 160ms ease, background-color 160ms ease;
+}
+
+.ec-card-interactive:hover {
+  border-color: var(--ec-border-strong);
+  box-shadow: var(--ec-shadow-hover);
+  transform: translateY(-2px);
+}
+
+.ec-eyebrow {
+  color: var(--ec-accent);
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  line-height: 1.4;
+  text-transform: uppercase;
+}
+
+.ec-section-heading {
+  color: var(--ec-text);
+  font-size: clamp(1.125rem, 1.8vw, 1.375rem);
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  line-height: 1.25;
+}
+
+.ec-muted {
+  color: var(--ec-text-muted);
+}
+
+.ec-divider {
+  border-color: var(--ec-border);
+}
+
+.ec-input {
+  width: 100%;
+  min-height: 2.75rem;
+  border: 1px solid var(--ec-border);
+  border-radius: var(--ec-radius-md);
+  background: var(--ec-surface);
+  color: var(--ec-text);
+  padding: 0.625rem 0.875rem;
+  outline: none;
+  transition: border-color 150ms ease, box-shadow 150ms ease,
+    background-color 150ms ease;
+}
+
+.ec-input::placeholder {
+  color: var(--ec-text-muted);
+}
+
+.ec-input:hover {
+  border-color: var(--ec-border-strong);
+}
+
+.ec-input:focus {
+  border-color: var(--ec-accent);
+  box-shadow: 0 0 0 3px var(--ec-focus);
+}
+
+.ec-button-primary,
+.ec-button-secondary,
+.ec-button-ghost {
+  display: inline-flex;
+  min-height: 2.5rem;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  border: 1px solid transparent;
+  border-radius: var(--ec-radius-md);
+  padding: 0.625rem 1rem;
+  font-size: 0.875rem;
+  font-weight: 650;
+  line-height: 1.2;
+  transition: color 150ms ease, background-color 150ms ease,
+    border-color 150ms ease, box-shadow 150ms ease, transform 150ms ease;
+}
+
+.ec-button-primary {
+  background: var(--ec-accent);
+  color: var(--ec-accent-contrast);
+  box-shadow: 0 2px 5px rgba(5, 150, 105, 0.18);
+}
+
+.ec-button-primary:hover {
+  background: var(--ec-accent-hover);
+  transform: translateY(-1px);
+}
+
+.ec-button-secondary {
+  border-color: var(--ec-border);
+  background: var(--ec-surface);
+  color: var(--ec-text-secondary);
+}
+
+.ec-button-secondary:hover {
+  border-color: var(--ec-border-strong);
+  background: var(--ec-surface-muted);
+  color: var(--ec-text);
+}
+
+.ec-button-ghost {
+  background: transparent;
+  color: var(--ec-text-secondary);
+}
+
+.ec-button-ghost:hover {
+  background: var(--ec-surface-muted);
+  color: var(--ec-text);
+}
+
+.ec-button-primary:focus-visible,
+.ec-button-secondary:focus-visible,
+.ec-button-ghost:focus-visible,
+.ec-card-interactive:focus-visible {
+  outline: 3px solid var(--ec-focus);
+  outline-offset: 2px;
+}
+
+::selection {
+  background: rgba(16, 185, 129, 0.22);
+  color: inherit;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ec-app-shell,
+  .ec-card-interactive,
+  .ec-input,
+  .ec-button-primary,
+  .ec-button-secondary,
+  .ec-button-ghost {
+    transition-duration: 0.01ms !important;
+  }
+
+  .ec-card-interactive:hover,
+  .ec-button-primary:hover {
+    transform: none;
+  }
+}
