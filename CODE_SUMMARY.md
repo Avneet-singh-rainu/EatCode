@@ -795,3 +795,10 @@ PR #26 (`feat/resizable-inline-edit`) carries these changes: https://github.com/
 - `client/src/hooks/useReaderSettings.js` - replaced the generic default serif preset with a Merriweather preset and changed the fallback to `merriweather`, so old `serif` localStorage values safely resolve to the new default.
 - `client/src/index.css` - application UI uses Inter; `.font-reading` and TipTap article editor use Merriweather; code continues to use JetBrains Mono.
 - Build/browser verification not run in this remote edit; owner should verify locally.
+
+
+## 2026-12-14 - Zen mode article width fix
+
+- `client/src/components/TrackDocs.jsx` - adds `data-docs-main` to the flex article column that normally receives an inline `marginLeft` equal to the saved sidebar width.
+- `client/src/index.css` - `[data-zen="on"] [data-docs-main]` overrides that inline offset with `margin-left: 0 !important`, sets full width/max-width, and gives the column the full flex basis. The inner `.markdown-body` comfortable/narrow reading-width preferences are intentionally preserved.
+- Build/browser verification not run in the remote edit.
