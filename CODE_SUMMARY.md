@@ -875,3 +875,22 @@ PR #26 (`feat/resizable-inline-edit`) carries these changes: https://github.com/
 - `client/src/index.css`
 - `SUMMARY.md`
 - `CODE_SUMMARY.md`
+
+
+## 2026-12-14 - Explore and track discovery refresh
+
+- `client/src/pages/Topics.jsx`
+  - Applied a dedicated Explore page scope while retaining the existing backend-driven track list, search and route destinations.
+- `client/src/pages/TrackTopics.jsx`
+  - Applied a dedicated track page scope without changing data loading, filters, URL query synchronisation, pagination, progress/bookmark state, or article/problem navigation.
+- `client/src/index.css`
+  - Added semantic-token styling for Explore and track discovery surfaces, search/filter fields, track rows, problem rows, pagination, keyboard focus and mobile layouts.
+- Verification: remote edits committed to the existing redesign branch; no local build or browser test has been run.
+
+### Files changed
+
+- `client/src/pages/Topics.jsx`
+- `client/src/pages/TrackTopics.jsx`
+- `client/src/index.css`
+- `SUMMARY.md`
+- `CODE_SUMMARY.md`
