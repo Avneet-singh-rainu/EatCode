@@ -41,7 +41,7 @@ const readProgressFor = (id) => {
 // Docs layout for article tracks: organised, collapsible topic sidebar + article.
 // groups: [{ name, items: [{...article}] }]
 const clampWidth = (width) =>
-  Math.min(360, Math.max(280, Math.min(width, window.innerWidth * 0.34)));
+  Math.min(390, Math.max(300, Math.min(width, window.innerWidth * 0.36)));
 
 const SHORTCUTS = [
   ["J / K", "Next / previous guide"],
@@ -91,7 +91,7 @@ const TrackDocs = ({ groups = [], initialId = null, trackTitle = "", topicCount 
   const [sidebarWidth, setSidebarWidth] = useState(() => {
     try {
       const saved = Number(localStorage.getItem("eatcode-docs-sidebar-width"));
-      return clampWidth(Number.isFinite(saved) && saved > 0 ? saved : 320);
+      return clampWidth(Number.isFinite(saved) && saved > 0 ? Math.max(saved, 340) : 340);
     } catch {
       return clampWidth(320);
     }
