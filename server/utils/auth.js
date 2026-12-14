@@ -31,6 +31,20 @@ function authMiddleware(req, res, next) {
   }
 }
 
+// Optional authentication for public endpoints that can improve analytics
+// when a valid session exists without rejecting anonymous visitors.
+function optionalAuthMiddleware(req, res, next) {
+  const header = req.headers.authorization || "";
+  const token = header.startsWith("Bearer ") ? header.slice(7) : null;
+  if (!token) return next();
+  try {
+    req.auth = jwt.verify(token, JWT_SECRET);
+  } catch {
+    req.auth = null;
+  }
+  next();
+}
+
 function adminMiddleware(req, res, next) {
   if (!req.auth || req.auth.role !== "admin") {
     return res.status(403).json({ message: "Admin only" });
@@ -38,4 +52,4 @@ function adminMiddleware(req, res, next) {
   next();
 }
 
-module.exports = { signToken, authMiddleware, adminMiddleware, JWT_SECRET };
+module.exports = { signToken, authMiddleware, optionalAuthMiddleware, adminMiddleware, JWT_SECRET };
