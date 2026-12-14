@@ -68,7 +68,6 @@ function RankingList({ title, items, nameKey, emptyText }) {
               </span>
               <span className="shrink-0 text-right">
                 <span className="block text-sm font-semibold tabular-nums">{formatNumber(item.views)}</span>
-                <span className="block text-[10px] text-slate-400">{formatNumber(item.visitors)} visitors</span>
               </span>
             </div>
           ))}
@@ -218,22 +217,10 @@ const Stats = () => {
               icon="↗"
             />
             <MetricCard
-              label="Visitor identities"
-              value={totals.visitors}
-              detail="Signed-in accounts plus anonymous daily IP identities."
-              icon="◎"
-            />
-            <MetricCard
               label="New signups"
               value={totalSignups}
               detail="New user accounts created in this date range."
               icon="+"
-            />
-            <MetricCard
-              label="Signed-in visitors"
-              value={totals.signedInVisitors}
-              detail="Distinct account IDs, deduplicated across the selected period."
-              icon="◉"
             />
           </div>
 
@@ -269,12 +256,8 @@ const Stats = () => {
                 <p className="mt-1">One record is created when someone navigates to a non-admin route. Refreshing or revisiting a page creates another view.</p>
               </div>
               <div>
-                <p className="font-semibold text-slate-900 dark:text-slate-100">Signed-in visitors</p>
-                <p className="mt-1">A valid JWT identifies the account. The same account is counted once in the selected date range, even across multiple pages and days.</p>
-              </div>
-              <div>
-                <p className="font-semibold text-slate-900 dark:text-slate-100">Anonymous visitors</p>
-                <p className="mt-1">Anonymous traffic uses a one-way IP hash that rotates daily. The same person may therefore be counted again on another day; shared networks may combine multiple people.</p>
+                <p className="font-semibold text-slate-900 dark:text-slate-100">Privacy</p>
+                <p className="mt-1">Page analytics record only the route and date. They do not identify visitors or store IP addresses, account IDs, cookies, or browser fingerprints.</p>
               </div>
               <div>
                 <p className="font-semibold text-slate-900 dark:text-slate-100">Signups</p>
@@ -282,7 +265,7 @@ const Stats = () => {
               </div>
             </div>
             <p className="mt-4 border-t border-slate-100 pt-3 text-xs text-slate-500 dark:border-slate-800">
-              Analytics are first-party and approximate. They are not a guarantee of unique real-world people, and browser blockers or failed network requests can cause undercounting.
+              Analytics are first-party aggregate counts. A page view is an event, not a unique visitor. Browser blockers or failed network requests can cause undercounting.
             </p>
           </section>
         </>
