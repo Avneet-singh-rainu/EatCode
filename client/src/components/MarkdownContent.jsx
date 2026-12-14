@@ -945,20 +945,20 @@ const preWithNotes = ({ children, node }) => {
 const ARTICLE_BLOCKS = {
   h1: blockWithNotes(
     "h1",
-    "mt-8 mb-3 font-sans text-3xl font-bold text-slate-900 dark:text-white",
+    "mt-8 mb-3 text-3xl font-bold text-slate-900 dark:text-white",
     { hideLeading: true }
   ),
   h2: blockWithNotes(
     "h2",
-    "mt-7 mb-3 font-sans text-2xl font-bold text-slate-900 dark:text-white"
+    "mt-7 mb-3 text-2xl font-bold text-slate-900 dark:text-white"
   ),
   h3: blockWithNotes(
     "h3",
-    "mt-6 mb-2 font-sans text-xl font-semibold text-slate-900 dark:text-white"
+    "mt-6 mb-2 text-xl font-semibold text-slate-900 dark:text-white"
   ),
   h4: blockWithNotes(
     "h4",
-    "mt-5 mb-2 font-sans text-lg font-semibold text-slate-900 dark:text-white"
+    "mt-5 mb-2 text-lg font-semibold text-slate-900 dark:text-white"
   ),
   p: blockWithNotes("p", "my-3 break-words whitespace-normal", {
     hideLeading: true,
@@ -981,10 +981,10 @@ const ARTICLE_BLOCKS = {
 
 const HTML_BLOCK_CLS = {
   p: "my-3 break-words whitespace-normal",
-  h1: "mt-8 mb-3 font-sans text-3xl font-bold text-slate-900 dark:text-white",
-  h2: "mt-7 mb-3 font-sans text-2xl font-bold text-slate-900 dark:text-white",
-  h3: "mt-6 mb-2 font-sans text-xl font-semibold text-slate-900 dark:text-white",
-  h4: "mt-5 mb-2 font-sans text-lg font-semibold text-slate-900 dark:text-white",
+  h1: "mt-8 mb-3 text-3xl font-bold text-slate-900 dark:text-white",
+  h2: "mt-7 mb-3 text-2xl font-bold text-slate-900 dark:text-white",
+  h3: "mt-6 mb-2 text-xl font-semibold text-slate-900 dark:text-white",
+  h4: "mt-5 mb-2 text-lg font-semibold text-slate-900 dark:text-white",
   ul: "my-3 list-disc space-y-1 pl-6",
   ol: "my-3 list-decimal space-y-1 pl-6",
   blockquote:

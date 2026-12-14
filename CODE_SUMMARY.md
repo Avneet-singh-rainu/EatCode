@@ -754,3 +754,20 @@ articles, HTML/TipTap articles, and reader notes):
 
 PR #26 (`feat/resizable-inline-edit`) carries these changes: https://github.com/Avneet-singh-rainu/EatCode/pull/26
 
+
+## 2026-12-14 - Sticky editor toolbar + clearer reading fonts
+
+### Changed files
+
+- `client/src/components/TipTapEditor.jsx` - added `toolbarOffset = 0`; the wrapper no longer uses `overflow-hidden` (which disabled `position: sticky`), the toolbar is `sticky z-10 rounded-t-xl` with `style={{ top: toolbarOffset }}`, and the footer is `rounded-b-xl`.
+- `client/src/pages/Admin.jsx` - passes `toolbarOffset={40}` so the editor toolbar pins below the 40px navbar while the page scrolls.
+- `client/src/hooks/useReaderSettings.js` - `READING_FONTS` now has seven entries, each with a `font` stack for live previews: serif (Source Serif 4), sans (system), legible (Atkinson Hyperlegible), inter, lexend, source-sans (Source Sans 3), plex (IBM Plex Sans). `fromStored` keeps validating the saved key against this list, so older values still work.
+- `client/index.html` - Source Serif 4 now loads weight 700; one extra Google Fonts request adds Inter, Lexend, Source Sans 3 and IBM Plex Sans with 500/600/700 weights.
+- `client/src/index.css` - new `[data-reading-font="inter"|"lexend"|"source-sans"|"plex"] .reader-surface .font-reading` families with per-font letter spacing, plus a shared heading letter-spacing rule.
+- `client/src/components/MarkdownContent.jsx` - removed the `font-sans` override from article `h1`-`h4` in both `ARTICLE_BLOCKS` and `HTML_BLOCK_CLS`, so headings inherit `.font-reading`.
+- `client/src/pages/Settings.jsx` - `Choice` applies `option.font` as an inline `fontFamily`, so font buttons render in their own face; the Reading preview is now a `.markdown-body .reader-surface .font-reading` block with an `h3`, `.ink-blue`/`.ink-rose` words and an `.hl-yellow` mark, which also fixes the preview not receiving the `data-reading-font` CSS.
+
+### Verification
+
+- `npm run build` passes.
+- No browser testing per project convention.

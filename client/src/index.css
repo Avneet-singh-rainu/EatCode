@@ -325,6 +325,39 @@
   letter-spacing: 0.008em;
 }
 
+/* Additional reader typefaces (free/OFL via Google Fonts). Each has real
+   600/700 weights loaded, so headings and coloured words stay crisp instead
+   of relying on synthetic bold. */
+[data-reading-font="inter"] .reader-surface .font-reading {
+  font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui,
+    Roboto, "Helvetica Neue", Arial, sans-serif;
+  letter-spacing: -0.004em;
+}
+
+[data-reading-font="lexend"] .reader-surface .font-reading {
+  font-family: "Lexend", -apple-system, BlinkMacSystemFont, "Segoe UI",
+    system-ui, Roboto, "Helvetica Neue", Arial, sans-serif;
+  letter-spacing: 0.001em;
+}
+
+[data-reading-font="source-sans"] .reader-surface .font-reading {
+  font-family: "Source Sans 3", -apple-system, BlinkMacSystemFont, "Segoe UI",
+    system-ui, Roboto, "Helvetica Neue", Arial, sans-serif;
+  letter-spacing: 0.002em;
+}
+
+[data-reading-font="plex"] .reader-surface .font-reading {
+  font-family: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI",
+    system-ui, Roboto, "Helvetica Neue", Arial, sans-serif;
+  letter-spacing: 0;
+}
+
+/* Headings follow the article typeface too, so the font choice is visible in
+   the structure of the page, not only in paragraphs. */
+[data-reading-font] .reader-surface .markdown-body :is(h1, h2, h3, h4) {
+  letter-spacing: -0.01em;
+}
+
 [data-text-align="justify"] .reader-surface .markdown-body p,
 [data-text-align="justify"] .reader-surface .markdown-body li {
   text-align: justify;
