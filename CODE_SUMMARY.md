@@ -853,3 +853,25 @@ PR #26 (`feat/resizable-inline-edit`) carries these changes: https://github.com/
 - `client/src/index.css`
 - `SUMMARY.md`
 - `CODE_SUMMARY.md`
+
+
+## 2026-12-14 - Home dashboard redesign
+
+- `client/src/pages/Home.jsx`
+  - Replaced the narrow centred text-only hero with a responsive two-column hero and CSS-rendered code-window illustration.
+  - Added live library counts, an optional authenticated completion count, and a continue-learning panel with accessible progress semantics.
+  - Replaced divider-only track rows with responsive learning-path cards, track initials and topic/problem counts.
+  - Added skeleton loading cards and an empty state.
+  - Preserved `fetchTracks`, `fetchAllTopics`, `fetchUserByid`, completion ID mapping, topic/track slug routing and the router state payload when opening a topic.
+  - No API, database, authentication or progress-write behaviour was changed.
+- `client/src/index.css`
+  - Added Home-specific semantic-token styling for the hero, decorative code panel, stats, continue card, track grid, loading/empty states and footer.
+  - Added responsive breakpoints for tablet and mobile, focus-visible styling and reduced-motion handling.
+- Verification: remote edits committed to the existing redesign branch; build and browser testing have not been run.
+
+### Files changed
+
+- `client/src/pages/Home.jsx`
+- `client/src/index.css`
+- `SUMMARY.md`
+- `CODE_SUMMARY.md`
