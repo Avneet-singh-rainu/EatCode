@@ -894,3 +894,23 @@ PR #26 (`feat/resizable-inline-edit`) carries these changes: https://github.com/
 - `client/src/index.css`
 - `SUMMARY.md`
 - `CODE_SUMMARY.md`
+
+
+## 2026-12-14 - Article reader and sidebar refresh
+
+- `client/src/components/TrackDocs.jsx`
+  - Added reader layout/sidebar/main surface hooks for the design system.
+  - Retained responsive sidebar open/collapse/resize behaviour, topic grouping, keyboard shortcuts and article navigation.
+- `client/src/components/ArticleView.jsx`
+  - Added a dedicated article surface class while preserving article content, editor actions, progress marker, bookmark/completion actions, annotations and DrawingBoard.
+- `client/src/index.css`
+  - Added semantic-token styles for the reader sidebar, article surface and previous/next navigation, including responsive and reduced-motion rules.
+- Verification: remote edits committed to the existing redesign branch; no local build or browser test has been run.
+
+### Files changed
+
+- `client/src/components/TrackDocs.jsx`
+- `client/src/components/ArticleView.jsx`
+- `client/src/index.css`
+- `SUMMARY.md`
+- `CODE_SUMMARY.md`
