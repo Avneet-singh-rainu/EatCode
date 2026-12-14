@@ -3441,3 +3441,13 @@ body {
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+
+/* The desktop sidebar must grow with its grid track; 360px is mobile-only. */
+@media (min-width: 1024px) {
+  .ec-reader-sidebar {
+    width: var(--sidebar-w) !important;
+    max-width: none !important;
+    min-width: 0;
+  }
+}
