@@ -28,7 +28,7 @@ router.post("/", optionalAuthMiddleware, async (req, res) => {
     const day = today();
     const ipHash = crypto
       .createHash("sha256")
-      .update(\`\${clientIp(req)}|\${day}\`)
+      .update(`${clientIp(req)}|${day}`)
       .digest("hex");
     const userId = typeof req.auth?.id === "string" ? req.auth.id : null;
 
@@ -49,7 +49,7 @@ router.get("/stats", authMiddleware, adminMiddleware, async (req, res) => {
     const sinceDay = since.toISOString().slice(0, 10);
 
     const [perDay, topPaths, topTracks, signups, totals] = await Promise.all([
-      prisma.$queryRaw\`
+      prisma.$queryRaw`
         SELECT
           day,
           COUNT(*)::int AS views,
@@ -57,50 +57,50 @@ router.get("/stats", authMiddleware, adminMiddleware, async (req, res) => {
           COUNT(DISTINCT "userId")::int AS signedInVisitors,
           COUNT(DISTINCT CASE WHEN "userId" IS NULL THEN "ipHash" END)::int AS anonymousVisitorDays
         FROM "Visit"
-        WHERE day >= \${sinceDay}
+        WHERE day >= ${sinceDay}
         GROUP BY day
         ORDER BY day ASC
-      \`,
-      prisma.$queryRaw\`
+      `,
+      prisma.$queryRaw`
         SELECT
           path,
           COUNT(*)::int AS views,
           COUNT(DISTINCT COALESCE("userId", "ipHash"))::int AS visitors
         FROM "Visit"
-        WHERE day >= \${sinceDay}
+        WHERE day >= ${sinceDay}
         GROUP BY path
         ORDER BY views DESC
         LIMIT 20
-      \`,
-      prisma.$queryRaw\`
+      `,
+      prisma.$queryRaw`
         SELECT
           SPLIT_PART(path, '/', 3) AS track,
           COUNT(*)::int AS views,
           COUNT(DISTINCT COALESCE("userId", "ipHash"))::int AS visitors
         FROM "Visit"
-        WHERE day >= \${sinceDay} AND path LIKE '/topics/%'
+        WHERE day >= ${sinceDay} AND path LIKE '/topics/%'
         GROUP BY track
         ORDER BY views DESC
         LIMIT 20
-      \`,
-      prisma.$queryRaw\`
+      `,
+      prisma.$queryRaw`
         SELECT
           TO_CHAR("createdAt", 'YYYY-MM-DD') AS day,
           COUNT(*)::int AS signups
         FROM "User"
-        WHERE "createdAt" >= \${since.toISOString()}::timestamptz
+        WHERE "createdAt" >= ${since.toISOString()}::timestamptz
         GROUP BY day
         ORDER BY day ASC
-      \`,
-      prisma.$queryRaw\`
+      `,
+      prisma.$queryRaw`
         SELECT
           COUNT(*)::int AS views,
           COUNT(DISTINCT COALESCE("userId", "ipHash"))::int AS visitors,
           COUNT(DISTINCT "userId")::int AS signedInVisitors,
           COUNT(DISTINCT CASE WHEN "userId" IS NULL THEN "ipHash" END)::int AS anonymousVisitorDays
         FROM "Visit"
-        WHERE day >= \${sinceDay}
-      \`,
+        WHERE day >= ${sinceDay}
+      `,
     ]);
 
     res.json({
