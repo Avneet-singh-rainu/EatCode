@@ -1728,19 +1728,24 @@ const MarkdownContent = ({
       if (selectionTimer.current) clearTimeout(selectionTimer.current);
       selectionTimer.current = setTimeout(showForSelection, 160);
     };
-    const hidePalette = () => setPopover(null);
+    // Keep the toolbar open while the reader scrolls. Recalculate its fixed
+    // position from the live selection instead of dismissing it.
+    const repositionPalette = (event) => {
+      if (popoverRef.current?.contains(event.target)) return;
+      showForSelection();
+    };
     const onKeyDown = (event) => {
       if (event.key === "Escape") setPopover(null);
     };
 
     document.addEventListener("selectionchange", onSelectionChange);
-    window.addEventListener("scroll", hidePalette, true);
+    window.addEventListener("scroll", repositionPalette, true);
     window.addEventListener("keydown", onKeyDown);
 
     return () => {
       if (selectionTimer.current) clearTimeout(selectionTimer.current);
       document.removeEventListener("selectionchange", onSelectionChange);
-      window.removeEventListener("scroll", hidePalette, true);
+      window.removeEventListener("scroll", repositionPalette, true);
       window.removeEventListener("keydown", onKeyDown);
     };
   }, [showForSelection, supported]);
@@ -1921,10 +1926,10 @@ const MarkdownContent = ({
           style={{
             top: paletteTop,
             left: clampLeft(popover.centerX, PALETTE_WIDTH),
-            width: PALETTE_WIDTH,
+            width: "max-content",
             maxWidth: "calc(100vw - 16px)",
           }}
-          className="font-ios fixed z-[60] flex items-center gap-1.5 overflow-x-auto rounded-full border border-black/[0.06] bg-white/80 p-1.5 shadow-[0_12px_40px_rgba(0,0,0,0.16)] backdrop-blur-xl backdrop-saturate-150 [scrollbar-width:none] dark:border-white/10 dark:bg-slate-800/85 dark:shadow-[0_12px_40px_rgba(0,0,0,0.5)] [&::-webkit-scrollbar]:hidden"
+          className="font-ios fixed z-[60] flex flex-wrap items-center justify-center gap-1.5 overflow-visible rounded-2xl border border-black/[0.06] bg-white/90 p-2 shadow-[0_12px_40px_rgba(0,0,0,0.16)] backdrop-blur-xl backdrop-saturate-150 dark:border-white/10 dark:bg-slate-800/90 dark:shadow-[0_12px_40px_rgba(0,0,0,0.5)]"
         >
           <div className="flex shrink-0 items-center gap-[3px]">
             {HIGHLIGHT_COLORS.map((color) => (
