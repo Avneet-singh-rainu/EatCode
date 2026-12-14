@@ -631,3 +631,19 @@
 - `client/src/pages/Home.jsx` - home dashboard structure and existing data behaviour
 - `client/src/index.css` - home layout, responsive cards, hero and theme styling
 - `SUMMARY.md`, `CODE_SUMMARY.md` - implementation notes
+
+
+## 2026-12-14 - Modern UI redesign: Explore and track discovery
+
+- Refreshed the Explore and track-topic page surfaces to use the shared semantic design tokens.
+- Added clearer card-like track discovery rows, improved search/filter controls, consistent focus states, and responsive spacing.
+- Kept existing track/topic API calls, URL-backed filters, pagination, bookmark/completion filtering, article-track routing and item navigation unchanged.
+- Build and browser verification have not been run in this remote edit.
+
+### Files changed
+
+- `client/src/pages/Topics.jsx`
+- `client/src/pages/TrackTopics.jsx`
+- `client/src/index.css`
+- `SUMMARY.md`
+- `CODE_SUMMARY.md`
