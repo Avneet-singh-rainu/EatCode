@@ -558,3 +558,8 @@
 ### Follow-up - PR #26 description refreshed
 
 - The PR body now covers the full follow-up batch: sticky editor toolbar, seven free reader fonts with heading inheritance and a working Settings preview, and the corrected Settings toggle knob. It also lists the complete local test checklist. PR #26 stays open against `master`; this step only updates the description and logs.
+
+### Follow-up - PR #26 finalized
+
+- PR #26 is open, not a draft, against `master` from `feat/resizable-inline-edit`, head `d57a178`. The Netlify deploy preview check passes; the other Netlify checks are skipped by design. GitHub still reports mergeability as `UNKNOWN` while it recomputes, which clears on its own.
+- PR body now documents the whole batch: resizable images, in-place admin editing, sticky toolbar, seven free reader fonts, Settings preview fix, toggle knob fix, free-of-cost SVG plan, and a local test checklist.
