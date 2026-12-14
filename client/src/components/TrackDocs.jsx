@@ -580,7 +580,7 @@ const TrackDocs = ({ groups = [], initialId = null, trackTitle = "", topicCount 
 
   return (
     <div
-      className="ec-reader-layout flex flex-col gap-3 lg:flex-row lg:items-start lg:gap-0"
+      className={`ec-reader-layout flex flex-col gap-3 lg:flex-row lg:items-start lg:gap-0 ${collapsed ? "is-sidebar-collapsed" : ""}`}
       style={{ "--sidebar-w": `${sidebarWidth}px` }}
     >
       {!mobileOpen && (
