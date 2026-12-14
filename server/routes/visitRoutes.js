@@ -32,7 +32,7 @@ router.post("/", optionalAuthMiddleware, async (req, res) => {
       .digest("hex");
     const userId = typeof req.auth?.id === "string" ? req.auth.id : null;
 
-    await prisma.visit.create({ data: { path, day, ipHash, userId } });
+    await prisma.visit.create({\n      data: { path, day, ipHash, userId, identityVerified: Boolean(userId) },\n    });
     return res.status(201).json({ ok: true });
   } catch (error) {
     // Analytics must never break the application.
@@ -53,9 +53,9 @@ router.get("/stats", authMiddleware, adminMiddleware, async (req, res) => {
         SELECT
           day,
           COUNT(*)::int AS views,
-          COUNT(DISTINCT COALESCE("userId", "ipHash"))::int AS visitors,
-          COUNT(DISTINCT "userId")::int AS signedInVisitors,
-          COUNT(DISTINCT CASE WHEN "userId" IS NULL THEN "ipHash" END)::int AS anonymousVisitorDays
+          COUNT(DISTINCT COALESCE(CASE WHEN "identityVerified" THEN "userId" END, "ipHash"))::int AS visitors,
+          COUNT(DISTINCT CASE WHEN "identityVerified" THEN "userId" END)::int AS signedInVisitors,
+          COUNT(DISTINCT CASE WHEN NOT "identityVerified" THEN "ipHash" END)::int AS anonymousVisitorDays
         FROM "Visit"
         WHERE day >= ${sinceDay}
         GROUP BY day
@@ -65,7 +65,7 @@ router.get("/stats", authMiddleware, adminMiddleware, async (req, res) => {
         SELECT
           path,
           COUNT(*)::int AS views,
-          COUNT(DISTINCT COALESCE("userId", "ipHash"))::int AS visitors
+          COUNT(DISTINCT COALESCE(CASE WHEN "identityVerified" THEN "userId" END, "ipHash"))::int AS visitors
         FROM "Visit"
         WHERE day >= ${sinceDay}
         GROUP BY path
@@ -76,7 +76,7 @@ router.get("/stats", authMiddleware, adminMiddleware, async (req, res) => {
         SELECT
           SPLIT_PART(path, '/', 3) AS track,
           COUNT(*)::int AS views,
-          COUNT(DISTINCT COALESCE("userId", "ipHash"))::int AS visitors
+          COUNT(DISTINCT COALESCE(CASE WHEN "identityVerified" THEN "userId" END, "ipHash"))::int AS visitors
         FROM "Visit"
         WHERE day >= ${sinceDay} AND path LIKE '/topics/%'
         GROUP BY track
@@ -95,9 +95,9 @@ router.get("/stats", authMiddleware, adminMiddleware, async (req, res) => {
       prisma.$queryRaw`
         SELECT
           COUNT(*)::int AS views,
-          COUNT(DISTINCT COALESCE("userId", "ipHash"))::int AS visitors,
-          COUNT(DISTINCT "userId")::int AS signedInVisitors,
-          COUNT(DISTINCT CASE WHEN "userId" IS NULL THEN "ipHash" END)::int AS anonymousVisitorDays
+          COUNT(DISTINCT COALESCE(CASE WHEN "identityVerified" THEN "userId" END, "ipHash"))::int AS visitors,
+          COUNT(DISTINCT CASE WHEN "identityVerified" THEN "userId" END)::int AS signedInVisitors,
+          COUNT(DISTINCT CASE WHEN NOT "identityVerified" THEN "ipHash" END)::int AS anonymousVisitorDays
         FROM "Visit"
         WHERE day >= ${sinceDay}
       `,
@@ -114,7 +114,7 @@ router.get("/stats", authMiddleware, adminMiddleware, async (req, res) => {
       metricDefinitions: {
         views: "Recorded page-view beacons. Reloads and repeat visits count again.",
         visitors:
-          "Distinct authenticated accounts plus anonymous daily IP hashes during the selected period. Anonymous visitors may be counted again on another day.",
+          "Distinct verified account IDs plus anonymous daily IP hashes during the selected period. Anonymous visitors may be counted again on another day. Historical client-supplied IDs are treated as anonymous.",
         signups: "New User records created during the selected period.",
       },
     });
