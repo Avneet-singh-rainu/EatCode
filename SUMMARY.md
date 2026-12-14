@@ -545,3 +545,8 @@
 - `npm run build` passes.
 - Vite transforms every changed module (HTTP 200); API on :5000 and Vite on :5173 are running.
 - No browser testing per project convention. Check locally: Settings -> Reading, try each font and watch the preview; open Admin -> edit an article and scroll while the toolbar stays under the navbar; open an article as admin -> Edit article and scroll, the toolbar should stay pinned at the top of the overlay.
+
+### Follow-up - font preview fix (free of cost)
+
+- The Settings Reading preview put `reader-surface` and `font-reading` on the same element, but the font rules use a descendant selector (`.reader-surface .font-reading`), so the preview never picked up the chosen font. It is now a `.reader-surface` wrapper with a `.markdown-body .font-reading` child, so the sample heading, coloured words and highlight change with the font.
+- All reader fonts are free/open-source (Google Fonts, OFL/Apache). The planned SVG work is also free of cost: DOMPurify (MPL-2.0/Apache-2.0), optional jsdom (MIT) for server-side sanitising, native Canvas/SVG APIs, and the existing local upload route. No paid API, subscription or credit-card service is required.
