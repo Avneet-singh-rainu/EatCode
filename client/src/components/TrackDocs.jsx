@@ -661,7 +661,7 @@ const TrackDocs = ({ groups = [], initialId = null }) => {
 
   return (
     <div
-      className="flex flex-col gap-3 lg:flex-row lg:items-start lg:gap-0"
+      className="ec-reader-layout flex flex-col gap-3 lg:flex-row lg:items-start lg:gap-0"
       style={{ "--sidebar-w": `${sidebarWidth}px` }}
     >
       {!mobileOpen && (
@@ -686,7 +686,7 @@ const TrackDocs = ({ groups = [], initialId = null }) => {
 
       <aside
         data-docs-sidebar
-        className={`fixed inset-y-0 left-0 z-50 w-full transform bg-white shadow-xl transition-transform duration-200 dark:bg-slate-900 lg:fixed lg:top-0 lg:z-auto lg:h-screen lg:max-h-screen lg:flex-col lg:w-[var(--sidebar-w)] lg:translate-x-0 lg:overflow-hidden lg:rounded-2xl lg:shadow-none ${
+        className={`ec-reader-sidebar fixed inset-y-0 left-0 z-50 w-full transform bg-white shadow-xl transition-transform duration-200 dark:bg-slate-900 lg:fixed lg:top-0 lg:z-auto lg:h-screen lg:max-h-screen lg:flex-col lg:w-[var(--sidebar-w)] lg:translate-x-0 lg:overflow-hidden lg:rounded-2xl lg:shadow-none ${
           collapsed ? "lg:hidden" : "lg:flex"
         } ${mobileOpen ? "translate-x-0" : "-translate-x-full"}`}
       >
@@ -705,7 +705,7 @@ const TrackDocs = ({ groups = [], initialId = null }) => {
 
       <div
         data-docs-main
-        className="min-w-0 flex-1"
+        className="ec-reader-main min-w-0 flex-1"
         style={{ marginLeft: !collapsed ? `${sidebarWidth}px` : 0 }}
       >
         {collapsed && (
