@@ -605,7 +605,7 @@ const TrackDocs = ({ groups = [], initialId = null, trackTitle = "", topicCount 
 
       <aside
         data-docs-sidebar
-        className={`ec-reader-sidebar fixed inset-y-0 left-0 z-50 w-[min(88vw,360px)] max-w-[360px] overflow-y-auto overscroll-contain transform bg-white shadow-xl transition-transform duration-200 dark:bg-slate-900 lg:sticky lg:top-16 lg:z-auto lg:h-[calc(100vh-4rem)] lg:max-h-[calc(100vh-4rem)] lg:flex-col lg:w-[var(--sidebar-w)] lg:translate-x-0 lg:overflow-hidden lg:rounded-2xl lg:shadow-none ${
+        className={`ec-reader-sidebar fixed inset-y-0 left-0 z-50 w-[min(88vw,360px)] overflow-y-auto overscroll-contain transform bg-white shadow-xl transition-transform duration-200 dark:bg-slate-900 lg:sticky lg:top-16 lg:z-auto lg:h-[calc(100vh-4rem)] lg:max-h-[calc(100vh-4rem)] lg:flex-col lg:w-[var(--sidebar-w)] lg:translate-x-0 lg:overflow-hidden lg:rounded-2xl lg:shadow-none ${
           collapsed ? "lg:hidden" : "lg:flex"
         } ${mobileOpen ? "translate-x-0" : "-translate-x-full"}`}
       >
