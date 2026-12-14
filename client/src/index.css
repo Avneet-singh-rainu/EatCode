@@ -2058,7 +2058,7 @@ body {
   background: var(--ec-surface-muted);
 }
 .ec-settings-section .border-slate-200,
-.ec-settings-section .dark\\:border-slate-700 {
+.ec-settings-section [class~="dark:border-slate-700"] {
   border-color: var(--ec-border);
 }
 @media (max-width: 640px) {
@@ -2073,5 +2073,29 @@ body {
   .ec-settings-page *::after {
     transition-duration: 0.01ms !important;
     animation-duration: 0.01ms !important;
+  }
+}
+
+
+/* Final responsive guardrails shared by redesigned screens */
+.ec-app-shell {
+  min-width: 320px;
+}
+.ec-page-container,
+.ec-reader-main,
+.ec-settings-page {
+  min-width: 0;
+}
+@media (max-width: 480px) {
+  .ec-page-container {
+    width: min(100% - 1.25rem, 88rem);
+  }
+  .ec-settings-section {
+    padding: 1rem;
+  }
+}
+@media (hover: none) {
+  .ec-card-interactive:hover {
+    transform: none;
   }
 }
