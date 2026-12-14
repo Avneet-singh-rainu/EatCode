@@ -170,6 +170,7 @@ const TrackTopics = () => {
   return (
     <div className="ec-track-page min-h-screen py-7">
       <div className={`w-full px-3 sm:px-4 ${allArticles ? "" : "mx-auto max-w-3xl"}`}>
+        {!allArticles && (
         <div className="mb-3 flex flex-wrap items-center gap-x-3 gap-y-1.5">
           <Link
             to="/topics"
@@ -197,6 +198,7 @@ const TrackTopics = () => {
             )}
           </p>
         </div>
+        )}
         {!allArticles && (
           <div className="flex flex-col md:flex-row gap-2 mb-4">
             <input
@@ -252,7 +254,7 @@ const TrackTopics = () => {
             No topics yet — check back soon.
           </p>
         ) : allArticles ? (
-          <TrackDocs groups={groups} initialId={location.state?.guideId} />
+          <TrackDocs groups={groups} initialId={location.state?.guideId} trackTitle={track} topicCount={groups.length} guideCount={topics.length} />
         ) : flat.length === 0 ? (
           <p className="text-center text-slate-500 dark:text-slate-400 py-10">
             No problems match your filters.
