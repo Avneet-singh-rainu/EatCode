@@ -2,7 +2,7 @@ const express = require("express");
 const crypto = require("crypto");
 const router = express.Router();
 const prisma = require("../utils/prisma");
-const { authMiddleware, optionalAuthMiddleware, adminMiddleware } = require("../utils/auth");
+const { authMiddleware, optionalAuthMiddleware, adminMiddleware, JWT_SECRET } = require("../utils/auth");
 
 function today() {
   return new Date().toISOString().slice(0, 10);
