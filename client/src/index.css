@@ -756,7 +756,7 @@ body {
 
 :root {
   color-scheme: light;
-  --ec-bg: #f6f8fc;
+  --ec-bg: #ffffff;
   --ec-surface: #ffffff;
   --ec-surface-raised: #ffffff;
   --ec-surface-muted: #f0f4f8;
@@ -2488,4 +2488,18 @@ body {
     grid-template-columns: minmax(0, 1fr);
     max-width: 100%;
   }
+}
+
+
+/* Sidebar hierarchy polish: clearer nested indentation without divider rails. */
+.ec-reader-sidebar nav[aria-label="Guide topics"] > section > button {
+  padding-left: 0.875rem;
+  padding-right: 0.875rem;
+}
+.ec-reader-sidebar nav[aria-label="Guide topics"] [data-guide-id] > button:first-of-type {
+  padding-left: 0.75rem;
+}
+.ec-reader-sidebar nav[aria-label="Guide topics"] [data-guide-id] {
+  border: 0 !important;
+  box-shadow: none !important;
 }
