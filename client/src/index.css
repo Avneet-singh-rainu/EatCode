@@ -2386,3 +2386,36 @@ body {
 .dark .ec-article-surface,
 .dark .ec-reader-sidebar { background: #0f172a !important; }
 .dark .ec-reader-sidebar { border-right-color: #334155 !important; }
+
+
+/* Reader refinement: borderless topic rail and a slightly narrower article canvas. */
+.ec-reader-sidebar {
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  outline: 0 !important;
+}
+.ec-article-reading-grid {
+  width: 100%;
+  max-width: 1360px;
+  margin-inline: auto;
+}
+.ec-article-reading-grid.has-toc {
+  grid-template-columns: minmax(0, 1fr) 205px;
+  column-gap: clamp(1.75rem, 2.5vw, 2.75rem);
+}
+.ec-article-reading-main {
+  min-width: 0;
+  max-width: 1120px;
+}
+.ec-article-surface {
+  padding-inline: clamp(1.25rem, 2vw, 2.25rem);
+}
+@media (max-width: 1399px) {
+  .ec-article-reading-grid {
+    max-width: 1120px;
+  }
+  .ec-article-reading-grid.has-toc {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
