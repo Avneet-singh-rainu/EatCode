@@ -124,6 +124,10 @@ const TipTapEditor = ({
   onChange,
   onAddImages,
   resolveImageSrc,
+  // Distance from the top of the scrollport where the toolbar pins. Admin
+  // scrolls with the window, so it passes the navbar height; the inline
+  // editor has its own full-screen scroll area and keeps 0.
+  toolbarOffset = 0,
 }) => {
   const editorRef = useRef(null);
   const addImagesRef = useRef(onAddImages);
@@ -261,8 +265,11 @@ const TipTapEditor = ({
   const wordCount = editor.getText().trim().split(/\s+/).filter(Boolean).length;
 
   return (
-    <div className="overflow-hidden rounded-xl border border-slate-300 bg-white dark:border-slate-700 dark:bg-slate-900">
-      <div className="sticky top-0 z-10 border-b border-slate-200 bg-slate-50/95 px-2 py-1.5 backdrop-blur dark:border-slate-800 dark:bg-slate-900/95">
+    <div className="rounded-xl border border-slate-300 bg-white dark:border-slate-700 dark:bg-slate-900">
+      <div
+        className="sticky z-10 rounded-t-xl border-b border-slate-200 bg-slate-50/95 px-2 py-1.5 backdrop-blur dark:border-slate-800 dark:bg-slate-900/95"
+        style={{ top: toolbarOffset }}
+      >
         <div className="flex flex-wrap items-center gap-1">
           <Tool title="Paragraph" active={is("paragraph")} onClick={() => chain().setParagraph().run()}>
             ¶
@@ -436,7 +443,7 @@ const TipTapEditor = ({
 
       <EditorContent editor={editor} className="tiptap-editor" />
 
-      <div className="flex items-center justify-between border-t border-slate-200 px-3 py-1.5 text-[11px] text-slate-400 dark:border-slate-800 dark:text-slate-500">
+      <div className="flex items-center justify-between rounded-b-xl border-t border-slate-200 px-3 py-1.5 text-[11px] text-slate-400 dark:border-slate-800 dark:text-slate-500">
         <span>
           Visual editor — paste formatted text (ChatGPT, Docs, Notion) or drag
           images straight in.

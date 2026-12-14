@@ -532,3 +532,16 @@
 
 - Opened **PR #26** against `master`: https://github.com/Avneet-singh-rainu/EatCode/pull/26 - branch `feat/resizable-inline-edit`; MERGEABLE, Netlify deploy preview pending at the time of writing.
 
+
+## 2026-12-14 - Sticky editor toolbar + clearer reading fonts
+
+- The visual editor toolbar now actually sticks while scrolling. The wrapper's `overflow-hidden` made the sticky child inert (an `overflow: hidden` ancestor becomes the scrollport), so it was replaced with rounded top/bottom corners on the toolbar and footer. `TipTapEditor` gained a `toolbarOffset` prop: the inline article editor pins at 0 (its own full-screen scroller) while the Admin page pins at 40px, just under the compact navbar.
+- Reader fonts expanded from 3 to 7: Source Serif 4 (default), system Sans, Atkinson Hyperlegible, Inter, Lexend, Source Sans 3 and IBM Plex Sans. All are free/OFL via Google Fonts, and each loads real 500/600/700 weights so headings, bold words and coloured/highlighted text stay crisp instead of relying on synthetic bold. Source Serif 4 now also loads 700.
+- Article headings now inherit the chosen reader typeface (the old `font-sans` override was removed), so switching the article font visibly changes headings as well as paragraphs.
+- Settings: each font button previews its own typeface, and the Reading preview is a real `.reader-surface` sample with a heading, blue/rose coloured words and a yellow highlight, so a font choice is visible before leaving the page.
+
+### Verification
+
+- `npm run build` passes.
+- Vite transforms every changed module (HTTP 200); API on :5000 and Vite on :5173 are running.
+- No browser testing per project convention. Check locally: Settings -> Reading, try each font and watch the preview; open Admin -> edit an article and scroll while the toolbar stays under the navbar; open an article as admin -> Edit article and scroll, the toolbar should stay pinned at the top of the overlay.

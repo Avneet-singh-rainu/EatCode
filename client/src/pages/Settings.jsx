@@ -49,6 +49,7 @@ const Choice = ({ label, value, options, onChange, renderHint = true }) => (
                 : "border-slate-200 text-slate-600 hover:border-slate-300 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-300 dark:hover:border-slate-600 dark:hover:bg-slate-800"
             }`}
             title={option.hint}
+            style={option.font ? { fontFamily: option.font } : undefined}
           >
             {option.label}
             {renderHint && option.hint && (
@@ -277,18 +278,26 @@ const Settings = () => {
           </div>
 
           <div className="mt-4 rounded-lg border border-slate-200 bg-slate-50 p-4 dark:border-slate-700 dark:bg-slate-950">
-            <p
-              className="font-reading text-base text-slate-700 dark:text-slate-200"
+            <div
+              className="markdown-body reader-surface font-reading text-slate-700 dark:text-slate-200"
               style={{
                 lineHeight: LINE_SPACING_VALUES[settings.lineSpacing],
                 textAlign: settings.textAlign,
                 hyphens: settings.hyphenate ? "auto" : "none",
               }}
             >
-              Preview: this paragraph uses the article typeface and line spacing
-              you picked. The line width applies to guide pages, where the text
-              column is centred instead of running edge to edge.
-            </p>
+              <h3 className="mb-1.5 text-lg font-semibold text-slate-900 dark:text-white">
+                Heading preview
+              </h3>
+              <p className="text-base">
+                Preview: this paragraph uses the article typeface and line
+                spacing you picked. <span className="ink-blue">Blue words</span>{" "}
+                and <span className="ink-rose">rose words</span> stay crisp, and{" "}
+                <mark className="hl-yellow">highlighted text</mark> keeps its
+                contrast. The line width applies to guide pages, where the text
+                column is centred instead of running edge to edge.
+              </p>
+            </div>
           </div>
         </Section>
 

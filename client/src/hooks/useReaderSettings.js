@@ -6,9 +6,48 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 // the same before first paint to avoid a flash of default styling.
 
 export const READING_FONTS = [
-  { key: "serif", label: "Serif", hint: "Book-like, the default" },
-  { key: "sans", label: "Sans", hint: "Same font as the UI" },
-  { key: "legible", label: "Legible", hint: "Atkinson Hyperlegible" },
+  {
+    key: "serif",
+    label: "Serif",
+    hint: "Book-like, the default",
+    font: '"Source Serif 4", Georgia, Cambria, "Times New Roman", serif',
+  },
+  {
+    key: "sans",
+    label: "Sans",
+    hint: "System UI, the familiar choice",
+    font: '-apple-system, "Segoe UI", system-ui, Roboto, Arial, sans-serif',
+  },
+  {
+    key: "legible",
+    label: "Legible",
+    hint: "Atkinson Hyperlegible",
+    font: '"Atkinson Hyperlegible", system-ui, sans-serif',
+  },
+  {
+    key: "inter",
+    label: "Inter",
+    hint: "Clean and crisp",
+    font: '"Inter", system-ui, sans-serif',
+  },
+  {
+    key: "lexend",
+    label: "Lexend",
+    hint: "Wide, calm spacing",
+    font: '"Lexend", system-ui, sans-serif',
+  },
+  {
+    key: "source-sans",
+    label: "Source Sans",
+    hint: "Friendly humanist",
+    font: '"Source Sans 3", system-ui, sans-serif',
+  },
+  {
+    key: "plex",
+    label: "IBM Plex",
+    hint: "Technical clarity",
+    font: '"IBM Plex Sans", system-ui, sans-serif',
+  },
 ];
 
 export const READING_WIDTHS = [
