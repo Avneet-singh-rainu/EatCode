@@ -132,7 +132,7 @@ const Home = () => {
           </div>
         </section>
 
-        <section className="ec-home-stats" aria-label="Learning library statistics">
+        <section className={`ec-home-stats${uid ? " has-progress" : ""}`} aria-label="Learning library statistics">
           <div className="ec-home-stat">
             <span className="ec-home-stat-value">{loading ? "—" : topics.length}</span>
             <span className="ec-home-stat-label">Problems & articles</span>
@@ -195,6 +195,34 @@ const Home = () => {
             </button>
           </section>
         )}
+
+        <section className="ec-home-benefits" aria-labelledby="ec-home-benefits-title">
+          <div className="ec-home-benefits-heading">
+            <span className="ec-home-section-kicker">A simple learning loop</span>
+            <h2 id="ec-home-benefits-title">Learn it. Solve it. Make progress.</h2>
+            <p>Everything you need to turn a concept into a skill, one step at a time.</p>
+          </div>
+          <div className="ec-home-benefit-grid">
+            <article className="ec-home-benefit-card">
+              <span className="ec-home-benefit-number">01</span>
+              <div className="ec-home-benefit-icon" aria-hidden="true">⌘</div>
+              <h3>Understand the concept</h3>
+              <p>Build a strong foundation with focused articles and topic explanations.</p>
+            </article>
+            <article className="ec-home-benefit-card">
+              <span className="ec-home-benefit-number">02</span>
+              <div className="ec-home-benefit-icon" aria-hidden="true">{ "{ }" }</div>
+              <h3>Put it into practice</h3>
+              <p>Apply what you learn by working through programming problems.</p>
+            </article>
+            <article className="ec-home-benefit-card">
+              <span className="ec-home-benefit-number">03</span>
+              <div className="ec-home-benefit-icon" aria-hidden="true">↗</div>
+              <h3>See your progress</h3>
+              <p>Keep track of completed topics and pick up where you left off.</p>
+            </article>
+          </div>
+        </section>
 
         <section className="ec-home-paths">
           <div className="ec-home-section-header">
