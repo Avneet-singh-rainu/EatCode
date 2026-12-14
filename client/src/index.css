@@ -399,6 +399,17 @@ body {
   display: none !important;
 }
 
+/* The sidebar is fixed-positioned and hidden in Zen mode, but TrackDocs
+   normally offsets the article by the saved sidebar width. Remove that offset
+   and let the article panel occupy the full row while preserving reader text
+   measure preferences (comfortable/narrow) inside the article itself. */
+[data-zen="on"] [data-docs-main] {
+  width: 100% !important;
+  max-width: 100% !important;
+  margin-left: 0 !important;
+  flex: 1 1 100%;
+}
+
 /* Minimal reader notes UI */
 [data-note-card] {
   border-radius: 14px;
