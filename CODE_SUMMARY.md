@@ -702,3 +702,55 @@ articles, HTML/TipTap articles, and reader notes):
   - Article body and article text keep `scrollbar-width: none` (clean flow, no scrollbar)
 - `npm run build` passes.
 - No browser testing per project convention; owner verifies locally at http://localhost:5173/topics/agentic%20ai
+
+## 2026-12-14 - In-place admin article editing + node-view image resizing
+
+### New files
+
+- `client/src/utils/resizableImage.js`
+  - `numericWidth(value)` accepts only whole pixel numbers (`320`, `320px`) and rejects `%`, `auto`, etc.
+  - `readImageWidth(element)` checks the `width` attribute, then inline `style.width`, then a `w=NNN` image title (the Markdown note width convention).
+  - `ResizableImage = Image.extend({...})` adds a `width` attribute (`parseHTML` via `readImageWidth`, `renderHTML` emits `width="NNN"` when set).
+  - `addOptions()` adds `resolveSrc`, a display-only resolver for `image:N` tokens.
+  - `addNodeView()` builds `span.resizable-image > img.resizable-image-el + span.resizable-image-handle`. The handle captures the pointer, clamps width to `MIN_WIDTH = 64` and the paragraph width, previews the width live, and dispatches `tr.setNodeMarkup(pos, undefined, { ...attrs, width })` on pointer-up. `update()` re-applies `src`/`alt`/`width`; `destroy()` removes listeners. A `mousedown` blocker stops ProseMirror from starting a node drag from the handle.
+- `client/src/components/InlineArticleEditor.jsx`
+  - Rendered with `createPortal(..., document.body)` as `fixed inset-0 z-[100] flex flex-col`; the header is `shrink-0` (fixed top bar) and the body is `flex-1 overflow-y-auto overscroll-contain`.
+  - State: `form` (title, name, track, difficulty, desc, tags string, link, videoUrl, exampleImages), `content`, `saving`, `showDetails`, `reading` counter.
+  - `initialHtml` converts legacy Markdown with `markdownToHtml` / keeps HTML via `isHtmlContent`.
+  - `resolveImageSrc` maps `image:N` to `article.exampleImages[N]` for display.
+  - `addImages(files)` reads `image/*` files up to 2 MB into data URLs and appends them to `exampleImages`; `removeImage(index)` removes one.
+  - `save()` builds the same payload as `Admin.jsx`, rejects an empty title, `PUT ${API_BASE}/api/topics/id/${id}`, merges the server response into the payload and calls `onSave(patch)`. Toasts on success and maps 401/403 to an "only an admin" message.
+  - A window `keydown` listener handles Escape (cancel) and Ctrl/Cmd+S (save).
+
+### Changed files
+
+- `client/src/components/ArticleView.jsx`
+  - `data` is now local state initialised from the `initialData` prop; a `dataKeyRef` only adopts a new prop when the article id/title changes, so parent re-renders (progress, bookmarks) cannot wipe a saved edit.
+  - `useSelector((state) => state.userSlice.data)` plus the stored-user fallback decides `isAdmin`; an edit pencil button renders next to done/bookmark and `onEditArticle` is passed to `MarkdownContent`.
+  - `isEditingArticle` renders `InlineArticleEditor` (portal) and `handleArticleSaved` merges the patch, closes the editor and increments `contentVersion`; the reader div is keyed `${key}:${contentVersion}` while notes still use `storageKey={key}`.
+  - `referenced` matches both `![](image:N)` and `<img src="image:N">`; unreferenced images still become trailing figures.
+- `client/src/components/MarkdownContent.jsx`
+  - New `onEditArticle` prop. The existing right-click menu now renders an "Edit article / Admin - edits in place" row above "Add Note" when the prop exists and reserves 116px (vs 58px) when placing itself.
+  - Markdown `img` renderer accepts `title` and applies `w=NNN` as an inline pixel width while keeping `max-w-full max-h-[60vh]`.
+  - HTML `IMG` converter parses only integer `width` attributes or `NNNpx` styles and forwards them as an inline width.
+- `client/src/components/TipTapEditor.jsx`
+  - Imports `ResizableImage`; configures `resolveSrc`; new `resolveImageSrc` prop. Removed the DOM-wrap resize `useEffect`, `editorContentRef` and `setImage` drag calls.
+- `client/src/components/NoteEditor.jsx`
+  - Swaps `Image` for `ResizableImage`; removed the same DOM-wrap resize block and ref.
+- `client/src/utils/clipboardHtml.js`
+  - `cleanAttributes`: keeps `width` only on `IMG` when it is 1-5 digits, drops `height` and all other width/height attributes.
+  - `createTurndown`: new `imageWithWidth` rule (added after the defaults so it wins) writes `![alt](src "w=NNN")` from a live width or preserves an existing title; percent widths are ignored.
+- `client/src/index.css`
+  - `.tiptap-editor .ProseMirror img` changed from `width: 100%` to `max-width: 100%`.
+  - New `.resizable-image`, `.resizable-image-el`, `.resizable-image-handle` (hover/selected reveal, `cursor: nwse-resize`, `touch-action: none`) and `.image-resizing` rules; removed `.image-resize-wrapper` / `.image-resize-handle`.
+- `client/src/pages/Admin.jsx`
+  - `TipTapEditor` receives `resolveImageSrc` so `image:N` diagrams preview correctly in the admin form too.
+
+### Verification
+
+- `npm run build` passes.
+- ESLint on the two new files reports no errors (remaining repo errors are pre-existing `react/prop-types` / `no-undef` items).
+- No browser testing per project convention.
+
+PR #26 (`feat/resizable-inline-edit`) carries these changes: https://github.com/Avneet-singh-rainu/EatCode/pull/26
+

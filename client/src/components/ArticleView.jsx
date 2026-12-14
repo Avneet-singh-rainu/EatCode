@@ -1,5 +1,6 @@
-import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { useSelector } from "react-redux";
 import ReactPlayer from "react-player";
 import MarkdownContent from "./MarkdownContent";
 import DrawingBoard from "./DrawingBoard";
@@ -12,6 +13,7 @@ import { caretRectAt, textLength, textOffsetAt } from "../utils/textPosition";
 import api from "../utils/authApi";
 import fetchUserByid from "../utils/fetchUserById";
 import { API_BASE } from "../utils/apiBase";
+import InlineArticleEditor from "./InlineArticleEditor";
 
 const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
 
@@ -35,8 +37,26 @@ function getStoredUser() {
 // Body comes from `content` (markdown); diagrams from `exampleImages`.
 // Place an image mid-article with ![](image:N) — unreferenced images
 // are appended as figures at the end.
-const ArticleView = ({ data, bookmarked, onToggleBookmark }) => {
+const ArticleView = ({ data: initialData, bookmarked, onToggleBookmark }) => {
   const navigate = useNavigate();
+  // Keep a local copy so an inline admin edit re-renders the article in place
+  // without waiting for (or redirecting through) the admin page.
+  const [data, setData] = useState(initialData);
+  const dataKeyRef = useRef(
+    String(initialData?._id || initialData?.id || initialData?.title || "")
+  );
+  useEffect(() => {
+    const nextKey = String(
+      initialData?._id || initialData?.id || initialData?.title || ""
+    );
+    // Only adopt a new object when the reader moves to a different article;
+    // parent re-renders (progress, bookmarks) must not wipe a just-saved edit.
+    if (nextKey !== dataKeyRef.current) {
+      dataKeyRef.current = nextKey;
+      setData(initialData);
+    }
+  }, [initialData]);
+
   const [showVideo, setShowVideo] = useState(true);
   const [markerTop, setMarkerTop] = useState(null);
   const [markerOffscreen, setMarkerOffscreen] = useState(false);
@@ -51,6 +71,23 @@ const ArticleView = ({ data, bookmarked, onToggleBookmark }) => {
   const suppressTrackRef = useRef(0);
 
   const key = String(data?._id || data?.id || data?.title || "");
+
+  // Only admins get the inline editor; the server still enforces the role on
+  // the PUT request.
+  const reduxUser = useSelector((state) => state.userSlice.data);
+  const me = reduxUser || getStoredUser();
+  const isAdmin = me?.role === "admin";
+  const [isEditingArticle, setIsEditingArticle] = useState(false);
+  // Bumped on every save so the reader surface remounts with the new content;
+  // in-place format spans are applied straight to the DOM, so React must not
+  // reconcile the previous body against the new one.
+  const [contentVersion, setContentVersion] = useState(0);
+
+  const handleArticleSaved = useCallback((patch) => {
+    setData((previous) => ({ ...previous, ...patch }));
+    setIsEditingArticle(false);
+    setContentVersion((version) => version + 1);
+  }, []);
 
   // Reading position is per-reader and follows the same local-first +
   // account-sync path as highlights/drawings. The offset is a character index
@@ -244,15 +281,21 @@ const ArticleView = ({ data, bookmarked, onToggleBookmark }) => {
     () => (data.exampleImages || []).filter(Boolean),
     [data.exampleImages]
   );
-  const referenced = useMemo(
-    () =>
-      new Set(
-        [...(data.content || "").matchAll(/!\[.*?\]\(image:(\d+)\)/g)].map((m) =>
-          Number(m[1])
-        )
-      ),
-    [data.content]
-  );
+  const referenced = useMemo(() => {
+    // Markdown articles reference diagrams with ![](image:N); articles saved
+    // from the visual editor carry the same token in an <img src="image:N">.
+    const content = data.content || "";
+    const found = new Set();
+    for (const match of content.matchAll(/!\[[^\]]*\]\(\s*image:(\d+)\s*\)/g)) {
+      found.add(Number(match[1]));
+    }
+    for (const match of content.matchAll(
+      /<img[^>]+src=["']image:(\d+)["']/gi
+    )) {
+      found.add(Number(match[1]));
+    }
+    return found;
+  }, [data.content]);
   const trailing = useMemo(
     () => images.filter((_, i) => !referenced.has(i)),
     [images, referenced]
@@ -513,6 +556,17 @@ const ArticleView = ({ data, bookmarked, onToggleBookmark }) => {
           {data.title}
         </h1>
         <div className="mt-1 flex shrink-0 items-center gap-1">
+          {isAdmin && (
+            <button
+              type="button"
+              onClick={() => setIsEditingArticle(true)}
+              title="Edit this article in place"
+              aria-label="Edit this article"
+              className="rounded-full p-2 text-xl leading-none text-emerald-600 transition hover:bg-emerald-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 dark:text-emerald-400 dark:hover:bg-emerald-950/40"
+            >
+              <span aria-hidden="true">✎</span>
+            </button>
+          )}
           <button
             type="button"
             onClick={toggleDone}
@@ -573,8 +627,8 @@ const ArticleView = ({ data, bookmarked, onToggleBookmark }) => {
             ✎
           </span>
           <span>
-            Right-click or long-press a paragraph to add a note. Notes support
-            Markdown.
+            Right-click or long-press a paragraph to add a note
+            {isAdmin ? " or edit this article" : ""}. Notes support Markdown.
           </span>
         </p>
       )}
@@ -616,15 +670,27 @@ const ArticleView = ({ data, bookmarked, onToggleBookmark }) => {
         // `key` forces a clean remount when the article changes so the
         // manually applied format wrappers (bold/italic/size spans) never
         // conflict with React's reconciliation of the markdown tree.
-        <div className="reader-surface" key={key}>
+        <div className="reader-surface" key={`${key}:${contentVersion}`}>
           <MarkdownContent
             content={data.content}
             images={images}
             className="mt-2 text-[1.1875rem] sm:text-[1.25rem]"
             storageKey={key}
             onHeadings={handleHeadings}
+            onEditArticle={
+              isAdmin ? () => setIsEditingArticle(true) : undefined
+            }
           />
         </div>
+      )}
+
+      {isEditingArticle && (
+        <InlineArticleEditor
+          key={key}
+          article={data}
+          onSave={handleArticleSaved}
+          onCancel={() => setIsEditingArticle(false)}
+        />
       )}
 
       {trailing.length > 0 && (

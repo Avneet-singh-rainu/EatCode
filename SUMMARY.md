@@ -510,3 +510,25 @@
 
 - `client/src/index.css`: thin 6px scrollbars with rounded pill thumbs, subtle hover state, light/dark variants. Applies globally to sidebar, article card, code blocks. Article body keeps no scrollbar.
 - `npm run build` passes.
+
+## 2026-12-14 - In-place admin article editing + node-view image resizing
+
+- `client/src/components/ArticleView.jsx` - Article body keeps a local `data` copy so a saved inline edit renders immediately without a reload or redirect. Admin detection uses the Redux user role (`state.userSlice.data.role === "admin"`). Admins get a pencil button beside done/bookmark and an "Edit article" item in the right-click menu. Saved edits merge into `data` and bump `contentVersion` so the `.reader-surface` remounts before the DOM-applied format spans can fight React. `referenced` now also matches `<img src="image:N">` so visual-editor saves do not duplicate trailing figures.
+- `client/src/components/InlineArticleEditor.jsx` (new) - Full-screen portal editor that stays on the article page. Fixed top bar holds the title, a Details toggle, Cancel and Save; the Details grid exposes every article field (track, topic name, difficulty, description, tags, reference link, video URL, extra images). The body reuses `TipTapEditor` (formatting toolbar + resizable images). Escape cancels, Ctrl/Cmd+S saves, failures raise a toast, and the request goes to `PUT /api/topics/id/:id` with the same payload shape as the admin page.
+- `client/src/components/MarkdownContent.jsx` - New `onEditArticle` prop places "Edit article" above "Add Note" in the existing right-click menu and sizes the menu for two rows. The HTML `IMG` converter honours a persisted pixel `width`; Markdown images read `w=320` titles (the only width syntax Markdown can carry).
+- `client/src/utils/resizableImage.js` (new) - `ResizableImage`, a TipTap `Image` extension with a numeric `width` attribute (parsed from width/style/title, rendered as `width="..."`), a node view that draws a bottom-right pointer drag handle, and an optional `resolveSrc` so legacy `image:N` diagrams display their real picture while the stored token is preserved.
+- `client/src/components/TipTapEditor.jsx` / `NoteEditor.jsx` - Use `ResizableImage` instead of the base `Image`; removed the fragile DOM-wrapping resize effects, the `EditorContent` refs, and the `setImage`-during-drag calls that could insert duplicate images.
+- `client/src/utils/clipboardHtml.js` - Sanitizer keeps a plain numeric `IMG` width (and still drops every other width/height); Turndown writes the live width into the Markdown image title (`![alt](src "w=320")`) so resized note images survive save/reopen.
+- `client/src/index.css` - Replaced the old wrapper/handle rules with `.resizable-image`, `.resizable-image-el`, `.resizable-image-handle` and `.image-resizing` styles; editor images are capped at 100% instead of being stretched to full width.
+- `client/src/pages/Admin.jsx` - Resolves `image:N` diagrams in the admin editor as well, so the admin page and the inline editor behave the same.
+
+### Verification
+
+- `npm run build` passes.
+- API dev server on http://localhost:5000, Vite dev server on http://localhost:5173.
+- No browser testing per project convention; verify locally by logging in as an admin, opening an article, right-clicking a paragraph, choosing "Edit article", resizing an image, saving, then reloading.
+
+### Follow-up - PR opened
+
+- Opened **PR #26** against `master`: https://github.com/Avneet-singh-rainu/EatCode/pull/26 - branch `feat/resizable-inline-edit`; MERGEABLE, Netlify deploy preview pending at the time of writing.
+
