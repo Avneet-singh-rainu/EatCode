@@ -7,10 +7,10 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 
 export const READING_FONTS = [
   {
-    key: "serif",
-    label: "Serif",
-    hint: "Book-like, the default",
-    font: '"Source Serif 4", Georgia, Cambria, "Times New Roman", serif',
+    key: "merriweather",
+    label: "Merriweather",
+    hint: "Readable editorial serif",
+    font: '"Merriweather", Georgia, Cambria, "Times New Roman", serif',
   },
   {
     key: "sans",
@@ -78,7 +78,7 @@ const FIELDS = {
   readingFont: {
     key: "eatcode-reading-font",
     attr: "data-reading-font",
-    fallback: "serif",
+    fallback: "merriweather",
   },
   readingWidth: {
     key: "eatcode-reading-width",
