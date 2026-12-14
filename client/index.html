@@ -50,10 +50,10 @@
           large: 18,
           xlarge: 20,
         }[savedSize];
-        if (sizePx) {
-          document.documentElement.style.fontSize = sizePx + "px";
-          document.documentElement.dataset.fontSize = savedSize;
-        }
+        var defaultSize = savedSize || "compact";
+        var defaultSizePx = sizePx || 14;
+        document.documentElement.style.fontSize = defaultSizePx + "px";
+        document.documentElement.dataset.fontSize = defaultSize;
         // Reader appearance preferences (Settings → Reading / Behaviour).
         var readerAttrs = {
           "eatcode-reading-font": "data-reading-font",
