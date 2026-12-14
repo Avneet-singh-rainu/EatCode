@@ -43,9 +43,9 @@ const Topics = () => {
         if (!active) return;
         setTracks(Array.isArray(trackData) ? trackData : []);
         setTopics(Array.isArray(topicData) ? topicData : []);
-        if (userData) {
-          setCompletedIds(new Set((userData.completed || []).map((item) => item.questionId)));
-        }
+        setCompletedIds(
+          new Set((userData?.completed || []).map((item) => item.questionId))
+        );
       } catch (error) {
         console.error("Error loading learning paths:", error);
       } finally {
