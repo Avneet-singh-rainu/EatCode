@@ -31,6 +31,7 @@ export const APP_FONT_SIZES = [
 ];
 
 const KEY = "eatcode-font-size";
+const MIGRATION_KEY = "eatcode-font-size-compact-default-v1";
 const EVENT = "eatcode:font-size";
 
 export const DEFAULT_FONT_SIZE = "compact";
@@ -41,6 +42,11 @@ const lookup = (key) =>
 const readSize = () => {
   try {
     const saved = localStorage.getItem(KEY);
+    if (saved === "default" && localStorage.getItem(MIGRATION_KEY) !== "done") {
+      localStorage.setItem(KEY, "compact");
+      localStorage.setItem(MIGRATION_KEY, "done");
+      return "compact";
+    }
     if (APP_FONT_SIZES.some((size) => size.key === saved)) return saved;
   } catch {
     // localStorage can be unavailable in private mode
@@ -88,6 +94,7 @@ export function useAppFontSize() {
     applyAppFontSize(next);
     try {
       localStorage.setItem(KEY, next);
+      localStorage.setItem(MIGRATION_KEY, "done");
     } catch {
       // ignore
     }
