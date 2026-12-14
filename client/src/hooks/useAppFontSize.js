@@ -33,10 +33,10 @@ export const APP_FONT_SIZES = [
 const KEY = "eatcode-font-size";
 const EVENT = "eatcode:font-size";
 
-export const DEFAULT_FONT_SIZE = "default";
+export const DEFAULT_FONT_SIZE = "compact";
 
 const lookup = (key) =>
-  APP_FONT_SIZES.find((size) => size.key === key) || APP_FONT_SIZES[1];
+  APP_FONT_SIZES.find((size) => size.key === key) || APP_FONT_SIZES[0];
 
 const readSize = () => {
   try {
