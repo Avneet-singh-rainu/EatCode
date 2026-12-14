@@ -1940,15 +1940,16 @@ body {
 /* Three-column article reading surface: topic navigation, article, and page outline */
 .ec-article-reading-grid {
   display: grid;
-  grid-template-columns: minmax(0, 1fr);
+  grid-template-columns: minmax(0, 820px);
   align-items: start;
+  justify-content: center;
   width: 100%;
-  max-width: 1120px;
+  max-width: 1160px;
   margin-inline: auto;
 }
 .ec-article-reading-grid.has-toc {
-  grid-template-columns: minmax(0, 1fr) 13rem;
-  column-gap: clamp(1.5rem, 3vw, 3rem);
+  grid-template-columns: minmax(0, 820px) 200px;
+  column-gap: clamp(2rem, 3vw, 3rem);
 }
 .ec-article-reading-main {
   min-width: 0;
@@ -1965,17 +1966,17 @@ body {
 .ec-article-toc-rail button {
   overflow-wrap: anywhere;
 }
-@media (max-width: 1199px) {
+@media (max-width: 1399px) {
   .ec-article-reading-grid.has-toc {
-    grid-template-columns: minmax(0, 1fr);
+    grid-template-columns: minmax(0, 820px);
   }
   .ec-article-toc-rail {
     display: none;
   }
 }
-@media (min-width: 1200px) {
+@media (min-width: 1024px) {
   .ec-reader-main {
-    padding-inline: clamp(1rem, 2vw, 2rem);
+    padding-inline: clamp(1.25rem, 2vw, 2rem);
   }
 }
 @media (max-width: 1023px) {
@@ -2021,7 +2022,9 @@ body {
 }
 .ec-reader-main {
   min-width: 0;
+  min-height: calc(100vh - 3.5rem);
   padding: 1.5rem clamp(1rem, 3vw, 2.5rem) 3rem;
+  background: var(--ec-surface);
 }
 .ec-article-surface {
   border: 0;
