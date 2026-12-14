@@ -647,3 +647,19 @@
 - `client/src/index.css`
 - `SUMMARY.md`
 - `CODE_SUMMARY.md`
+
+
+## 2026-12-14 - Modern UI redesign: article reader and sidebar
+
+- Refined the article reading surface with the shared light/dark design tokens, softer borders, consistent rounded surfaces and clearer heading hierarchy.
+- Updated the guide sidebar and previous/next navigation surfaces with consistent backgrounds, focus states and responsive spacing.
+- Preserved article rendering, inline editing, completion, bookmarks, synced annotations, reading progress, DrawingBoard storage/SVG functionality, Zen mode and keyboard shortcuts.
+- Build and browser verification have not been run in this remote edit.
+
+### Files changed
+
+- `client/src/components/TrackDocs.jsx`
+- `client/src/components/ArticleView.jsx`
+- `client/src/index.css`
+- `SUMMARY.md`
+- `CODE_SUMMARY.md`
