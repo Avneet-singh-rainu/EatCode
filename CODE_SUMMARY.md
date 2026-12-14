@@ -802,3 +802,9 @@ PR #26 (`feat/resizable-inline-edit`) carries these changes: https://github.com/
 - `client/src/components/TrackDocs.jsx` - adds `data-docs-main` to the flex article column that normally receives an inline `marginLeft` equal to the saved sidebar width.
 - `client/src/index.css` - `[data-zen="on"] [data-docs-main]` overrides that inline offset with `margin-left: 0 !important`, sets full width/max-width, and gives the column the full flex basis. The inner `.markdown-body` comfortable/narrow reading-width preferences are intentionally preserved.
 - Build/browser verification not run in the remote edit.
+
+
+## 2026-12-14 - Article heading typography hierarchy
+
+- `client/src/index.css` - adds a distinct heading system: H1/H2 use Source Serif 4, H3/H4 use Inter, with responsive sizing, weights, line heights and vertical rhythm. Body paragraphs retain the selected reading font. TipTap editor H1-H4 receive matching heading families.
+- Build and browser verification not run in this remote edit.
