@@ -41,7 +41,7 @@ const readProgressFor = (id) => {
 // Docs layout for article tracks: organised, collapsible topic sidebar + article.
 // groups: [{ name, items: [{...article}] }]
 const clampWidth = (width) =>
-  Math.min(320, Math.max(230, Math.min(width, window.innerWidth * 0.32)));
+  Math.min(270, Math.max(220, Math.min(width, window.innerWidth * 0.28)));
 
 const SHORTCUTS = [
   ["J / K", "Next / previous guide"],
@@ -53,7 +53,7 @@ const SHORTCUTS = [
   ["Esc", "Close search, sidebar or zen mode"],
 ];
 
-const TrackDocs = ({ groups = [], initialId = null }) => {
+const TrackDocs = ({ groups = [], initialId = null, trackTitle = "", topicCount = 0, guideCount = 0 }) => {
   const navigate = useNavigate();
   const { isBookmarked, toggle } = useBookmarks();
   const sortedGroups = useMemo(
@@ -91,9 +91,9 @@ const TrackDocs = ({ groups = [], initialId = null }) => {
   const [sidebarWidth, setSidebarWidth] = useState(() => {
     try {
       const saved = Number(localStorage.getItem("eatcode-docs-sidebar-width"));
-      return clampWidth(Number.isFinite(saved) && saved > 0 ? saved : 272);
+      return clampWidth(Number.isFinite(saved) && saved > 0 ? saved : 250);
     } catch {
-      return clampWidth(272);
+      return clampWidth(250);
     }
   });
   // Desktop users can fold the sidebar away; the choice is remembered.
@@ -424,7 +424,14 @@ const TrackDocs = ({ groups = [], initialId = null }) => {
       : null;
 
   const sidebar = (
-    <div className="flex h-full min-h-0 flex-col pt-[4rem] text-sm">
+    <div className="flex h-full min-h-0 flex-col pt-[4rem] text-sm lg:pt-0">
+      <div className="shrink-0 border-b border-slate-200 px-3 pb-3 pt-3 dark:border-slate-700">
+        <a href="/topics" className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-700 transition hover:text-emerald-800 dark:text-emerald-400 dark:hover:text-emerald-300">
+          <span aria-hidden="true">←</span> All tracks
+        </a>
+        <h2 className="mt-2 truncate text-base font-bold capitalize leading-tight text-slate-900 dark:text-slate-100" title={trackTitle}>{trackTitle}</h2>
+        <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">{topicCount} topics · {guideCount} guides</p>
+      </div>
       <div className="shrink-0 px-3 pb-2 pt-2">
         <div className="flex items-center justify-between gap-2">
           <span className="shrink-0 rounded-full bg-slate-100 px-2 py-0.5 text-[0.6875rem] font-medium tabular-nums text-slate-600 dark:bg-slate-800 dark:text-slate-300">
@@ -510,7 +517,7 @@ const TrackDocs = ({ groups = [], initialId = null }) => {
                   type="button"
                   onClick={() => toggleGroup(group.name)}
                   aria-expanded={expanded}
-                  className="flex w-full items-center justify-between gap-2 rounded-lg px-2.5 py-1.5 text-left text-[0.8125rem] font-medium tracking-normal text-slate-600 transition hover:bg-slate-100/80 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-800/80 dark:hover:text-white"
+                  className="flex w-full min-w-0 items-start justify-between gap-2 rounded-lg border border-slate-200 bg-slate-100/90 px-2.5 py-2 text-left text-[0.8125rem] font-semibold tracking-normal text-slate-800 transition hover:border-slate-300 hover:bg-slate-200/80 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:hover:border-slate-600 dark:hover:bg-slate-700"
                 >
                   <span className="flex min-w-0 items-center gap-1.5">
                     <span
@@ -521,7 +528,7 @@ const TrackDocs = ({ groups = [], initialId = null }) => {
                     >
                       ▸
                     </span>
-                    <span className="min-w-0 break-words">{group.name}</span>
+                    <span className="min-w-0 flex-1 whitespace-normal break-words [overflow-wrap:anywhere]">{group.name}</span>
                   </span>
                   <span className="shrink-0 rounded-full bg-slate-100 px-1.5 py-0.5 text-[0.6875rem] font-medium tabular-nums text-slate-500 dark:bg-slate-800 dark:text-slate-400">
                     {group.items.length}
@@ -529,7 +536,7 @@ const TrackDocs = ({ groups = [], initialId = null }) => {
                 </button>
 
                 {expanded && (
-                  <div className="ml-3 mt-1 space-y-0.5 border-l border-slate-200/80 pl-2 dark:border-slate-700/60">
+                  <div className="ml-2 mt-1 space-y-1 border-l-2 border-slate-300 pl-2 dark:border-slate-600">
                     {group.items.map((item, index) => {
                       const id = item._id || item.id;
                       const active = (selected._id || selected.id) === id;
@@ -542,10 +549,10 @@ const TrackDocs = ({ groups = [], initialId = null }) => {
                         <div
                           key={id}
                           data-guide-id={id}
-                          className={`group relative flex items-center rounded-lg transition-colors ${
+                          className={`group relative flex min-w-0 items-start rounded-lg border transition-colors ${
                             active
-                              ? "bg-emerald-50 dark:bg-emerald-950/50"
-                              : "hover:bg-slate-100/80 dark:hover:bg-slate-800/70"
+                              ? "border-emerald-200 bg-emerald-50 dark:border-emerald-800 dark:bg-emerald-950/50"
+                              : "border-transparent bg-white hover:border-slate-200 hover:bg-slate-50 dark:bg-slate-900 dark:hover:border-slate-700 dark:hover:bg-slate-800/70"
                           }`}
                         >
                           {active && (
@@ -558,7 +565,7 @@ const TrackDocs = ({ groups = [], initialId = null }) => {
                             type="button"
                             onClick={() => choose(id)}
                             aria-current={active ? "page" : undefined}
-                            className={`flex min-w-0 flex-1 items-baseline gap-2 rounded-lg px-2.5 py-2 text-left text-[0.875rem] leading-relaxed ${
+                            className={`flex min-w-0 flex-1 items-start gap-2 rounded-lg px-2 py-2 text-left text-[0.8125rem] leading-snug ${
                               active
                                 ? "font-medium text-emerald-900 dark:text-emerald-200"
                                 : "font-normal text-slate-700 dark:text-slate-200"
@@ -569,7 +576,7 @@ const TrackDocs = ({ groups = [], initialId = null }) => {
                                 {index + 1}.
                               </span>
                             )}
-                            <span className="min-w-0 break-words whitespace-normal">
+                            <span className="min-w-0 flex-1 whitespace-normal break-words [overflow-wrap:anywhere]">
                               {item.title}
                             </span>
                           </button>
@@ -648,7 +655,7 @@ const TrackDocs = ({ groups = [], initialId = null }) => {
 
       <aside
         data-docs-sidebar
-        className={`ec-reader-sidebar fixed inset-y-0 left-0 z-50 w-full transform bg-white shadow-xl transition-transform duration-200 dark:bg-slate-900 lg:fixed lg:top-0 lg:z-auto lg:h-screen lg:max-h-screen lg:flex-col lg:w-[var(--sidebar-w)] lg:translate-x-0 lg:overflow-hidden lg:rounded-2xl lg:shadow-none ${
+        className={`ec-reader-sidebar fixed inset-y-0 left-0 z-50 w-full transform bg-white shadow-xl transition-transform duration-200 dark:bg-slate-900 lg:fixed lg:top-16 lg:z-auto lg:h-[calc(100vh-4rem)] lg:max-h-[calc(100vh-4rem)] lg:flex-col lg:w-[var(--sidebar-w)] lg:translate-x-0 lg:overflow-hidden lg:rounded-2xl lg:shadow-none ${
           collapsed ? "lg:hidden" : "lg:flex"
         } ${mobileOpen ? "translate-x-0" : "-translate-x-full"}`}
       >
