@@ -787,3 +787,11 @@ PR #26 (`feat/resizable-inline-edit`) carries these changes: https://github.com/
 ### Follow-up - PR #26 finalized
 
 - No code changes. Verified PR #26 state: OPEN, non-draft, base `master`, head `be30275` -> `d57a178` (docs commit), Netlify deploy preview passing. `SUMMARY.md`/`CODE_SUMMARY.md` updated for this reply.
+
+
+## 2026-12-14 - Merriweather article typography
+
+- `client/index.html` - added Google Fonts loading for Merriweather with regular, medium, semibold, bold and italic styles; retained Inter and JetBrains Mono.
+- `client/src/hooks/useReaderSettings.js` - replaced the generic default serif preset with a Merriweather preset and changed the fallback to `merriweather`, so old `serif` localStorage values safely resolve to the new default.
+- `client/src/index.css` - application UI uses Inter; `.font-reading` and TipTap article editor use Merriweather; code continues to use JetBrains Mono.
+- Build/browser verification not run in this remote edit; owner should verify locally.
