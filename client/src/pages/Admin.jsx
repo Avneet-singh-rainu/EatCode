@@ -50,6 +50,7 @@ const Admin = () => {
 
   const load = async () => {
     setLoading(true);
+    setError("");
     try {
       const resp = await api.get(`${API_BASE}/api/topics`);
       setItems(Array.isArray(resp.data) ? resp.data : []);
@@ -64,6 +65,10 @@ const Admin = () => {
     if (isAdmin) load();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isAdmin]);
+
+  const articleCount = items.filter((item) => item.kind === "article").length;
+  const problemCount = items.length - articleCount;
+  const trackCount = new Set(items.map((item) => item.track || "DSA")).size;
 
   const filtered = useMemo(
     () =>
@@ -216,26 +221,54 @@ const Admin = () => {
   const labelCls = "block text-xs font-semibold mb-1";
 
   return (
-    <div className="w-full max-w-5xl mx-auto px-4 py-6">
-      <div className="flex items-center justify-between mb-4">
-        <h1 className="text-2xl font-bold">Admin · Content</h1>
-        <div className="flex items-center gap-3">
+    <div className="w-full max-w-6xl mx-auto px-4 py-8">
+      <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4 mb-7">
+        <div>
+          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-emerald-700 dark:text-emerald-400 mb-2">
+            EatCode workspace
+          </p>
+          <h1 className="text-3xl font-bold tracking-tight">Content management</h1>
+          <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">
+            Create, organise and maintain your learning library.
+          </p>
+        </div>
+        <div className="flex items-center gap-2">
           <Link
             to="/admin/stats"
-            className="text-emerald-700 dark:text-emerald-400 hover:underline text-sm font-semibold"
+            className="inline-flex items-center justify-center rounded-xl border border-slate-200 dark:border-slate-700 px-4 py-2.5 text-sm font-semibold hover:bg-slate-50 dark:hover:bg-slate-800"
           >
-            Stats →
+            View analytics
           </Link>
           <button
             onClick={startNew}
-            className="bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-semibold py-2 px-4 rounded-lg"
+            className="bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-semibold py-2.5 px-4 rounded-xl shadow-sm"
           >
-            + New
+            + New content
           </button>
         </div>
       </div>
+
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-7">
+        {[
+          { label: "Total content", value: items.length, detail: "All content records" },
+          { label: "Articles", value: articleCount, detail: "Guides and explanations" },
+          { label: "Problems", value: problemCount, detail: trackCount + " learning tracks" },
+        ].map((card) => (
+          <div
+            key={card.label}
+            className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 shadow-sm"
+          >
+            <p className="text-sm text-slate-500 dark:text-slate-400">{card.label}</p>
+            <p className="text-3xl font-bold tracking-tight mt-1 tabular-nums">{card.value}</p>
+            <p className="text-xs text-slate-400 mt-1">{card.detail}</p>
+          </div>
+        ))}
+      </div>
+
       {error && (
-        <p className="text-sm text-rose-600 dark:text-rose-400 mb-4">{error}</p>
+        <div role="alert" className="rounded-xl border border-rose-200 dark:border-rose-900 bg-rose-50 dark:bg-rose-950/30 text-rose-700 dark:text-rose-300 px-4 py-3 mb-5 text-sm">
+          {error}
+        </div>
       )}
 
       {editing && (
@@ -459,61 +492,108 @@ const Admin = () => {
         </form>
       )}
 
-      <div className="flex flex-col md:flex-row gap-2 mb-3">
+      <div className="flex flex-col md:flex-row md:items-center gap-3 mb-4">
         <input
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          placeholder="Search title, topic, track..."
-          className="flex-1 px-3 py-2 rounded-lg bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"
+          placeholder="Search by title, topic or track..."
+          aria-label="Search content"
+          className="flex-1 px-4 py-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"
         />
         <select
           value={kindFilter}
           onChange={(e) => setKindFilter(e.target.value)}
-          className="px-3 py-2 rounded-lg bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-sm"
+          aria-label="Filter content type"
+          className="px-4 py-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm"
         >
-          <option value="All">All kinds</option>
+          <option value="All">All content</option>
           <option value="problem">Problems</option>
           <option value="article">Articles</option>
         </select>
+        <button
+          type="button"
+          onClick={load}
+          disabled={loading}
+          className="px-4 py-3 rounded-xl border border-slate-200 dark:border-slate-700 text-sm font-semibold hover:bg-slate-50 dark:hover:bg-slate-800 disabled:opacity-50"
+        >
+          {loading ? "Refreshing..." : "Refresh"}
+        </button>
+      </div>
+
+      <div className="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400 mb-3">
+        <span>Library records</span>
+        <span>{filtered.length} of {items.length} shown</span>
       </div>
 
       {loading ? (
-        <p className="text-center text-slate-500 py-8">Loading...</p>
+        <div className="space-y-3" aria-label="Loading content">
+          {[1, 2, 3].map((item) => (
+            <div key={item} className="h-20 rounded-2xl bg-slate-100 dark:bg-slate-800 animate-pulse" />
+          ))}
+        </div>
+      ) : filtered.length === 0 ? (
+        <div className="rounded-2xl border border-dashed border-slate-300 dark:border-slate-700 px-6 py-14 text-center">
+          <h2 className="font-semibold">{items.length ? "No matching content" : "Your library is empty"}</h2>
+          <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">
+            {items.length ? "Try another search term or content filter." : "Create your first article or coding problem to get started."}
+          </p>
+          {!items.length && (
+            <button onClick={startNew} className="mt-4 rounded-xl bg-emerald-600 px-4 py-2 text-sm font-semibold text-white">
+              Create content
+            </button>
+          )}
+        </div>
       ) : (
-        <div className="divide-y divide-slate-200 dark:divide-slate-800 border-y border-slate-200 dark:border-slate-800">
+        <div className="grid grid-cols-1 gap-3">
           {filtered.map((t) => {
             const id = t._id || t.id;
+            const isArticle = (t.kind || "problem") === "article";
             return (
-              <div key={id} className="flex items-center gap-3 py-2 px-2">
-                <span className="flex-1 min-w-0 text-sm truncate">
-                  {t.title}
-                  <span className="text-slate-400 ml-2">
-                    {t.track} · {t.name} · {t.kind}
-                  </span>
-                </span>
-                <button
-                  onClick={() => startEdit(t)}
-                  className="text-sm text-emerald-700 dark:text-emerald-400 hover:underline shrink-0"
-                >
-                  Edit
-                </button>
-                <button
-                  onClick={() => remove(t)}
-                  className="text-sm text-rose-600 dark:text-rose-400 hover:underline shrink-0"
-                >
-                  Delete
-                </button>
-              </div>
+              <article
+                key={id}
+                className="flex flex-col sm:flex-row sm:items-center gap-3 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-4 py-4 shadow-sm"
+              >
+                <div className="min-w-0 flex-1">
+                  <div className="flex flex-wrap items-center gap-2 mb-1">
+                    <h2 className="font-semibold truncate">{t.title || "Untitled content"}</h2>
+                    <span className={"text-[11px] font-semibold px-2 py-1 rounded-full " + (isArticle ? "bg-sky-50 text-sky-700 dark:bg-sky-950/50 dark:text-sky-300" : "bg-emerald-50 text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-300")}>
+                      {isArticle ? "Article" : "Problem"}
+                    </span>
+                    {!isArticle && t.difficulty && (
+                      <span className="text-[11px] px-2 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
+                        {t.difficulty}
+                      </span>
+                    )}
+                  </div>
+                  <p className="text-xs text-slate-500 dark:text-slate-400 truncate">
+                    {t.track || "DSA"} <span className="mx-1">/</span> {t.name || "Misc"}
+                  </p>
+                </div>
+                <div className="flex items-center gap-2 shrink-0">
+                  <button
+                    onClick={() => startEdit(t)}
+                    className="rounded-lg border border-slate-200 dark:border-slate-700 px-3 py-2 text-sm font-medium hover:bg-slate-50 dark:hover:bg-slate-800"
+                  >
+                    Edit
+                  </button>
+                  <button
+                    onClick={() => remove(t)}
+                    className="rounded-lg border border-rose-200 dark:border-rose-900 px-3 py-2 text-sm font-medium text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/30"
+                  >
+                    Delete
+                  </button>
+                </div>
+              </article>
             );
           })}
         </div>
       )}
-      <p className="text-xs text-slate-500 mt-3">
-        {filtered.length} items ·{" "}
+      <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500 mt-5">
+        <span>{items.length} records loaded from the content API.</span>
         <button onClick={() => navigate("/topics")} className="hover:underline">
-          Back to site →
+          Back to learning library →
         </button>
-      </p>
+      </div>
     </div>
   );
 };
