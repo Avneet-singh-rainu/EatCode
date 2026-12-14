@@ -2449,13 +2449,16 @@ body {
   .ec-article-reading-grid,
   .ec-article-reading-grid.has-toc {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(170px, 210px);
+    grid-template-columns: minmax(0, 1fr);
     align-items: start;
     justify-content: stretch;
     gap: clamp(1.25rem, 2vw, 2rem);
     width: 100%;
     max-width: none;
     margin: 0;
+  }
+  .ec-article-reading-grid.has-toc {
+    grid-template-columns: minmax(0, 1fr) minmax(170px, 210px);
   }
   .ec-article-reading-main {
     min-width: 0;
