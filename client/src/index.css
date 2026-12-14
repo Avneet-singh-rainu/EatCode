@@ -1755,3 +1755,144 @@ body {
     transition-duration: 0.01ms !important;
   }
 }
+
+
+/* Explore and track discovery refresh */
+.ec-explore-page,
+.ec-track-page {
+  background: var(--ec-bg);
+  color: var(--ec-text);
+}
+.ec-explore-page > .container {
+  max-width: 76rem;
+}
+.ec-explore-page h1,
+.ec-track-page h1 {
+  color: var(--ec-text);
+  letter-spacing: -0.045em;
+}
+.ec-explore-page p,
+.ec-track-page p {
+  color: var(--ec-text-muted);
+}
+.ec-explore-page input,
+.ec-track-page input,
+.ec-track-page select {
+  min-height: 2.8rem;
+  border: 1px solid var(--ec-border);
+  border-radius: var(--ec-radius-md);
+  background: var(--ec-surface);
+  color: var(--ec-text);
+  box-shadow: var(--ec-shadow-sm);
+  transition: border-color 150ms ease, box-shadow 150ms ease;
+}
+.ec-explore-page input:focus,
+.ec-track-page input:focus,
+.ec-track-page select:focus {
+  border-color: var(--ec-accent);
+  outline: none;
+  box-shadow: 0 0 0 3px var(--ec-focus);
+}
+.ec-explore-page .divide-y,
+.ec-track-page .divide-y {
+  overflow: hidden;
+  border: 1px solid var(--ec-border);
+  border-radius: var(--ec-radius-lg);
+  background: var(--ec-surface);
+  box-shadow: var(--ec-shadow-sm);
+}
+.ec-explore-page .divide-y > a {
+  min-height: 5.4rem;
+  padding: 1rem 1.15rem;
+  border-radius: 0;
+  transition: background-color 150ms ease, padding 150ms ease;
+}
+.ec-explore-page .divide-y > a:hover {
+  padding-left: 1.35rem;
+  background: var(--ec-surface-muted);
+}
+.ec-explore-page .divide-y > a > span:first-child {
+  width: 2.8rem;
+  height: 2.8rem;
+  border-radius: 0.9rem;
+  background: var(--ec-accent);
+  box-shadow: 0 5px 14px rgba(5, 150, 105, 0.18);
+}
+.ec-track-page > div > div:first-child {
+  margin-bottom: 1.25rem;
+}
+.ec-track-page > div > div:first-child a {
+  border-color: var(--ec-border);
+  background: var(--ec-surface);
+  color: var(--ec-text-secondary);
+  box-shadow: var(--ec-shadow-sm);
+}
+.ec-track-page > div > div:first-child a:hover {
+  border-color: var(--ec-accent);
+  color: var(--ec-accent);
+}
+.ec-track-page .divide-y > button {
+  min-height: 4.1rem;
+  padding: 0.85rem 1rem;
+  transition: background-color 140ms ease;
+}
+.ec-track-page .divide-y > button:hover {
+  background: var(--ec-surface-muted);
+}
+.ec-track-page .divide-y > button:focus-visible,
+.ec-explore-page a:focus-visible,
+.ec-track-page a:focus-visible,
+.ec-track-page button:focus-visible {
+  outline: 3px solid var(--ec-focus);
+  outline-offset: -3px;
+}
+.ec-track-page button:disabled {
+  cursor: not-allowed;
+}
+.ec-track-page .divide-y > button > span:nth-child(2) {
+  color: var(--ec-text-muted);
+}
+.ec-track-page .divide-y > button > span:nth-child(3) > span:first-child {
+  color: var(--ec-text);
+}
+.ec-track-page .divide-y > button > span:nth-child(3) > span:last-child {
+  color: var(--ec-text-muted);
+}
+.ec-track-page .divide-y > button > span:last-child {
+  font-weight: 700;
+}
+.ec-track-page > div > div:last-child button {
+  min-width: 2.25rem;
+  min-height: 2.25rem;
+  border: 1px solid var(--ec-border);
+  border-radius: 0.65rem;
+  color: var(--ec-text-secondary);
+}
+.ec-track-page > div > div:last-child button:not(:disabled):hover {
+  border-color: var(--ec-accent);
+  background: var(--ec-accent-soft);
+  color: var(--ec-accent);
+}
+.ec-track-page > div > div:last-child button.bg-emerald-600 {
+  border-color: var(--ec-accent);
+  background: var(--ec-accent);
+  color: var(--ec-accent-contrast);
+}
+@media (max-width: 640px) {
+  .ec-explore-page,
+  .ec-track-page { padding-top: 1.5rem; }
+  .ec-explore-page > .container { padding-inline: 1rem; }
+  .ec-explore-page h1 { font-size: 2.25rem; }
+  .ec-explore-page .divide-y > a { padding: 0.85rem; }
+  .ec-track-page .divide-y > button { gap: 0.55rem; padding-inline: 0.7rem; }
+  .ec-track-page .divide-y > button > span:last-child { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ec-explore-page *,
+  .ec-track-page *,
+  .ec-explore-page *::before,
+  .ec-track-page *::before {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}
