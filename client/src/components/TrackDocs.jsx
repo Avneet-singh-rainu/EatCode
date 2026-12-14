@@ -273,24 +273,6 @@ const TrackDocs = ({ groups = [], initialId = null }) => {
     ? Math.round((doneCount / all.length) * 100)
     : 0;
 
-  // Up to three guides the reader has started but not finished.
-  const continueItems = useMemo(
-    () =>
-      all
-        .map((item) => {
-          const id = item._id || item.id;
-          const progress = progressById[id];
-          if (!progress) return null;
-          const percent = Math.round(progress.percent);
-          if (percent <= 0 || percent >= 100) return null;
-          return { id, item, percent, updatedAt: progress.updatedAt || "" };
-        })
-        .filter(Boolean)
-        .sort((a, b) => (b.updatedAt || "").localeCompare(a.updatedAt || ""))
-        .slice(0, 3),
-    [all, progressById]
-  );
-
   const toggleGroup = (name) => {
     setOpenGroups((previous) => {
       const next = new Set(previous);
@@ -512,26 +494,6 @@ const TrackDocs = ({ groups = [], initialId = null }) => {
         className="min-h-0 flex-1 overflow-y-auto px-2 py-2"
         aria-label="Guide topics"
       >
-        {!query && continueItems.length > 0 && (
-          <section className="mb-3.5">
-            <p className="px-2.5 pb-1 text-[0.6875rem] font-semibold uppercase tracking-wide text-slate-400 dark:text-slate-500">
-              Continue reading
-            </p>
-            {continueItems.map(({ id, item, percent }) => (
-              <button
-                key={id}
-                type="button"
-                onClick={() => choose(id)}
-                className="flex w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-left text-[0.75rem] text-slate-600 transition hover:bg-slate-100/80 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-800/80 dark:hover:text-white"
-              >
-                <span className="min-w-0 flex-1 truncate">{item.title}</span>
-                <span className="shrink-0 rounded-full bg-emerald-50 px-1.5 py-0.5 text-[0.6875rem] font-semibold tabular-nums text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300">
-                  {percent}%
-                </span>
-              </button>
-            ))}
-          </section>
-        )}
         {visibleGroups.length === 0 ? (
           <p className="px-2 py-6 text-center text-sm text-slate-500 dark:text-slate-400">
             No guides match “{query}”.
