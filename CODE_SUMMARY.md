@@ -775,3 +775,7 @@ PR #26 (`feat/resizable-inline-edit`) carries these changes: https://github.com/
 ### Follow-up - font preview selector fix
 
 - `client/src/pages/Settings.jsx` - the Reading preview now nests `.markdown-body font-reading` inside a `.reader-surface` wrapper. The font rules in `index.css` are descendant selectors, so having both classes on one element meant the preset never applied to the preview heading or paragraph. `npm run build` passes.
+
+### Follow-up - Settings toggle knob
+
+- `client/src/pages/Settings.jsx` - `Toggle` knob now uses `absolute left-0.5 top-0.5` with `translate-x-0` / `translate-x-5` (previously `translate-x-0.5` / `translate-x-[1.375rem]` and no `left`, which let the button's centred text alignment displace the knob). Added `duration-200`. `npm run build` passes.

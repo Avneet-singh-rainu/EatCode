@@ -550,3 +550,7 @@
 
 - The Settings Reading preview put `reader-surface` and `font-reading` on the same element, but the font rules use a descendant selector (`.reader-surface .font-reading`), so the preview never picked up the chosen font. It is now a `.reader-surface` wrapper with a `.markdown-body .font-reading` child, so the sample heading, coloured words and highlight change with the font.
 - All reader fonts are free/open-source (Google Fonts, OFL/Apache). The planned SVG work is also free of cost: DOMPurify (MPL-2.0/Apache-2.0), optional jsdom (MIT) for server-side sanitising, native Canvas/SVG APIs, and the existing local upload route. No paid API, subscription or credit-card service is required.
+
+### Follow-up - Settings toggle knob
+
+- The switch knob was absolutely positioned without a `left` value, so its static position followed the button's centred text alignment: "off" sat too far right and "on" slid past the 44px track. It is now anchored at `left-0.5` and travels from `translate-x-0` to `translate-x-5`, leaving 2px gaps on both sides in both states.
