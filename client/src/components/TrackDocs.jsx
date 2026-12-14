@@ -41,7 +41,7 @@ const readProgressFor = (id) => {
 // Docs layout for article tracks: organised, collapsible topic sidebar + article.
 // groups: [{ name, items: [{...article}] }]
 const clampWidth = (width) =>
-  Math.min(390, Math.max(300, Math.min(width, window.innerWidth * 0.36)));
+  Math.min(460, Math.max(340, Math.min(width, window.innerWidth * 0.42)));
 
 const SHORTCUTS = [
   ["J / K", "Next / previous guide"],
@@ -448,7 +448,7 @@ const TrackDocs = ({ groups = [], initialId = null, trackTitle = "", topicCount 
       <div className="mx-5 h-px shrink-0 bg-slate-100 dark:bg-slate-800"/>
       <nav
         ref={navRef}
-        className="min-h-0 flex-1 overflow-y-auto px-3 py-4"
+        className="ec-reader-sidebar-scroll min-h-0 flex-1 overflow-y-auto overscroll-contain px-3 py-4"
         aria-label="Guide topics"
       >
         {visibleGroups.length === 0 ? (
