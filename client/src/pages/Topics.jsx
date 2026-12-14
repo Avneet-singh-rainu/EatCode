@@ -27,7 +27,7 @@ const Topics = () => {
   );
 
   return (
-    <div className="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-200 min-h-screen py-8">
+    <div className="ec-explore-page min-h-screen py-10">
       <div className="container mx-auto px-4 max-w-3xl">
         <h1 className="text-3xl font-bold text-center mb-2">Explore</h1>
         <p className="text-slate-500 dark:text-slate-400 text-center mb-6">
