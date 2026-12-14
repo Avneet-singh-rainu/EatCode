@@ -5,7 +5,6 @@ import Color from "@tiptap/extension-color";
 import TextStyle from "@tiptap/extension-text-style";
 import Highlight from "@tiptap/extension-highlight";
 import Link from "@tiptap/extension-link";
-import Image from "@tiptap/extension-image";
 import Table from "@tiptap/extension-table";
 import TableRow from "@tiptap/extension-table-row";
 import TableHeader from "@tiptap/extension-table-header";
@@ -14,6 +13,7 @@ import Underline from "@tiptap/extension-underline";
 import { isHtmlContent } from "../utils/contentFormat";
 import { normalizePastedHtml } from "../utils/clipboardHtml";
 import { markdownToHtml } from "../utils/markdownToHtml";
+import ResizableImage from "../utils/resizableImage";
 import api from "../utils/authApi";
 import { API_BASE } from "../utils/apiBase";
 
@@ -119,7 +119,12 @@ function Tool({ active, title, onClick, children }) {
 // Visual (WYSIWYG) article editor. Output is HTML saved into the same
 // `content` field; existing Markdown articles are converted once on open.
 // Parent should remount this per article (key by article id).
-const TipTapEditor = ({ initialContent = "", onChange, onAddImages }) => {
+const TipTapEditor = ({
+  initialContent = "",
+  onChange,
+  onAddImages,
+  resolveImageSrc,
+}) => {
   const editorRef = useRef(null);
   const addImagesRef = useRef(onAddImages);
   addImagesRef.current = onAddImages;
@@ -159,7 +164,11 @@ const TipTapEditor = ({ initialContent = "", onChange, onAddImages }) => {
       Color,
       Highlight.configure({ multicolor: true }),
       Link.configure({ openOnClick: false, autolink: true }),
-      Image.configure({ inline: false, allowBase64: true }),
+      ResizableImage.configure({
+        inline: false,
+        allowBase64: true,
+        resolveSrc: resolveImageSrc || ((src) => src),
+      }),
       Table.configure({ resizable: true }),
       TableRow,
       TableHeader,
@@ -216,70 +225,6 @@ const TipTapEditor = ({ initialContent = "", onChange, onAddImages }) => {
   const chain = () => editor.chain().focus();
   const is = (...args) => editor.isActive(...args);
 
-  // Make images in the editor resizable via a bottom-right drag handle.
-  const editorContentRef = useRef(null);
-  useEffect(() => {
-    if (!editor || !editorContentRef.current) return undefined;
-
-    let resizeTarget = null;
-    let startX = 0;
-    let startWidth = 0;
-
-    const wrapImages = () => {
-      editorContentRef.current.querySelectorAll("img:not([data-resize-wrapped])").forEach((img) => {
-        img.setAttribute("data-resize-wrapped", "true");
-        const wrapper = document.createElement("div");
-        wrapper.className = "image-resize-wrapper";
-        img.parentNode.insertBefore(wrapper, img);
-        wrapper.appendChild(img);
-
-        const handle = document.createElement("div");
-        handle.className = "image-resize-handle";
-        wrapper.appendChild(handle);
-
-        handle.addEventListener("mousedown", (e) => {
-          e.preventDefault();
-          e.stopPropagation();
-          resizeTarget = img;
-          startX = e.clientX;
-          startWidth = img.clientWidth;
-          document.body.classList.add("image-resizing");
-          document.addEventListener("mousemove", onMouseMove);
-          document.addEventListener("mouseup", onMouseUp);
-        });
-      });
-    };
-
-    const onMouseMove = (e) => {
-      if (!resizeTarget) return;
-      const dx = e.clientX - startX;
-      const nextWidth = Math.max(100, startWidth + dx);
-      resizeTarget.style.width = `${nextWidth}px`;
-      editor.chain().focus().run();
-      editor
-        .chain()
-        .setImage({ src: resizeTarget.getAttribute("src"), width: nextWidth })
-        .run();
-    };
-
-    const onMouseUp = () => {
-      resizeTarget = null;
-      document.body.classList.remove("image-resizing");
-      document.removeEventListener("mousemove", onMouseMove);
-      document.removeEventListener("mouseup", onMouseUp);
-    };
-
-    editor.on("transaction", () => {
-      wrapImages();
-    });
-    wrapImages();
-
-    return () => {
-      document.removeEventListener("mousemove", onMouseMove);
-      document.removeEventListener("mouseup", onMouseUp);
-    };
-  }, [editor]);
-
   const setLink = () => {
     const previous = editor.getAttributes("link").href || "";
     const url = window.prompt("Link URL (empty to remove)", previous);
@@ -290,6 +235,28 @@ const TipTapEditor = ({ initialContent = "", onChange, onAddImages }) => {
     }
     chain().extendMarkRange("link").setLink({ href: url.trim() }).run();
   };
+
+  const insertSvg = () => {
+  const svg = `
+    <svg xmlns="http://www.w3.org/2000/svg"
+         width="400" height="250"
+         viewBox="0 0 400 250">
+      <rect width="400" height="250" fill="#f8fafc"/>
+      <rect x="100" y="60" width="200" height="100"
+            rx="12" fill="#dbeafe" stroke="#2563eb"/>
+      <text x="200" y="120" text-anchor="middle"
+            font-size="20" fill="#1e40af">
+        Dummy SVG
+      </text>
+    </svg>
+  `;
+
+  const src = `data:image/svg+xml;base64,${btoa(
+    unescape(encodeURIComponent(svg))
+  )}`;
+
+  editor.chain().focus().setImage({ src }).run();
+};
 
   const wordCount = editor.getText().trim().split(/\s+/).filter(Boolean).length;
 
@@ -348,6 +315,12 @@ const TipTapEditor = ({ initialContent = "", onChange, onAddImages }) => {
           >
             🖼
           </Tool>
+          <Tool
+  title="Insert SVG"
+  onClick={insertSvg}
+>
+  SVG
+</Tool>
           <Tool
             title="Insert table"
             onClick={() =>
@@ -461,7 +434,7 @@ const TipTapEditor = ({ initialContent = "", onChange, onAddImages }) => {
         }}
       />
 
-      <EditorContent editor={editor} className="tiptap-editor" ref={editorContentRef} />
+      <EditorContent editor={editor} className="tiptap-editor" />
 
       <div className="flex items-center justify-between border-t border-slate-200 px-3 py-1.5 text-[11px] text-slate-400 dark:border-slate-800 dark:text-slate-500">
         <span>

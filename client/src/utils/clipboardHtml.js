@@ -313,10 +313,14 @@ function cleanAttributes(el, { allowDataImages = false } = {}) {
     if (name === "style") {
       const color = el.style.color;
       const background = el.style.backgroundColor;
+      const imageWidth = el.tagName === "IMG" ? el.style.width : "";
       el.removeAttribute("style");
       // Inline colour is how TipTap stores text colour / highlight.
       if (color) el.style.color = color;
       if (background) el.style.backgroundColor = background;
+      if (imageWidth && /^\d{1,5}px$/.test(imageWidth.trim())) {
+        el.style.width = imageWidth.trim();
+      }
       if (!el.getAttribute("style")) el.removeAttribute("style");
       return;
     }
@@ -342,6 +346,17 @@ function cleanAttributes(el, { allowDataImages = false } = {}) {
       const safe = safeUrl(value, { image: true, allowDataImages });
       if (safe) el.setAttribute("src", safe);
       else el.removeAttribute("src");
+      return;
+    }
+    // The resize handle stores a plain pixel width on the image. Keep that
+    // through a paste/round-trip; every other width/height (layout tables,
+    // styled spans) is dropped like before.
+    if (name === "width" || name === "height") {
+      if (name === "width" && el.tagName === "IMG" && /^\d{1,5}$/.test(value.trim())) {
+        el.setAttribute(attr.name, value.trim());
+      } else {
+        el.removeAttribute(attr.name);
+      }
       return;
     }
     if (
@@ -417,6 +432,31 @@ function createTurndown() {
       );
       const fence = "`".repeat(ticks);
       return `\n\n${fence}${language}\n${body}\n${fence}\n\n`;
+    },
+  });
+
+  // Keep a resized image's pixel width in plain Markdown by folding it into
+  // the link title (`![alt](src "w=320")`). The note editor reads that title
+  // back as the image width, so resizing survives a save/reopen.
+  service.addRule("imageWithWidth", {
+    filter: "img",
+    replacement: (_content, node) => {
+      const src = node.getAttribute("src") || "";
+      if (!src) return "";
+      const alt = (node.getAttribute("alt") || "").replace(/[\r\n]+/g, " ").trim();
+      const attrWidth = (node.getAttribute("width") || "").trim();
+      const styleWidth = (node.style?.width || "").trim();
+      const width = /^\d{1,5}$/.test(attrWidth)
+        ? Number(attrWidth)
+        : /^\d{1,5}px$/i.test(styleWidth)
+          ? Math.round(parseFloat(styleWidth))
+          : 0;
+      const existing = node.getAttribute("title") || "";
+      // A live width wins over an older title, so resizing an already-saved
+      // note image is not lost on the next save.
+      const title = width > 0 ? `w=${width}` : existing;
+      const target = /\s/.test(src) ? `<${src}>` : src;
+      return `![${alt}](${target}${title ? ` "${title}"` : ""})`;
     },
   });
 

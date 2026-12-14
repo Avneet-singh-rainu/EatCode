@@ -328,6 +328,13 @@ const Admin = () => {
                         : prev
                     )
                   }
+                  resolveImageSrc={(src) => {
+                    const match = /^image:(\d+)$/.exec(src || "");
+                    const found = match
+                      ? (editing.exampleImages || [])[Number(match[1])]
+                      : null;
+                    return found || src;
+                  }}
                 />
               </div>
               <p className="mt-1 text-[11px] font-normal leading-snug text-slate-500 dark:text-slate-400">

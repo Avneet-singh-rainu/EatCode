@@ -602,14 +602,18 @@ const NOTE_MARKDOWN_COMPONENTS = {
       {children}
     </td>
   ),
-  img: ({ src, alt }) => (
-    <img
-      src={src}
-      alt={alt || ""}
-      loading="lazy"
-      className="my-2 max-h-80 w-auto rounded-lg border border-slate-200 dark:border-slate-700"
-    />
-  ),
+  img: ({ src, alt, title }) => {
+    const size = /^w=(\d{2,5})$/i.exec((title || "").trim());
+    return (
+      <img
+        src={src}
+        alt={alt || ""}
+        loading="lazy"
+        style={size ? { width: `${Number(size[1])}px` } : undefined}
+        className="my-2 max-h-80 max-w-full w-auto h-auto rounded-lg border border-slate-200 dark:border-slate-700"
+      />
+    );
+  },
   a: ({ href, children }) => (
     <a
       href={href}
@@ -1103,15 +1107,24 @@ function convertHtmlNode(node, images, inPre) {
         </Tag>
       );
     }
-    case "IMG":
+    case "IMG": {
+      const attrWidth = (node.getAttribute("width") || "").trim();
+      const styleWidth = (node.style?.width || "").trim();
+      const width = /^\d{1,5}$/.test(attrWidth)
+        ? Number(attrWidth)
+        : /^\d{1,5}px$/i.test(styleWidth)
+          ? Math.round(parseFloat(styleWidth))
+          : 0;
       return (
         <img
           src={resolveHtmlImg(node.getAttribute("src"), images)}
           alt={node.getAttribute("alt") || "diagram"}
           loading="lazy"
+          style={width > 0 ? { width: `${width}px` } : undefined}
           className="my-4 max-w-full max-h-[60vh] w-auto h-auto rounded-lg border border-slate-200 dark:border-slate-800"
         />
       );
+    }
     case "HR":
       return <hr className="my-6 border-slate-200 dark:border-slate-800" />;
     case "H5":
@@ -1237,6 +1250,7 @@ const MarkdownContent = ({
   className = "",
   storageKey,
   onHeadings,
+  onEditArticle,
 }) => {
   const contentRef = useRef(null);
   const wrapRef = useRef(null);
@@ -1527,15 +1541,19 @@ const MarkdownContent = ({
           {children}
         </td>
       ),
-      img: ({ src, alt }) => {
+      img: ({ src, alt, title }) => {
         const match = /^image:(\d+)$/.exec(src || "");
         const resolved =
           match && images[Number(match[1])] ? images[Number(match[1])] : src;
+        // Markdown has no width syntax, so resized note/article images store
+        // the pixel width in the link title as `w=320`.
+        const size = /^w=(\d{2,5})$/i.exec((title || "").trim());
         return (
           <img
             src={resolved}
             alt={alt || "diagram"}
             loading="lazy"
+            style={size ? { width: `${Number(size[1])}px` } : undefined}
             className="my-4 max-w-full max-h-[60vh] w-auto h-auto rounded-lg border border-slate-200 dark:border-slate-800"
           />
         );
@@ -1820,7 +1838,8 @@ const MarkdownContent = ({
     event.preventDefault();
     setPopover(null);
     const width = 260;
-    const height = 58;
+    // Two rows (edit + note) for admins, one for readers.
+    const height = onEditArticle ? 116 : 58;
     setMenu({
       x: Math.max(8, Math.min(event.clientX, window.innerWidth - width - 8)),
       y: Math.max(8, Math.min(event.clientY, window.innerHeight - height - 8)),
@@ -1972,10 +1991,36 @@ const MarkdownContent = ({
         <div
           ref={menuRef}
           role="menu"
-          aria-label="Article note"
+          aria-label="Article actions"
           style={{ top: menu.y, left: menu.x, width: 260 }}
           className="font-ios fixed z-[70] overflow-hidden rounded-[18px] border border-black/[0.06] bg-white/75 p-1 shadow-[0_16px_50px_rgba(0,0,0,0.20),0_3px_12px_rgba(0,0,0,0.08)] backdrop-blur-2xl backdrop-saturate-150 dark:border-white/10 dark:bg-slate-800/75 dark:shadow-[0_16px_50px_rgba(0,0,0,0.55)]"
         >
+          {onEditArticle && (
+            <button
+              type="button"
+              role="menuitem"
+              onClick={() => {
+                setMenu(null);
+                onEditArticle();
+              }}
+              className="flex w-full items-center gap-2.5 rounded-[13px] px-2.5 py-2 text-left transition hover:bg-black/[0.05] active:bg-black/[0.08] dark:hover:bg-white/10 dark:active:bg-white/[0.14]"
+            >
+              <span
+                aria-hidden="true"
+                className="flex h-[26px] w-[26px] shrink-0 items-center justify-center rounded-[8px] bg-emerald-500 text-[13px] leading-none text-white shadow-sm"
+              >
+                ✎
+              </span>
+              <span className="min-w-0">
+                <span className="block text-[15px] font-medium leading-tight text-slate-900 dark:text-slate-50">
+                  Edit article
+                </span>
+                <span className="mt-0.5 block truncate text-[12px] leading-tight text-slate-400 dark:text-slate-500">
+                  Admin · edits in place
+                </span>
+              </span>
+            </button>
+          )}
           <button
             type="button"
             role="menuitem"

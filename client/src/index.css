@@ -129,7 +129,7 @@
   color: #34d399;
 }
 .tiptap-editor .ProseMirror img {
-  width: 100%;
+  max-width: 100%;
   height: auto;
   border-radius: 0.5rem;
   border: 1px solid #e2e8f0;
@@ -539,49 +539,63 @@
 .note-dot-teal { --note-dot: #14b8a6; }
 
 /* ------------------------------------------------------------------ */
-/* Resizable images in editors                                        */
+/* Resizable images (TipTap node view)                                */
 /* ------------------------------------------------------------------ */
 
-/* Constrain all images so they never overflow their container */
-img {
-  max-width: 100%;
-  max-height: 60vh;
-  height: auto;
-}
-
-/* Images inside TipTap editors get a bottom-right resize handle */
-.image-resize-wrapper {
+.resizable-image {
   position: relative;
   display: inline-block;
   max-width: 100%;
+  line-height: 0;
 }
 
-.image-resize-wrapper img {
-  max-height: 50vh;
-  height: auto;
-  width: auto;
+.resizable-image .resizable-image-el {
   display: block;
+  max-width: 100%;
+  height: auto;
+  border-radius: 0.5rem;
+  border: 1px solid #e2e8f0;
+  margin: 0.5rem 0;
 }
 
-.image-resize-handle {
+.dark .resizable-image .resizable-image-el {
+  border-color: #1e293b;
+}
+
+/* Bottom-right drag handle, iOS-style: appears on hover/focus. */
+.resizable-image-handle {
   position: absolute;
-  right: -6px;
-  bottom: -6px;
-  width: 12px;
-  height: 12px;
+  right: -7px;
+  bottom: -7px;
+  width: 16px;
+  height: 16px;
+  border-radius: 5px;
   background: #10b981;
   border: 2px solid #ffffff;
-  border-radius: 2px;
-  cursor: se-resize;
-  z-index: 50;
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+  cursor: nwse-resize;
+  touch-action: none;
+  opacity: 0;
+  transition: opacity 0.12s ease, transform 0.12s ease;
+  z-index: 20;
 }
 
-.image-resize-handle:hover {
+.dark .resizable-image-handle {
+  border-color: #0f172a;
+}
+
+.resizable-image:hover .resizable-image-handle,
+.resizable-image:focus-within .resizable-image-handle,
+.resizable-image.ProseMirror-selectednode .resizable-image-handle {
+  opacity: 1;
+}
+
+.resizable-image-handle:hover {
   background: #059669;
+  transform: scale(1.08);
 }
 
-/* When resizing, prevent text selection */
+/* While dragging a handle, stop selecting text or starting an image drag. */
 .image-resizing {
   user-select: none;
 }
