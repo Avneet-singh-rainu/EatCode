@@ -571,3 +571,10 @@
 - `client/src/hooks/useReaderSettings.js` - adds Merriweather as the default article font option; legacy saved `serif` preference falls back safely to Merriweather.
 - `client/src/index.css` - Inter is the application UI font; Merriweather is used by article reading surfaces and the TipTap editor; JetBrains Mono remains assigned to code.
 - User verification pending; no browser testing performed.
+
+
+## 2026-12-14 - Zen mode article width fix
+
+- `client/src/components/TrackDocs.jsx` - marks the article column with `data-docs-main`.
+- `client/src/index.css` - in Zen mode, overrides the saved sidebar-width left margin and lets the article column fill the available row; comfortable/narrow reading measure preferences remain unchanged inside the article body.
+- Build and browser verification pending.
