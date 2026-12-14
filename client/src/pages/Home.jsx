@@ -273,10 +273,6 @@ const Home = () => {
           )}
         </section>
 
-        <footer className="ec-home-footer">
-          <span>EatCode</span>
-          <span>Learn with intent. Improve with practice.</span>
-        </footer>
       </div>
     </main>
   );
