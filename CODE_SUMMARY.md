@@ -808,3 +808,26 @@ PR #26 (`feat/resizable-inline-edit`) carries these changes: https://github.com/
 
 - `client/src/index.css` - adds a distinct heading system: H1/H2 use Source Serif 4, H3/H4 use Inter, with responsive sizing, weights, line heights and vertical rhythm. Body paragraphs retain the selected reading font. TipTap editor H1-H4 receive matching heading families.
 - Build and browser verification not run in this remote edit.
+
+
+## 2026-12-14 - Modern UI redesign: shared design system
+
+### What changed
+
+- `client/src/index.css` defines light and dark semantic tokens: canvas, surface, raised surface, muted surface, border, text, muted text, accent, focus, shadows and radii.
+- Added reusable `.ec-*` primitives for page containers, cards, hoverable cards, eyebrow labels, section headings, muted text, dividers, inputs and primary/secondary/ghost buttons.
+- Added consistent focus-visible rings, selection colour and reduced-motion support.
+- `client/src/App.jsx` now applies `ec-app-shell`, which uses the semantic page background and foreground tokens.
+- This is a foundation-only phase: existing page components and their behaviour are intentionally unchanged. The following phases will adopt these primitives screen by screen.
+
+### Verification
+
+- Remote source changes committed to the feature branch.
+- Build and browser verification have not been run in this remote edit. Check light and dark themes in the Netlify deploy preview.
+
+### Files changed
+
+- `client/src/index.css`
+- `client/src/App.jsx`
+- `SUMMARY.md`
+- `CODE_SUMMARY.md`
