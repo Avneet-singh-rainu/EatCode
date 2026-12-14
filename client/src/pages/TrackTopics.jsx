@@ -5,6 +5,7 @@ import { API_BASE } from "../utils/apiBase";
 import { topicSlug, trackSlug } from "../utils/slug";
 import fetchUserByid from "../utils/fetchUserById";
 import TrackDocs from "../components/TrackDocs";
+import usePageSeo from "../hooks/usePageSeo";
 
 const TrackLoadingSkeleton = () => (
   <div className="ec-track-loading" role="status" aria-label="Loading track">
