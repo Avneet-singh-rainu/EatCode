@@ -537,7 +537,7 @@ const ArticleView = ({ data: initialData, bookmarked, onToggleBookmark }) => {
   return (
     <div
       ref={cardRef}
-      className="ec-article-surface relative bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg p-4 sm:p-6 lg:p-4 lg:overflow-y-auto lg:min-h-0"
+      className="ec-article-surface relative mx-auto w-full max-w-[820px] px-5 py-7 sm:px-8 sm:py-10 lg:px-10"
     >
       {hasProgress && (
         <div
@@ -551,11 +551,23 @@ const ArticleView = ({ data: initialData, bookmarked, onToggleBookmark }) => {
         </div>
       )}
 
-      <div className="mb-1 flex items-start justify-between gap-3">
-        <h1 className="break-words text-3xl font-bold text-slate-900 sm:text-4xl dark:text-white">
+      <header className="ec-article-header mb-8">
+        <h1 className="ec-article-title break-words text-3xl font-bold sm:text-4xl">
           {data.title}
         </h1>
-        <div className="mt-1 flex shrink-0 items-center gap-1">
+        {(data.tags || []).length > 0 && (
+          <div className="ec-article-tags mt-3 flex flex-wrap gap-x-2 gap-y-1 text-xs">
+            {(data.tags || []).map((tag) => (
+              <span key={tag}>{tag}</span>
+            ))}
+          </div>
+        )}
+        {data.desc && (
+          <p className="ec-article-description mt-4 max-w-[46rem] text-base leading-relaxed sm:text-lg">
+            {data.desc}
+          </p>
+        )}
+        <div className="ec-article-actions mt-6 flex flex-wrap items-center gap-1 border-y py-2">
           {isAdmin && (
             <button
               type="button"
@@ -605,21 +617,11 @@ const ArticleView = ({ data: initialData, bookmarked, onToggleBookmark }) => {
             <span aria-hidden="true">⤢</span>
           </button>
         </div>
-      </div>
-
-      {(data.tags || []).length > 0 && (
-        <div className="text-sm text-slate-500 dark:text-slate-400 mt-2 mb-4">
-          {(data.tags || []).join(" · ")}
         </div>
-      )}
-      {data.desc && (
-        <p className="mb-4 whitespace-normal break-words text-lg font-medium leading-relaxed text-slate-700 dark:text-slate-200">
-          {data.desc}
-        </p>
-      )}
+      </header>
 
       {data.content && (
-        <p className="font-ios mb-2 flex items-center gap-2 text-[13px] text-slate-400 dark:text-slate-500">
+        <p className="ec-article-note-hint mb-4 flex items-center gap-2 text-xs">
           <span
             aria-hidden="true"
             className="flex h-[18px] w-[18px] shrink-0 items-center justify-center rounded-[6px] bg-[#FFCC00] text-[10px] leading-none text-slate-900"
@@ -635,8 +637,7 @@ const ArticleView = ({ data: initialData, bookmarked, onToggleBookmark }) => {
 
       {data.content && tocItems.length >= 2 && (
         <details
-          open={tocItems.length <= 8}
-          className="mb-4 rounded-lg border border-slate-200 bg-slate-50/70 px-3 py-2 text-sm dark:border-slate-800 dark:bg-slate-900/60"
+          className="ec-article-toc mb-7 text-sm"
         >
           <summary className="cursor-pointer select-none text-[0.8125rem] font-medium text-slate-600 dark:text-slate-300">
             On this page
