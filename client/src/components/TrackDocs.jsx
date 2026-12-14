@@ -41,7 +41,7 @@ const readProgressFor = (id) => {
 // Docs layout for article tracks: organised, collapsible topic sidebar + article.
 // groups: [{ name, items: [{...article}] }]
 const clampWidth = (width) =>
-  Math.min(270, Math.max(220, Math.min(width, window.innerWidth * 0.28)));
+  Math.min(360, Math.max(280, Math.min(width, window.innerWidth * 0.32)));
 
 const SHORTCUTS = [
   ["J / K", "Next / previous guide"],
@@ -91,9 +91,9 @@ const TrackDocs = ({ groups = [], initialId = null, trackTitle = "", topicCount 
   const [sidebarWidth, setSidebarWidth] = useState(() => {
     try {
       const saved = Number(localStorage.getItem("eatcode-docs-sidebar-width"));
-      return clampWidth(Number.isFinite(saved) && saved > 0 ? saved : 250);
+      return clampWidth(Number.isFinite(saved) && saved > 0 ? saved : 310);
     } catch {
-      return clampWidth(250);
+      return clampWidth(310);
     }
   });
   // Desktop users can fold the sidebar away; the choice is remembered.
@@ -517,7 +517,7 @@ const TrackDocs = ({ groups = [], initialId = null, trackTitle = "", topicCount 
                   type="button"
                   onClick={() => toggleGroup(group.name)}
                   aria-expanded={expanded}
-                  className="flex w-full min-w-0 items-start justify-between gap-2 rounded-lg border border-slate-200 bg-slate-100/90 px-2.5 py-2 text-left text-[0.8125rem] font-semibold tracking-normal text-slate-800 transition hover:border-slate-300 hover:bg-slate-200/80 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:hover:border-slate-600 dark:hover:bg-slate-700"
+                  className="flex w-full min-w-0 items-start justify-between gap-2 rounded-md bg-slate-50 px-2.5 py-2 text-left text-[0.8125rem] font-semibold tracking-normal text-slate-800 transition hover:bg-slate-100 dark:bg-slate-800/70 dark:text-slate-100 dark:hover:bg-slate-800"
                 >
                   <span className="flex min-w-0 items-center gap-1.5">
                     <span
@@ -536,7 +536,7 @@ const TrackDocs = ({ groups = [], initialId = null, trackTitle = "", topicCount 
                 </button>
 
                 {expanded && (
-                  <div className="ml-2 mt-1 space-y-1 border-l-2 border-slate-300 pl-2 dark:border-slate-600">
+                  <div className="ml-2 mt-1 space-y-1 border-l border-slate-200 pl-2.5 dark:border-slate-700">
                     {group.items.map((item, index) => {
                       const id = item._id || item.id;
                       const active = (selected._id || selected.id) === id;
@@ -549,10 +549,10 @@ const TrackDocs = ({ groups = [], initialId = null, trackTitle = "", topicCount 
                         <div
                           key={id}
                           data-guide-id={id}
-                          className={`group relative flex min-w-0 items-start rounded-lg border transition-colors ${
+                          className={`group relative flex min-w-0 items-start rounded-md transition-colors ${
                             active
-                              ? "border-emerald-200 bg-emerald-50 dark:border-emerald-800 dark:bg-emerald-950/50"
-                              : "border-transparent bg-white hover:border-slate-200 hover:bg-slate-50 dark:bg-slate-900 dark:hover:border-slate-700 dark:hover:bg-slate-800/70"
+                              ? "bg-emerald-50 dark:bg-emerald-950/40"
+                              : "bg-transparent hover:bg-slate-50 dark:bg-transparent dark:hover:bg-slate-800/60"
                           }`}
                         >
                           {active && (
