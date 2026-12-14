@@ -2431,8 +2431,11 @@ body {
     width: 100%;
     min-width: 0;
   }
-  .ec-reader-layout:has(> [data-docs-sidebar].lg\\:hidden) {
+  .ec-reader-layout.is-sidebar-collapsed {
     grid-template-columns: minmax(0, 1fr);
+  }
+  .ec-reader-layout.is-sidebar-collapsed .ec-reader-main {
+    grid-column: 1;
   }
   .ec-reader-sidebar {
     width: var(--sidebar-w) !important;
