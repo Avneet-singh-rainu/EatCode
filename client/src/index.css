@@ -2,14 +2,17 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Reading-optimized serif for long-form article bodies. Systems without the
-   webfont fall back to Georgia/Cambria so the text stays readable offline. */
+/* Inter is the application UI face; JetBrains Mono remains dedicated to code. */
+body {
+  font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui,
+    Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+
+/* Merriweather is the default long-form reading face. */
 .font-reading {
-  font-family: "Source Serif 4", "Source Serif Pro", Georgia, Cambria,
-    "Times New Roman", serif;
-  font-optical-sizing: auto;
+  font-family: "Merriweather", Georgia, Cambria, "Times New Roman", serif;
   font-variant-ligatures: common-ligatures;
-  letter-spacing: 0.003em;
+  letter-spacing: 0;
 }
 
 /* iOS-style system UI font for reader notes (SF Pro on Apple devices,
@@ -34,6 +37,7 @@
    what the author sees is what readers get. */
 .tiptap-editor .ProseMirror {
   min-height: 320px;
+  font-family: "Merriweather", Georgia, Cambria, "Times New Roman", serif;
   padding: 1rem 1.25rem;
   outline: none;
   font-size: 16px;
@@ -320,7 +324,7 @@
 
 /* High-legibility option (Atkinson Hyperlegible, free/OFL). */
 [data-reading-font="legible"] .reader-surface .font-reading {
-  font-family: "Atkinson Hyperlegible", "Source Serif 4", Georgia, Cambria,
+  font-family: "Atkinson Hyperlegible", "Merriweather", Georgia, Cambria,
     "Times New Roman", serif;
   letter-spacing: 0.008em;
 }
