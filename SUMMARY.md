@@ -578,3 +578,10 @@
 - `client/src/components/TrackDocs.jsx` - marks the article column with `data-docs-main`.
 - `client/src/index.css` - in Zen mode, overrides the saved sidebar-width left margin and lets the article column fill the available row; comfortable/narrow reading measure preferences remain unchanged inside the article body.
 - Build and browser verification pending.
+
+
+## 2026-12-14 - Article heading typography hierarchy
+
+- Article H1/H2 now use Source Serif 4 with stronger scale, weight and spacing; H3/H4 use Inter for clear subsection scanning. Body text continues to use the selected reader font (Merriweather by default).
+- Applied matching heading families in the TipTap editor so authoring preview aligns with published articles.
+- Build and browser verification pending.
