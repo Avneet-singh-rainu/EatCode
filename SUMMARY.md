@@ -554,3 +554,7 @@
 ### Follow-up - Settings toggle knob
 
 - The switch knob was absolutely positioned without a `left` value, so its static position followed the button's centred text alignment: "off" sat too far right and "on" slid past the 44px track. It is now anchored at `left-0.5` and travels from `translate-x-0` to `translate-x-5`, leaving 2px gaps on both sides in both states.
+
+### Follow-up - PR #26 description refreshed
+
+- The PR body now covers the full follow-up batch: sticky editor toolbar, seven free reader fonts with heading inheritance and a working Settings preview, and the corrected Settings toggle knob. It also lists the complete local test checklist. PR #26 stays open against `master`; this step only updates the description and logs.
