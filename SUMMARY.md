@@ -679,3 +679,13 @@
 - `client/src/index.css`
 - `SUMMARY.md`
 - `CODE_SUMMARY.md`
+
+
+## 2026-12-14 - Article Reading Experience v2
+
+- Reworked the article reader into a documentation-style reading layout: a narrow, quiet topic rail and a centered article column without the heavy card border, rounded panel or shadow.
+- Reduced the default desktop sidebar width to 272px and tightened its resize range while preserving saved-width compatibility, collapse, mobile drawer and keyboard navigation.
+- Split article title/metadata from the compact action row; made the table of contents compact and collapsed by default.
+- Improved long-form paragraph rhythm, heading measure, code/media overflow and responsive spacing while retaining the existing reader font, width, line-spacing and alignment preferences.
+- Preserved progress tracking and draggable reading marker, resume position, notes/highlights, inline admin editing, bookmarks, completion, video/reference links, DrawingBoard/SVG and Zen mode.
+- Remote source changes committed to `feat/article-reading-experience-v2`. Build and browser verification remain pending.
