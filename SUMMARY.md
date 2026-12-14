@@ -563,3 +563,11 @@
 
 - PR #26 is open, not a draft, against `master` from `feat/resizable-inline-edit`, head `d57a178`. The Netlify deploy preview check passes; the other Netlify checks are skipped by design. GitHub still reports mergeability as `UNKNOWN` while it recomputes, which clears on its own.
 - PR body now documents the whole batch: resizable images, in-place admin editing, sticky toolbar, seven free reader fonts, Settings preview fix, toggle knob fix, free-of-cost SVG plan, and a local test checklist.
+
+
+## 2026-12-14 - Merriweather article typography
+
+- `client/index.html` - loads Merriweather (400/500/600/700 + italics); existing Inter and JetBrains Mono font loads retained.
+- `client/src/hooks/useReaderSettings.js` - adds Merriweather as the default article font option; legacy saved `serif` preference falls back safely to Merriweather.
+- `client/src/index.css` - Inter is the application UI font; Merriweather is used by article reading surfaces and the TipTap editor; JetBrains Mono remains assigned to code.
+- User verification pending; no browser testing performed.
