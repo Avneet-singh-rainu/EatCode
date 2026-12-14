@@ -44,6 +44,12 @@
         // Apply the saved application text size before first paint so the app
         // does not flash at the default size.
         var savedSize = localStorage.getItem("eatcode-font-size");
+        var sizeMigrationKey = "eatcode-font-size-compact-default-v1";
+        if (savedSize === "default" && localStorage.getItem(sizeMigrationKey) !== "done") {
+          savedSize = "compact";
+          localStorage.setItem("eatcode-font-size", savedSize);
+          localStorage.setItem(sizeMigrationKey, "done");
+        }
         var sizePx = {
           compact: 14,
           default: 16,
