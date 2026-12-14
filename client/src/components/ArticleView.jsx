@@ -536,9 +536,15 @@ const ArticleView = ({ data: initialData, bookmarked, onToggleBookmark }) => {
 
   return (
     <div
-      ref={cardRef}
-      className="ec-article-surface relative mx-auto w-full max-w-[820px] px-5 py-7 sm:px-8 sm:py-10 lg:px-10"
+      className={`ec-article-reading-grid ${
+        data.content && tocItems.length >= 2 ? "has-toc" : ""
+      }`}
     >
+      <main className="ec-article-reading-main">
+        <div
+          ref={cardRef}
+          className="ec-article-surface relative mx-auto w-full max-w-[820px] px-5 py-7 sm:px-8 sm:py-10 lg:px-10"
+        >
       {hasProgress && (
         <div
           aria-hidden="true"
@@ -634,37 +640,7 @@ const ArticleView = ({ data: initialData, bookmarked, onToggleBookmark }) => {
         </p>
       )}
 
-      {data.content && tocItems.length >= 2 && (
-        <details
-          className="ec-article-toc mb-7 text-sm"
-        >
-          <summary className="cursor-pointer select-none text-[0.8125rem] font-medium text-slate-600 dark:text-slate-300">
-            On this page
-            <span className="ml-1.5 text-slate-400 dark:text-slate-500">
-              ({tocItems.length})
-            </span>
-          </summary>
-          <ol className="mt-1.5 space-y-0.5">
-            {tocItems.map((heading) => (
-              <li
-                key={heading.id}
-                style={{ paddingLeft: `${(heading.level - 2) * 0.75}rem` }}
-              >
-                <button
-                  type="button"
-                  onClick={() => {
-                    const node = document.getElementById(heading.id);
-                    node?.scrollIntoView({ behavior: "smooth", block: "start" });
-                  }}
-                  className="w-full rounded px-1.5 py-1 text-left text-[0.8125rem] leading-snug text-slate-600 transition hover:bg-white hover:text-emerald-800 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-emerald-200"
-                >
-                  {heading.text}
-                </button>
-              </li>
-            ))}
-          </ol>
-        </details>
-      )}
+
 
       {data.content && (
         // `key` forces a clean remount when the article changes so the
@@ -798,7 +774,43 @@ const ArticleView = ({ data: initialData, bookmarked, onToggleBookmark }) => {
         </button>
       )}
 
-      <DrawingBoard storageKey={key} />
+          <DrawingBoard storageKey={key} />
+        </div>
+      </main>
+
+      {data.content && tocItems.length >= 2 && (
+        <aside className="ec-article-toc-rail" aria-label="Article contents">
+          <nav aria-label="On this page">
+            <div className="mb-3 flex items-center justify-between gap-2">
+              <p className="text-[0.7rem] font-semibold uppercase tracking-[0.12em] text-slate-500 dark:text-slate-400">
+                On this page
+              </p>
+              <span className="text-xs tabular-nums text-slate-400">
+                {tocItems.length}
+              </span>
+            </div>
+            <ol className="space-y-1 border-l border-slate-200 pl-3 dark:border-slate-700">
+              {tocItems.map((heading) => (
+                <li
+                  key={heading.id}
+                  style={{ paddingLeft: `${(heading.level - 2) * 0.65}rem` }}
+                >
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const node = document.getElementById(heading.id);
+                      node?.scrollIntoView({ behavior: "smooth", block: "start" });
+                    }}
+                    className="w-full rounded-sm py-1 text-left text-xs leading-relaxed text-slate-500 transition hover:text-emerald-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 dark:text-slate-400 dark:hover:text-emerald-300"
+                  >
+                    {heading.text}
+                  </button>
+                </li>
+              ))}
+            </ol>
+          </nav>
+        </aside>
+      )}
     </div>
   );
 };
