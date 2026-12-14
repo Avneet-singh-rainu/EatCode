@@ -97,32 +97,32 @@ const Topics = () => {
   return (
     <main className="ec-explore-page ec-topics-page min-h-screen">
       <div className="ec-topics-container">
-        <section className="ec-topics-hero">
-          <div className="ec-topics-hero-copy">
-            <span className="ec-topics-eyebrow"><span aria-hidden="true" /> YOUR LEARNING SPACE</span>
-            <h1>Choose a path.<br /><span>Build real skills.</span></h1>
-            <p>Explore focused learning paths, understand the fundamentals, and sharpen your problem-solving skills at your own pace.</p>
+        <div className="ec-explore-heading">
+          <div className="ec-explore-breadcrumb">
+            <Link to="/">Home</Link><span aria-hidden="true">/</span><span>Explore</span>
           </div>
-          <div className="ec-topics-overview" aria-label="Learning library overview">
-            <div className="ec-topics-overview-main">
-              <span className="ec-topics-overview-label">THE LIBRARY</span>
-              <strong>{loading ? "—" : String(tracks.length).padStart(2, "0")}</strong>
-              <span>learning paths to explore</span>
+          <div className="ec-explore-heading-row">
+            <div>
+              <span className="ec-topics-eyebrow"><span aria-hidden="true" /> LEARNING LIBRARY</span>
+              <h1>Explore <span>tracks</span></h1>
+              <p>Browse subjects, find a topic, and choose what to learn next.</p>
             </div>
-            <div className="ec-topics-overview-stats">
-              <div><strong>{loading ? "—" : totalTopics}</strong><span>Topics</span></div>
-              <div><strong>{loading ? "—" : totalProblems}</strong><span>Problems</span></div>
-              <div><strong>{loading ? "—" : totalArticles}</strong><span>Guides</span></div>
+            <div className="ec-explore-library-count">
+              <strong>{loading ? "—" : tracks.length}</strong>
+              <span>learning paths</span>
+              <i aria-hidden="true" />
+              <strong>{loading ? "—" : totalProblems + totalArticles}</strong>
+              <span>resources</span>
             </div>
           </div>
-        </section>
+        </div>
 
         <section className="ec-topics-library" aria-labelledby="ec-topics-heading">
           <div className="ec-topics-library-heading">
             <div>
               <span className="ec-topics-section-kicker">FIND YOUR NEXT CHALLENGE</span>
-              <h2 id="ec-topics-heading">Explore learning paths</h2>
-              <p>Pick a subject and keep moving forward.</p>
+              <h2 id="ec-topics-heading">Browse the library</h2>
+              <p>Choose a track to see its topics, guides and practice problems.</p>
             </div>
             <label className="ec-topics-search">
               <span className="ec-topics-search-icon" aria-hidden="true">⌕</span>
