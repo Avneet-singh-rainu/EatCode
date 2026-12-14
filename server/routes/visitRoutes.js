@@ -27,7 +27,7 @@ router.post("/", optionalAuthMiddleware, async (req, res) => {
 
     const day = today();
     const ipHash = crypto
-      .createHash("sha256")
+      .createHmac("sha256", JWT_SECRET)
       .update(`${clientIp(req)}|${day}`)
       .digest("hex");
     const userId = typeof req.auth?.id === "string" ? req.auth.id : null;
