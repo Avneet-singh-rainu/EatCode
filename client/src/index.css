@@ -2577,3 +2577,117 @@ body {
     padding-inline: 0.25rem;
   }
 }
+
+
+/* Landing page refinements: balanced stats and a clear learning journey. */
+.ec-home-stats.has-progress {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.ec-home-benefits {
+  display: grid;
+  grid-template-columns: minmax(13rem, 0.78fr) minmax(0, 2fr);
+  align-items: center;
+  gap: 2.25rem;
+  padding-top: 4rem;
+}
+
+.ec-home-benefits-heading h2 {
+  margin: 0.55rem 0 0;
+  color: var(--ec-text);
+  font-size: clamp(1.55rem, 2.6vw, 2rem);
+  font-weight: 800;
+  letter-spacing: -0.05em;
+  line-height: 1.15;
+}
+
+.ec-home-benefits-heading p {
+  margin: 0.65rem 0 0;
+  color: var(--ec-text-secondary);
+  font-size: 0.85rem;
+  line-height: 1.7;
+}
+
+.ec-home-benefit-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.8rem;
+}
+
+.ec-home-benefit-card {
+  position: relative;
+  min-width: 0;
+  min-height: 13rem;
+  border: 1px solid var(--ec-border);
+  border-radius: var(--ec-radius-lg);
+  background: var(--ec-surface);
+  padding: 1.1rem;
+  transition: border-color 160ms ease, transform 160ms ease, box-shadow 160ms ease;
+}
+
+.ec-home-benefit-card:hover {
+  border-color: color-mix(in srgb, var(--ec-accent) 45%, var(--ec-border));
+  box-shadow: var(--ec-shadow-card);
+  transform: translateY(-2px);
+}
+
+.ec-home-benefit-number {
+  position: absolute;
+  top: 1rem;
+  right: 1rem;
+  color: var(--ec-text-muted);
+  font-family: "JetBrains Mono", monospace;
+  font-size: 0.65rem;
+  font-weight: 650;
+}
+
+.ec-home-benefit-icon {
+  display: grid;
+  width: 2.5rem;
+  height: 2.5rem;
+  place-items: center;
+  border: 1px solid color-mix(in srgb, var(--ec-accent) 20%, var(--ec-border));
+  border-radius: 0.8rem;
+  background: var(--ec-accent-soft);
+  color: var(--ec-accent);
+  font-family: "JetBrains Mono", monospace;
+  font-size: 1rem;
+  font-weight: 750;
+}
+
+.ec-home-benefit-card h3 {
+  margin: 1.1rem 0 0.4rem;
+  color: var(--ec-text);
+  font-size: 0.9rem;
+  font-weight: 750;
+  letter-spacing: -0.02em;
+}
+
+.ec-home-benefit-card p {
+  margin: 0;
+  color: var(--ec-text-secondary);
+  font-size: 0.76rem;
+  line-height: 1.65;
+}
+
+@media (max-width: 900px) {
+  .ec-home-benefits {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.2rem;
+  }
+}
+
+@media (max-width: 680px) {
+  .ec-home-stats.has-progress {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .ec-home-benefits {
+    padding-top: 3rem;
+  }
+  .ec-home-benefit-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .ec-home-benefit-card {
+    min-height: auto;
+  }
+}
