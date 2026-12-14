@@ -914,3 +914,21 @@ PR #26 (`feat/resizable-inline-edit`) carries these changes: https://github.com/
 - `client/src/index.css`
 - `SUMMARY.md`
 - `CODE_SUMMARY.md`
+
+
+## 2026-12-14 - Settings and responsive polish
+
+- `client/src/pages/Settings.jsx`
+  - Added dedicated settings page, section, choice and toggle styling hooks.
+  - Preserved all existing settings state, localStorage persistence, reset actions and preview behaviour.
+- `client/src/index.css`
+  - Added semantic-token styling for settings sections, selected preference controls, switches, preview surface and responsive spacing.
+  - Added narrow viewport guardrails and hover-device handling for redesigned shared surfaces.
+- Verification: remote edits committed to the existing redesign branch; no local build or browser test has been run.
+
+### Files changed
+
+- `client/src/pages/Settings.jsx`
+- `client/src/index.css`
+- `SUMMARY.md`
+- `CODE_SUMMARY.md`
