@@ -2373,8 +2373,11 @@ body {
 }
 .ec-article-surface { padding-inline: clamp(1.25rem, 2.5vw, 2.75rem); }
 .ec-article-toc-rail { padding-top: 1.25rem; }
-.ec-reader-sidebar nav[aria-label="Guide topics"] section > button,
 .ec-reader-sidebar nav[aria-label="Guide topics"] [data-guide-id] {
+  border: 0 !important;
+  box-shadow: none !important;
+}
+.ec-reader-sidebar nav[aria-label="Guide topics"] [data-guide-id] > button {
   border: 0 !important;
   box-shadow: none !important;
 }
@@ -2502,4 +2505,75 @@ body {
 .ec-reader-sidebar nav[aria-label="Guide topics"] [data-guide-id] {
   border: 0 !important;
   box-shadow: none !important;
+}
+
+
+/* Correctly scope border removal to submenu guide rows only. */
+.ec-reader-sidebar nav[aria-label="Guide topics"] > section > button {
+  border: 1px solid transparent;
+  box-shadow: none;
+}
+.ec-reader-sidebar nav[aria-label="Guide topics"] [data-guide-id],
+.ec-reader-sidebar nav[aria-label="Guide topics"] [data-guide-id] > button {
+  border: 0 !important;
+  box-shadow: none !important;
+}
+
+/* Keep reading text comfortably legible in both themes. */
+.reader-surface,
+.reader-surface p,
+.reader-surface li,
+.reader-surface blockquote,
+.reader-surface figcaption,
+.reader-surface small {
+  color: #334155 !important;
+}
+.ec-article-description,
+.ec-article-tags,
+.ec-article-note-hint {
+  color: #475569 !important;
+}
+.dark .reader-surface,
+.dark .reader-surface p,
+.dark .reader-surface li,
+.dark .reader-surface blockquote,
+.dark .reader-surface figcaption,
+.dark .reader-surface small,
+.dark .ec-article-description,
+.dark .ec-article-tags,
+.dark .ec-article-note-hint {
+  color: #cbd5e1 !important;
+}
+
+/* Mobile reader: drawer stays within the viewport; article uses full width. */
+@media (max-width: 1023px) {
+  .ec-reader-sidebar {
+    width: min(88vw, 360px) !important;
+    max-width: 360px;
+    height: 100dvh;
+    max-height: 100dvh;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  .ec-reader-main {
+    width: 100%;
+    min-width: 0;
+    margin-left: 0 !important;
+    padding-inline: 0.75rem;
+  }
+  .ec-article-reading-grid,
+  .ec-article-reading-grid.has-toc {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+  }
+  .ec-article-toc-rail {
+    display: none;
+  }
+  .ec-article-surface {
+    width: 100%;
+    min-width: 0;
+    padding-inline: 0.25rem;
+  }
 }
