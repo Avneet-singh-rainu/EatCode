@@ -3200,3 +3200,227 @@ body {
 [data-zen="on"] .ec-app-footer {
   display: none !important;
 }
+
+
+/* Explore is a learning catalogue, not a second marketing landing page. */
+.ec-explore-page.ec-topics-page {
+  padding: 1.4rem 0 3.5rem;
+  background: var(--ec-bg);
+}
+.ec-explore-heading {
+  border-bottom: 1px solid var(--ec-border);
+  padding: 0.25rem 0 1.5rem;
+}
+.ec-explore-breadcrumb {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+  color: var(--ec-text-muted);
+  font-size: 0.68rem;
+}
+.ec-explore-breadcrumb a {
+  color: var(--ec-text-secondary);
+  text-decoration: none;
+}
+.ec-explore-breadcrumb a:hover { color: var(--ec-accent); }
+.ec-explore-heading-row {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1.5rem;
+  margin-top: 1.35rem;
+}
+.ec-explore-heading h1 {
+  margin: 0.55rem 0 0;
+  color: var(--ec-text);
+  font-size: clamp(2rem, 4vw, 2.8rem);
+  font-weight: 820;
+  letter-spacing: -0.06em;
+  line-height: 1.08;
+}
+.ec-explore-heading h1 span { color: var(--ec-accent); }
+.ec-explore-heading-row > div:first-child > p {
+  margin: 0.55rem 0 0;
+  color: var(--ec-text-secondary);
+  font-size: 0.82rem;
+}
+.ec-explore-library-count {
+  display: flex;
+  align-items: baseline;
+  gap: 0.35rem;
+  border: 1px solid var(--ec-border);
+  border-radius: 0.8rem;
+  background: var(--ec-surface);
+  padding: 0.7rem 0.85rem;
+  white-space: nowrap;
+}
+.ec-explore-library-count strong {
+  color: var(--ec-text);
+  font-size: 1rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+.ec-explore-library-count span {
+  color: var(--ec-text-muted);
+  font-size: 0.65rem;
+}
+.ec-explore-library-count i {
+  width: 1px;
+  height: 1.2rem;
+  margin-inline: 0.45rem;
+  background: var(--ec-border);
+}
+.ec-topics-library { padding-top: 1.5rem; }
+.ec-topics-library-heading h2 { font-size: 1.35rem; }
+.ec-topics-toolbar { margin-top: 1rem; }
+
+/* Track pages have their own clear hierarchy and context. */
+.ec-track-page {
+  background: var(--ec-bg);
+  color: var(--ec-text);
+}
+.ec-track-page > div {
+  width: min(100% - 3rem, 76rem);
+  max-width: 76rem;
+  margin-inline: auto;
+  padding-inline: 0;
+}
+.ec-track-heading {
+  margin: 0 0 1.75rem;
+  border-bottom: 1px solid var(--ec-border);
+  padding: 0.15rem 0 1.35rem;
+}
+.ec-track-heading-row {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1.5rem;
+  margin-top: 1.3rem;
+}
+.ec-track-heading h1 {
+  margin: 0.5rem 0 0;
+  color: var(--ec-text);
+  font-size: clamp(2rem, 4vw, 2.7rem);
+  font-weight: 820;
+  letter-spacing: -0.055em;
+  line-height: 1.08;
+  text-transform: capitalize;
+}
+.ec-track-heading-row > div:first-child > p {
+  margin: 0.55rem 0 0;
+  color: var(--ec-text-secondary);
+  font-size: 0.82rem;
+}
+.ec-track-heading-stats {
+  display: flex;
+  gap: 0.55rem;
+}
+.ec-track-heading-stats > div {
+  display: grid;
+  min-width: 5.5rem;
+  gap: 0.1rem;
+  border: 1px solid var(--ec-border);
+  border-radius: 0.75rem;
+  background: var(--ec-surface);
+  padding: 0.6rem 0.8rem;
+}
+.ec-track-heading-stats strong {
+  color: var(--ec-text);
+  font-size: 1.05rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+.ec-track-heading-stats span {
+  color: var(--ec-text-muted);
+  font-size: 0.65rem;
+}
+.ec-track-back-link {
+  display: inline-flex;
+  margin-top: 1.1rem;
+  color: var(--ec-accent);
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+.ec-track-back-link:hover { text-decoration: underline; }
+.ec-track-filters {
+  margin-bottom: 1.2rem;
+}
+.ec-track-filters input,
+.ec-track-filters select {
+  min-height: 2.65rem;
+  border: 1px solid var(--ec-border);
+  border-radius: 0.7rem;
+  background: var(--ec-surface);
+  color: var(--ec-text);
+  font-size: 0.75rem;
+}
+.ec-track-filters input { box-shadow: none; }
+.ec-track-filters input:focus,
+.ec-track-filters select:focus {
+  border-color: var(--ec-accent);
+  outline: 0;
+  box-shadow: 0 0 0 3px var(--ec-focus);
+}
+
+/* Track loading state mirrors the real page instead of showing legacy grey bars. */
+.ec-track-loading {
+  display: grid;
+  gap: 0.85rem;
+  max-width: 76rem;
+  margin-inline: auto;
+  animation: ec-home-pulse 1.25s ease-in-out infinite alternate;
+}
+.ec-track-loading-kicker,
+.ec-track-loading-title,
+.ec-track-loading-copy,
+.ec-track-loading-toolbar i,
+.ec-track-loading-row > i,
+.ec-track-loading-row b,
+.ec-track-loading-row em,
+.ec-track-loading-row small {
+  display: block;
+  border-radius: 0.45rem;
+  background: var(--ec-surface-muted);
+}
+.ec-track-loading-kicker { width: 7rem; height: 0.55rem; }
+.ec-track-loading-title { width: min(18rem, 65%); height: 2rem; margin-top: 0.25rem; }
+.ec-track-loading-copy { width: min(26rem, 85%); height: 0.75rem; }
+.ec-track-loading-toolbar {
+  display: flex;
+  gap: 0.5rem;
+  margin: 0.9rem 0 0.25rem;
+}
+.ec-track-loading-toolbar i { width: 6rem; height: 2.25rem; border-radius: 999px; }
+.ec-track-loading-list {
+  overflow: hidden;
+  border-block: 1px solid var(--ec-border);
+  background: var(--ec-surface);
+}
+.ec-track-loading-row {
+  display: flex;
+  min-height: 4.3rem;
+  align-items: center;
+  gap: 0.9rem;
+  border-bottom: 1px solid var(--ec-border);
+  padding: 0.8rem 0.9rem;
+}
+.ec-track-loading-row:last-child { border-bottom: 0; }
+.ec-track-loading-row > i { width: 1.8rem; height: 1.8rem; border-radius: 0.55rem; }
+.ec-track-loading-row > span { display: grid; flex: 1; gap: 0.45rem; }
+.ec-track-loading-row b { width: min(15rem, 65%); height: 0.7rem; }
+.ec-track-loading-row em { width: min(9rem, 42%); height: 0.5rem; }
+.ec-track-loading-row small { width: 3.5rem; height: 0.65rem; }
+@media (max-width: 680px) {
+  .ec-explore-heading-row,
+  .ec-track-heading-row { align-items: flex-start; flex-direction: column; }
+  .ec-explore-library-count { align-self: flex-start; }
+  .ec-track-heading-stats { width: 100%; }
+  .ec-track-heading-stats > div { flex: 1; }
+  .ec-explore-page.ec-topics-page { padding-top: 1rem; }
+  .ec-track-page > div { width: min(100% - 1.5rem, 76rem); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ec-track-loading { animation: none; }
+}
