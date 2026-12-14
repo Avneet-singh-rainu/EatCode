@@ -6,14 +6,21 @@ import { topicSlug, trackSlug } from "../utils/slug";
 import fetchUserByid from "../utils/fetchUserById";
 import TrackDocs from "../components/TrackDocs";
 
-const SkeletonRows = ({ rows = 6 }) => (
-  <div className="space-y-2" aria-hidden="true">
-    {Array.from({ length: rows }).map((_, index) => (
-      <div
-        key={index}
-        className="h-12 animate-pulse rounded-lg bg-slate-200/70 dark:bg-slate-800/70"
-      />
-    ))}
+const TrackLoadingSkeleton = () => (
+  <div className="ec-track-loading" role="status" aria-label="Loading track">
+    <span className="ec-track-loading-kicker" />
+    <span className="ec-track-loading-title" />
+    <span className="ec-track-loading-copy" />
+    <div className="ec-track-loading-toolbar"><i /><i /><i /></div>
+    <div className="ec-track-loading-list">
+      {Array.from({ length: 6 }).map((_, index) => (
+        <div className="ec-track-loading-row" key={index}>
+          <i />
+          <span><b /><em /></span>
+          <small />
+        </div>
+      ))}
+    </div>
   </div>
 );
 
@@ -46,20 +53,23 @@ const TrackTopics = () => {
   const [query, setQuery] = useState(searchParams.get("q") || "");
 
   useEffect(() => {
+    let active = true;
     const load = async () => {
       setLoading(true);
+      setTopics([]);
       try {
         const resp = await axios.get(`${API_BASE}/api/topics`, {
           params: { track },
         });
-        setTopics(Array.isArray(resp.data) ? resp.data : []);
+        if (active) setTopics(Array.isArray(resp.data) ? resp.data : []);
       } catch (e) {
-        console.error("Error fetching track topics:", e);
+        if (active) console.error("Error fetching track topics:", e);
       } finally {
-        setLoading(false);
+        if (active) setLoading(false);
       }
     };
     load();
+    return () => { active = false; };
   }, [track]);
 
   const groups = useMemo(() => {
@@ -168,46 +178,38 @@ const TrackTopics = () => {
   };
 
   return (
-    <div className="ec-track-page min-h-screen py-7">
+    <main className="ec-track-page min-h-screen py-7">
       <div className={`w-full px-3 sm:px-4 ${allArticles ? "" : "mx-auto max-w-3xl"}`}>
-        {!allArticles && (
-        <div className="mb-3 flex flex-wrap items-center gap-x-3 gap-y-1.5">
-          <Link
-            to="/topics"
-            className="group inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-800 shadow-sm transition hover:border-emerald-400 hover:bg-emerald-100 hover:text-emerald-900 focus:outline-none focus:ring-2 focus:ring-emerald-500 dark:border-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-200 dark:hover:border-emerald-600 dark:hover:bg-emerald-900/60 dark:hover:text-white"
-          >
-            <span className="text-sm leading-none transition-transform group-hover:-translate-x-0.5">
-              ←
-            </span>
-            All tracks
-          </Link>
-          <h1 className="text-2xl font-bold capitalize leading-tight">
-            {track}
-          </h1>
-          <p className="text-sm text-slate-500 dark:text-slate-400">
-            {allArticles ? (
-              <>
-                {groups.length} topic{groups.length !== 1 ? "s" : ""} ·{" "}
-                {topics.length} guide{topics.length !== 1 ? "s" : ""}
-              </>
-            ) : (
-              <>
-                {topics.length} problem{topics.length !== 1 ? "s" : ""} across{" "}
-                {groups.length} topic{groups.length !== 1 ? "s" : ""}
-              </>
-            )}
-          </p>
-        </div>
+        {!loading && !allArticles && (
+          <header className="ec-track-heading">
+            <div className="ec-explore-breadcrumb">
+              <Link to="/">Home</Link><span aria-hidden="true">/</span>
+              <Link to="/topics">Explore</Link><span aria-hidden="true">/</span>
+              <span>{track}</span>
+            </div>
+            <div className="ec-track-heading-row">
+              <div>
+                <span className="ec-topics-eyebrow"><span aria-hidden="true" /> PRACTICE TRACK</span>
+                <h1>{track}</h1>
+                <p>Work through focused topics and build confidence one problem at a time.</p>
+              </div>
+              <div className="ec-track-heading-stats">
+                <div><strong>{topics.length}</strong><span>Problems</span></div>
+                <div><strong>{groups.length}</strong><span>Topics</span></div>
+              </div>
+            </div>
+            <Link to="/topics" className="ec-track-back-link">← All learning tracks</Link>
+          </header>
         )}
         {!allArticles && (
-          <div className="flex flex-col md:flex-row gap-2 mb-4">
+          <div className="ec-track-filters flex flex-col md:flex-row gap-2 mb-4">
             <input
               value={query}
               onChange={(e) => {
                 setQuery(e.target.value);
                 setPage(1);
               }}
-              placeholder="Search problems..."
+              placeholder="Search problems in this track..."
               className="flex-1 px-4 py-2 rounded-lg bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-500"
             />
             <select
@@ -246,9 +248,7 @@ const TrackTopics = () => {
         )}
 
         {loading ? (
-          <div role="status" aria-label="Loading topics">
-            <SkeletonRows rows={8} />
-          </div>
+          <TrackLoadingSkeleton />
         ) : groups.length === 0 ? (
           <p className="text-center text-slate-500 dark:text-slate-400 py-6">
             No topics yet — check back soon.
