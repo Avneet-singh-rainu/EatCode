@@ -89,7 +89,7 @@ const CommandPalette = () => {
     if (!open || catalogue || loadingRef.current) return;
     loadingRef.current = true;
     let cancelled = false;
-    Promise.all([fetchTracks(), fetchAllTopics()])
+    Promise.all([fetchTracks(), fetchTopicSummaries()])
       .then(([tracks, topics]) => {
         if (cancelled) return;
         setCatalogue({
