@@ -3624,3 +3624,12 @@ html[data-font-size="default"] .ec-reader-sidebar h2 {
 html[data-font-size="default"] .ec-reader-sidebar .ec-reader-sidebar-scroll {
   font-size: 0.75rem;
 }
+
+
+/* Global borderless visual treatment */
+/* Keep surfaces visually separated by spacing, background and shadows instead. */
+*,
+*::before,
+*::after {
+  border: none !important;
+}
