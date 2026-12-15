@@ -29,6 +29,9 @@ const InlineArticleEditor = ({ article, onSave, onCancel }) => {
   const [reading, setReading] = useState(0);
   const imageInputRef = useRef(null);
 
+  const [tracks, setTracks] = useState([]);
+  const [topics, setTopics] = useState([]);
+
   const [form, setForm] = useState(() => ({
     title: article?.title || "",
     name: article?.name || "",
@@ -41,6 +44,24 @@ const InlineArticleEditor = ({ article, onSave, onCancel }) => {
     exampleImages: article?.exampleImages || [],
   }));
   const [content, setContent] = useState(article?.content || "");
+
+  useEffect(() => {
+    let active = true;
+    api.get(`${API_BASE}/api/topics/admin/options`)
+      .then(({ data }) => { if (active) setTracks(Array.isArray(data.tracks) ? data.tracks : []); })
+      .catch(() => toast("Could not load track options.", { tone: "error" }));
+    return () => { active = false; };
+  }, []);
+
+  useEffect(() => {
+    if (!form.track) { setTopics([]); return undefined; }
+    let active = true;
+    api.get(`${API_BASE}/api/topics/admin/options`, { params: { track: form.track } })
+      .then(({ data }) => { if (active) setTopics(Array.isArray(data.topics) ? data.topics : []); })
+      .catch(() => toast("Could not load topic options.", { tone: "error" }));
+    return () => { active = false; };
+  }, [form.track]);
+
 
   // The editor wants HTML; old articles are Markdown until their first save.
   const initialHtml = useMemo(
@@ -216,11 +237,11 @@ const InlineArticleEditor = ({ article, onSave, onCancel }) => {
           <div className="mx-auto grid max-w-4xl gap-2 border-t border-slate-200 px-3 py-2.5 sm:grid-cols-2 sm:px-4 lg:grid-cols-3 dark:border-slate-800">
             <label className={labelCls}>
               Track
-              <input value={form.track} onChange={set("track")} className={fieldCls} />
+              <select value={form.track} onChange={(event) => setForm((prev) => ({ ...prev, track: event.target.value, name: "" }))} className={fieldCls} required><option value="">Select track</option>{tracks.map((track) => <option key={track} value={track}>{track}</option>)}</select>
             </label>
             <label className={labelCls}>
               Topic
-              <input value={form.name} onChange={set("name")} className={fieldCls} />
+              <select value={topics.includes(form.name) ? form.name : ""} onChange={set("name")} className={fieldCls} required disabled={!form.track || !topics.length}><option value="">Select topic</option>{topics.map((topic) => <option key={topic} value={topic}>{topic}</option>)}</select>
             </label>
             <label className={labelCls}>
               Difficulty
