@@ -1,0 +1,21 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: eatcode-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: eatcode
+      POSTGRES_PASSWORD: eatcode
+      POSTGRES_DB: eatcode
+    ports:
+      - "5432:5432"
+    volumes:
+      - eatcode_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U eatcode -d eatcode"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  eatcode_pgdata:

@@ -1,6 +1,10 @@
 # .gitignore
 node_modules/
+
+# Local environment files and Neon backups. Keep examples tracked.
 .env
+.env.*
+!.env.example
 
 # Uploaded image files are runtime data, not source.
 uploads/*

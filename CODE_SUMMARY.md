@@ -1041,3 +1041,12 @@ PR #26 (`feat/resizable-inline-edit`) carries these changes: https://github.com/
 ### Code summary
 - MarkdownContent: larger menu y-offset values.
 
+
+## 2026-12-15 21:20:16 +05:30 - Local DB transfer PR
+
+### Overall summary
+- Local dev config and Postgres data transfer tooling added without committing secrets.
+
+### Code summary
+- .gitignore files ignore .env* except .env.example; added transfer script + npm command; env examples updated for local-first setup.
+
