@@ -37,7 +37,7 @@ const Topics = () => {
       try {
         const [trackData, topicData, userData] = await Promise.all([
           fetchTracks(),
-          fetchAllTopics(),
+          fetchTopicSummaries(),
           uid ? fetchUserByid(uid).catch(() => null) : Promise.resolve(null),
         ]);
         if (!active) return;
