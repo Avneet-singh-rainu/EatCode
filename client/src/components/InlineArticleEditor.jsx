@@ -166,7 +166,7 @@ const InlineArticleEditor = ({ article, onSave, onCancel }) => {
   }, [form, content, saving]);
 
   return createPortal(
-    <div className="font-ios fixed inset-0 z-[100] flex flex-col bg-white dark:bg-slate-950">
+    <div className="ec-inline-article-editor font-ios fixed inset-0 z-[100] flex flex-col bg-white dark:bg-slate-950">
       <div className="shrink-0 border-b border-slate-200 bg-white/95 backdrop-blur dark:border-slate-800 dark:bg-slate-950/95">
         <div className="mx-auto flex max-w-4xl items-center justify-between gap-3 px-3 py-2 sm:px-4">
           <div className="flex min-w-0 items-center gap-2">
