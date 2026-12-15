@@ -5,6 +5,7 @@ import { Chart as ChartJS, registerables } from "chart.js";
 import fetchUserByid from "../utils/fetchUserById";
 import { fetchTopicSummaries, API_THIS_MONTH_QUESTIONS } from "../utils/api";
 import { useTheme } from "../hooks/useTheme";
+import { DashboardSkeleton } from "./LoadingSkeletons";
 
 ChartJS.register(...registerables);
 
@@ -198,9 +199,7 @@ const UserDashboard = () => {
 
   if (loading) {
     return (
-      <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-10 text-center text-slate-500 dark:text-slate-400">
-        Loading your progress...
-      </div>
+      <DashboardSkeleton />
     );
   }
 
