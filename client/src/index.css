@@ -3643,3 +3643,32 @@ html[data-font-size="default"] .ec-reader-sidebar .ec-reader-sidebar-scroll {
   box-shadow: none !important;
   text-shadow: none !important;
 }
+
+
+/* Minimal divider lines for structure without restoring card borders or shadows. */
+.ec-article-header {
+  position: relative;
+  padding-bottom: 1.25rem;
+}
+.ec-article-header::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  height: 1px;
+  background: var(--ec-border, #e5e7eb);
+  opacity: 0.8;
+}
+.ec-admin-row {
+  border-bottom: 1px solid var(--ec-border, #e5e7eb) !important;
+}
+.ec-admin-row:last-child {
+  border-bottom: 0 !important;
+}
+.ec-admin-pagination {
+  border-top: 1px solid var(--ec-border, #e5e7eb) !important;
+}
+.ec-content-section + .ec-content-section {
+  border-top: 1px solid var(--ec-border, #e5e7eb) !important;
+  padding-top: 1.5rem;
+}
