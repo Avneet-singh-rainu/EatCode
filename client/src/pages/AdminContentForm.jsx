@@ -6,6 +6,7 @@ import api from "../utils/authApi";
 import {API_BASE} from "../utils/apiBase";
 import {fetchTopicById,invalidateTopicCache} from "../utils/api";
 import {toast} from "../utils/toast";
+import {ContentFormSkeleton} from "../components/LoadingSkeletons";
 const EMPTY={track:"",kind:"article",name:"",title:"",difficulty:"Medium",desc:"",content:"",tags:"",link:"",videoUrl:"",examples:"[]",exampleImages:[]};
 function getUser(){try{const u=JSON.parse(sessionStorage.getItem("user")||"null");return Array.isArray(u)?u[0]:u;}catch{return null;}}
 export default function AdminContentForm(){
@@ -21,7 +22,7 @@ export default function AdminContentForm(){
  const save=async e=>{e.preventDefault();if(!form.track||!form.name){setError("Choose a track and topic.");return;}setSaving(true);setError("");try{let examples=[];try{examples=form.examples.trim()?JSON.parse(form.examples):[];}catch{throw Error("Examples must be valid JSON.");}if(!Array.isArray(examples))throw Error("Examples must be a JSON array.");const payload={track:form.track,kind:form.kind,name:form.name,title:form.title.trim(),difficulty:form.difficulty,desc:form.desc,content:form.content,tags:form.tags.split(",").map(x=>x.trim()).filter(Boolean),link:form.link.trim(),videoUrl:form.videoUrl.trim(),examples,exampleImages:form.exampleImages.filter(Boolean)};if(!payload.title)throw Error("A title is required.");if(id)await api.put(`${API_BASE}/api/topics/id/${id}`,payload);else await api.post(`${API_BASE}/api/topics`,payload);invalidateTopicCache(id);toast(id?"Content updated.":"Content created.",{tone:"success"});navigate("/admin",{replace:true});}catch(err){const msg=err?.response?.data?.message||err?.message||"Could not save content.";setError(msg);toast(msg,{tone:"error",duration:7000});}finally{setSaving(false);}};
  if(!me)return <div className="ec-admin-gate"><Link to="/login">Log in to continue →</Link></div>;
  if(me.role!=="admin")return <div className="ec-admin-gate">Admin access required.</div>;
- if(itemLoading)return <div className="ec-content-loading">Loading content editor…</div>;
+ if(itemLoading)return <ContentFormSkeleton />;
  const selectedTopic=topics.includes(form.name)?form.name:"";
  return <main className="ec-content-page">
   <header className="ec-content-header"><Link to="/admin" className="ec-content-back">← Back to content library</Link><span className="ec-admin-eyebrow">CONTENT STUDIO</span><h1>{id?"Edit content":"Create something useful"}<span>.</span></h1><p>Choose a matching track and topic, then build the learning material.</p></header>
