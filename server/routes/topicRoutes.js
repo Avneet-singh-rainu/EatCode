@@ -187,7 +187,13 @@ router.get("/", async (req, res) => {
     const summary = String(req.query.summary || "").toLowerCase() === "true";
     const topics = await prisma.topic.findMany({
       where,
-      orderBy: [\n        { trackOrder: "asc" },\n        { topicOrder: "asc" },\n        { contentOrder: "asc" },\n        { createdAt: "asc" },\n        { id: "asc" },\n      ],
+      orderBy: [
+        { trackOrder: "asc" },
+        { topicOrder: "asc" },
+        { contentOrder: "asc" },
+        { createdAt: "asc" },
+        { id: "asc" },
+      ],
       ...(summary
         ? {
             select: {
@@ -224,8 +230,8 @@ router.get("/tracks", async (req, res) => {
       entry.problems++;
     }
     const tracks = [...map.values()]
-      .map((e) => ({ track: e.track, topics: e.topics.size, problems: e.problems }))
-      .sort((a, b) => b.problems - a.problems);
+      .map((e) => ({ track: e.track, topics: e.topics.size, problems: e.problems, trackOrder: e.order, createdAt: e.createdAt }))
+      .sort((a, b) => a.trackOrder - b.trackOrder || new Date(a.createdAt) - new Date(b.createdAt) || a.track.localeCompare(b.track));
     res.json(tracks);
   } catch (error) {
     console.error("Error fetching tracks:", error);
