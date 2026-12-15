@@ -962,6 +962,14 @@ const ARTICLE_BLOCKS = {
     "h4",
     "mt-5 mb-2 text-lg font-semibold text-slate-900 dark:text-white"
   ),
+  h5: blockWithNotes(
+    "h5",
+    "mt-4 mb-2 text-base font-semibold text-slate-900 dark:text-white"
+  ),
+  h6: blockWithNotes(
+    "h6",
+    "mt-3 mb-1.5 text-sm font-semibold uppercase tracking-wide text-slate-700 dark:text-slate-300"
+  ),
   p: blockWithNotes("p", "my-3 break-words whitespace-normal", {
     hideLeading: true,
   }),
@@ -987,6 +995,8 @@ const HTML_BLOCK_CLS = {
   h2: "mt-7 mb-3 text-2xl font-bold text-slate-900 dark:text-white",
   h3: "mt-6 mb-2 text-xl font-semibold text-slate-900 dark:text-white",
   h4: "mt-5 mb-2 text-lg font-semibold text-slate-900 dark:text-white",
+  h5: "mt-4 mb-2 text-base font-semibold text-slate-900 dark:text-white",
+  h6: "mt-3 mb-1.5 text-sm font-semibold uppercase tracking-wide text-slate-700 dark:text-slate-300",
   ul: "my-3 list-disc space-y-1 pl-6",
   ol: "my-3 list-decimal space-y-1 pl-6",
   blockquote:
@@ -1186,13 +1196,17 @@ function convertHtmlNode(node, images, inPre) {
     }
     case "HR":
       return <hr className="my-6 border-slate-200 dark:border-slate-800" />;
-    case "H5":
-    case "H6":
-      return <h4 className={HTML_BLOCK_CLS.h4}>{kids()}</h4>;
     case "H1":
     case "H2":
     case "H3":
     case "H4":
+    case "H5":
+    case "H6":
+      return React.createElement(
+        tag.toLowerCase(),
+        { className: HTML_BLOCK_CLS[tag.toLowerCase()] || HTML_BLOCK_CLS.h4 },
+        kids()
+      );
     case "P": {
       const text = (node.textContent || "").trim();
       if (looksLikeSvgMarkup(text)) {
