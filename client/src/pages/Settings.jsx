@@ -177,7 +177,7 @@ const Settings = () => {
         Settings
       </h1>
       <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
-        Appearance preferences are saved on this device. Code block defaults sync to your account when signed in.
+        Appearance preferences are saved on this device. Code block defaults sync to your account when signed in. Code block defaults sync to your account when signed in.
       </p>
 
       <div className="mt-6 space-y-4">
@@ -353,6 +353,16 @@ const Settings = () => {
               description="Automatically ticks a guide once you scroll to its last paragraph. Headers and lists update too."
               checked={settings.autoComplete}
               onChange={(value) => setSetting("autoComplete", value)}
+            />
+            <Choice
+              label="Code blocks"
+              value={settings.codeBlockDefault}
+              options={[
+                { key: "expanded", label: "Expanded", hint: "Show code by default" },
+                { key: "collapsed", label: "Collapsed", hint: "Save reading space" },
+              ]}
+              onChange={(value) => setSetting("codeBlockDefault", value)}
+              renderHint={false}
             />
             <Toggle
               label="Wrap long code lines"
