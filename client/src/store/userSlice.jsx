@@ -2,9 +2,39 @@ import { createAsyncThunk, createSlice } from "@reduxjs/toolkit";
 import axios from "axios";
 import { API_BASE } from "../utils/apiBase";
 
+// Keep authentication across browser restarts. Migrate existing tab-scoped
+// sessions once so users already signed in do not get logged out on upgrade.
+function readStoredAuth(key) {
+  try {
+    const persistent = localStorage.getItem(key);
+    if (persistent) return persistent;
+    const session = sessionStorage.getItem(key);
+    if (session) {
+      localStorage.setItem(key, session);
+      return session;
+    }
+    return null;
+  } catch {
+    try { return sessionStorage.getItem(key); } catch { return null; }
+  }
+}
+
+function restoreSessionStorage() {
+  const token = readStoredAuth("token");
+  const user = readStoredAuth("user");
+  try {
+    if (token) sessionStorage.setItem("token", token);
+    if (user) sessionStorage.setItem("user", user);
+  } catch {
+    // Persistent storage remains the source of truth when available.
+  }
+}
+
+restoreSessionStorage();
+
 function readUser() {
   try {
-    const raw = sessionStorage.getItem("user");
+    const raw = readStoredAuth("user");
     if (!raw) return null;
     const parsed = JSON.parse(raw);
     // normalize: old code sometimes stored [user], new stores user object
@@ -57,7 +87,7 @@ export const fetchUser = createAsyncThunk(
       const resp = await axios.get(`${API_BASE}/user/${email}`);
       const data = resp.data;
       const user = Array.isArray(data) ? data[0] : data;
-      return { user, token: sessionStorage.getItem("token") };
+      return { user, token: readStoredAuth("token") };
     } catch (error) {
       return rejectWithValue(
         error.response?.data?.message || "Failed to fetch user"
@@ -69,16 +99,28 @@ export const fetchUser = createAsyncThunk(
 const initialState = {
   isLoading: false,
   data: readUser(),
-  token: sessionStorage.getItem("token") || null,
+  token: readStoredAuth("token"),
   isError: false,
   errorMessage: null,
-  isLoggedIn: !!sessionStorage.getItem("token") && !!readUser(),
+  isLoggedIn: !!readStoredAuth("token") && !!readUser(),
 };
 
 function setSession(token, user) {
-  if (token) sessionStorage.setItem("token", token);
-  if (user) sessionStorage.setItem("user", JSON.stringify(user));
-  sessionStorage.setItem("isLoggedIn", "true");
+  const serializedUser = user ? JSON.stringify(user) : null;
+  try {
+    if (token) localStorage.setItem("token", token);
+    if (serializedUser) localStorage.setItem("user", serializedUser);
+    localStorage.setItem("isLoggedIn", "true");
+  } catch {
+    // Fall back to the current tab if browser storage is restricted.
+  }
+  try {
+    if (token) sessionStorage.setItem("token", token);
+    if (serializedUser) sessionStorage.setItem("user", serializedUser);
+    sessionStorage.setItem("isLoggedIn", "true");
+  } catch {
+    // The Redux session remains active for this tab.
+  }
 }
 
 const userSlice = createSlice({
@@ -96,9 +138,11 @@ const userSlice = createSlice({
       state.isLoggedIn = false;
       state.isError = false;
       state.errorMessage = null;
-      sessionStorage.removeItem("user");
-      sessionStorage.removeItem("token");
-      sessionStorage.removeItem("isLoggedIn");
+      for (const storage of [localStorage, sessionStorage]) {
+        storage.removeItem("user");
+        storage.removeItem("token");
+        storage.removeItem("isLoggedIn");
+      }
     },
   },
   extraReducers: (builder) => {
@@ -148,7 +192,7 @@ const userSlice = createSlice({
         state.errorMessage = null;
         if (action.payload.user) {
           state.isLoggedIn = !!state.token;
-          sessionStorage.setItem("user", JSON.stringify(action.payload.user));
+          setSession(state.token, action.payload.user);
         }
       })
       .addCase(fetchUser.rejected, (state, action) => {
