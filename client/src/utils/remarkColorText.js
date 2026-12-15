@@ -1,6 +1,6 @@
 // Rehype transform for custom coloured-text tokens.
 const COLORS = new Set(["yellow","green","blue","pink","orange","red","emerald","purple","teal","indigo","lime","rose"]);
-const TOKEN = /(==|\\+\\+)(?:([a-zA-Z]+):)?([\\s\\S]+?)\\1/g;
+const TOKEN = /(==|\+\+)(?:([a-zA-Z]+):)?([\s\S]+?)\1/g;
 function splitText(value) {
   const out=[]; let cursor=0, match; TOKEN.lastIndex=0;
   while ((match=TOKEN.exec(value))) {
