@@ -80,9 +80,7 @@ const TrackTopics = () => {
       if (!map.has(key)) map.set(key, []);
       map.get(key).push(t);
     }
-    return [...map.entries()]
-      .map(([name, items]) => ({ name, items, total: items.length }))
-      ;
+    return [...map.entries()].map(([name, items]) => ({ name, items, total: items.length }));
   }, [topics]);
 
   const topicNames = useMemo(() => groups.map((g) => g.name), [groups]);
