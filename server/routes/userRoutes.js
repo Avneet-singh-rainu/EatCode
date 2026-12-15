@@ -77,6 +77,52 @@ router.get("/me", authMiddleware, async (req, res) => {
   }
 });
 
+// Per-account reader preferences.
+router.get("/settings", authMiddleware, async (req, res) => {
+  try {
+    const user = await prisma.user.findUnique({
+      where: { id: req.auth.id },
+      select: { settings: true },
+    });
+    if (!user) return res.status(404).json({ message: "User not found" });
+    return res.status(200).json({ settings: user.settings || {} });
+  } catch (error) {
+    console.error(error.message);
+    return res.status(500).json({ message: "Failed to fetch settings" });
+  }
+});
+
+router.put("/settings", authMiddleware, async (req, res) => {
+  try {
+    const { codeBlockDefault } = req.body || {};
+    if (!["expanded", "collapsed"].includes(codeBlockDefault)) {
+      return res.status(400).json({
+        message: "codeBlockDefault must be expanded or collapsed",
+      });
+    }
+
+    const user = await prisma.user.findUnique({
+      where: { id: req.auth.id },
+      select: { settings: true },
+    });
+    if (!user) return res.status(404).json({ message: "User not found" });
+
+    const settings =
+      user.settings && typeof user.settings === "object" && !Array.isArray(user.settings)
+        ? user.settings
+        : {};
+    const updated = await prisma.user.update({
+      where: { id: req.auth.id },
+      data: { settings: { ...settings, codeBlockDefault } },
+      select: { settings: true },
+    });
+    return res.status(200).json({ settings: updated.settings });
+  } catch (error) {
+    console.error(error.message);
+    return res.status(500).json({ message: "Failed to save settings" });
+  }
+});
+
 // Legacy: find user(s) by name — kept for compat, no password exposed
 router.get("/:name", async (req, res) => {
   // skip if it hits /signup /login /me /id/...
