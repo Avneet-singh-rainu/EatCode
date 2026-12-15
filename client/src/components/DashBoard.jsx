@@ -62,7 +62,7 @@ const UserDashboard = () => {
       try {
         const [u, topics, perMonth] = await Promise.all([
           fetchUserByid(uid),
-          fetchAllTopics(),
+          fetchTopicSummaries(),
           API_THIS_MONTH_QUESTIONS(uid).catch(() => null),
         ]);
         if (u) setUserData(u);
