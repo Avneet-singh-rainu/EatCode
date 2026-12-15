@@ -31,7 +31,7 @@ const escapeXml = (value) =>
 const paths = new Set(["/", "/topics", "/about", "/contact"]);
 
 try {
-  const response = await fetch(`${apiUrl}/api/topics`, {
+  const response = await fetch(`${apiUrl}/api/topics?summary=true`, {
     headers: { Accept: "application/json" },
     signal: AbortSignal.timeout(12000),
   });
