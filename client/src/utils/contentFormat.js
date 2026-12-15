@@ -10,12 +10,12 @@
 // so a leading quote or byte-order mark cannot send HTML through Markdown.
 
 const HTML_START =
-  /^(?:(?:<!--[\\s\\S]*?-->\\s*)|(?:<!doctype[^>]*>\\s*)|(?:<\\?xml[^>]*>\\s*))*<(p|h[1-6]|ul|ol|blockquote|pre|table|img|hr|div|svg|html|body)[\\s>]/i;
+  /^(?:(?:<!--[\s\S]*?-->\s*)|(?:<!doctype[^>]*>\s*)|(?:<\?xml[^>]*>\s*))*<(p|h[1-6]|ul|ol|blockquote|pre|table|img|hr|div|svg|html|body)[\s>]/i;
 
 export function getHtmlContent(content) {
   if (typeof content !== "string" || !content) return null;
 
-  let candidate = content.replace(/^\\uFEFF/, "").trimStart();
+  let candidate = content.replace(/^\uFEFF/, "").trimStart();
 
   // Accept a JSON-stringified HTML body as well as the normal decoded API
   // value. Do not parse arbitrary JSON objects or change Markdown content.
@@ -26,7 +26,7 @@ export function getHtmlContent(content) {
     } catch {
       // Keep the original value; the HTML check below will reject it.
     }
-    candidate = candidate.replace(/^\\uFEFF/, "").trimStart();
+    candidate = candidate.replace(/^\uFEFF/, "").trimStart();
   }
 
   return HTML_START.test(candidate) ? candidate : null;
