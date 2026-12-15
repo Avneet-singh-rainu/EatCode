@@ -3,6 +3,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { useSelector } from "react-redux";
 import api from "../utils/authApi";
 import { API_BASE } from "../utils/apiBase";
+import { fetchTopicById, fetchTopicSummaries, invalidateTopicCache } from "../utils/api";
 import TipTapEditor from "../components/TipTapEditor";
 import { toast } from "../utils/toast";
 
@@ -53,8 +54,8 @@ const Admin = () => {
     setLoading(true);
     setError("");
     try {
-      const resp = await api.get(`${API_BASE}/api/topics`);
-      setItems(Array.isArray(resp.data) ? resp.data : []);
+      const summaries = await fetchTopicSummaries({ force: true });
+      setItems(Array.isArray(summaries) ? summaries : []);
     } catch (e) {
       setError("Failed to load content.");
     } finally {
@@ -117,24 +118,29 @@ const Admin = () => {
     setEditing({ ...EMPTY });
   };
 
-  const startEdit = (t) => {
+  const startEdit = async (t) => {
     setError("");
-    setEditing({
-      id: t._id || t.id,
-      track: t.track || "DSA",
-      kind: t.kind || "problem",
-      name: t.name || "",
-      title: t.title || "",
-      difficulty: t.difficulty || "Medium",
-      desc: t.desc || "",
-      content: t.content || "",
-      tags: (t.tags || []).join(", "),
-      link: t.link || "",
-      videoUrl: t.videoUrl || "",
-      examples: JSON.stringify(t.examples || [], null, 2),
-      exampleImages: t.exampleImages || [],
-    });
-    window.scrollTo({ top: 0 });
+    try {
+      const full = await fetchTopicById(t._id || t.id);
+      setEditing({
+        id: full._id || full.id,
+        track: full.track || "DSA",
+        kind: full.kind || "problem",
+        name: full.name || "",
+        title: full.title || "",
+        difficulty: full.difficulty || "Medium",
+        desc: full.desc || "",
+        content: full.content || "",
+        tags: (full.tags || []).join(", "),
+        link: full.link || "",
+        videoUrl: full.videoUrl || "",
+        examples: JSON.stringify(full.examples || [], null, 2),
+        exampleImages: full.exampleImages || [],
+      });
+      window.scrollTo({ top: 0 });
+    } catch (loadError) {
+      setError("Failed to load this item's full content.");
+    }
   };
 
   const onImages = (files) => {
@@ -195,6 +201,7 @@ const Admin = () => {
       } else {
         await api.post(`${API_BASE}/api/topics`, payload);
       }
+      invalidateTopicCache(editing.id);
       setEditing(null);
       load();
     } catch (err) {
@@ -211,6 +218,7 @@ const Admin = () => {
     if (!window.confirm(`Delete "${t.title}"?`)) return;
     try {
       await api.delete(`${API_BASE}/api/topics/id/${id}`);
+      invalidateTopicCache(id);
       load();
     } catch (err) {
       const message = err?.response?.data?.message || "Delete failed.";
