@@ -4,7 +4,10 @@ const EVENT = "eatcode:toast";
 
 let counter = 0;
 
-export function toast(message, { actionLabel, onAction, duration = 5000 } = {}) {
+export function toast(
+  message,
+  { actionLabel, onAction, duration = 5000, tone = "info" } = {}
+) {
   if (typeof window === "undefined" || !message) return;
   counter += 1;
   window.dispatchEvent(
@@ -15,6 +18,7 @@ export function toast(message, { actionLabel, onAction, duration = 5000 } = {}) 
         actionLabel,
         onAction,
         duration,
+        tone,
       },
     })
   );

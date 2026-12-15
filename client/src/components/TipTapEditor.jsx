@@ -14,8 +14,15 @@ import { isHtmlContent } from "../utils/contentFormat";
 import { normalizePastedHtml } from "../utils/clipboardHtml";
 import { markdownToHtml } from "../utils/markdownToHtml";
 import ResizableImage from "../utils/resizableImage";
+import {
+  isSvgDataUrl,
+  isSvgFile,
+  readSvgFileAsDataUrl,
+  svgMarkupToDataUrl,
+} from "../utils/svgSanitize";
 import api from "../utils/authApi";
 import { API_BASE } from "../utils/apiBase";
+import { toast } from "../utils/toast";
 
 // Authoring palettes (same colours the Markdown syntax offered).
 const INK_COLORS = [
@@ -46,9 +53,14 @@ const MARK_COLORS = [
   { key: "rose", swatch: "#fecdd3" },
 ];
 
-// Shrink uploads before they join the article: full-size screenshots make the
+// Shrink raster uploads before they join the article: full-size screenshots make
 // stored HTML huge. Diagrams stay legible at 1600px on the longest side.
+// SVGs are sanitized and kept as vector data URLs (never rasterized) so they
+// stay crisp and can be stored persistently in article HTML / Neon.
 async function compressImageFile(file) {
+  if (isSvgFile(file)) {
+    return await readSvgFileAsDataUrl(file);
+  }
   try {
     const bitmap = await createImageBitmap(file);
     const max = 1600;
@@ -80,14 +92,19 @@ const toolCls = (active) =>
       : "text-slate-600 hover:bg-slate-200/70 dark:text-slate-300 dark:hover:bg-slate-700/70"
   }`;
 
-// Send the compressed image to the upload API and use the hosted URL.
-// Falls back to the data URL (stored in the article HTML itself) whenever the
-// API is unreachable or rejects the file, so inserting never hard-fails.
+// Send the image to the upload API and use the hosted URL.
+// Falls back to the data URL (stored in article HTML / Neon) whenever the API
+// is unreachable or rejects the file, so inserting never hard-fails. SVG data
+// URLs are kept as SVG (sanitized) for persistence and crisp rendering.
 async function uploadImageDataUrl(dataUrl) {
+  // Keep sanitized SVG inline in article HTML (stored in Neon). Local/Render
+  // /uploads is ephemeral and would break on redeploy; the data URL is stable.
+  if (isSvgDataUrl(dataUrl)) return dataUrl;
   try {
     const blob = await (await fetch(dataUrl)).blob();
+    const ext = blob.type === "image/png" ? "png" : blob.type === "image/webp" ? "webp" : blob.type === "image/gif" ? "gif" : "jpg";
     const form = new FormData();
-    form.append("image", blob, "image.jpg");
+    form.append("image", blob, `image.${ext}`);
     const { data } = await api.post(`${API_BASE}/api/upload`, form, {
       headers: { "Content-Type": "multipart/form-data" },
     });
@@ -145,19 +162,29 @@ const TipTapEditor = ({
   );
 
   const insertFiles = useCallback(async (files, pos) => {
-    const list = [...(files || [])].filter((f) => f.type.startsWith("image/"));
+    const list = [...(files || [])].filter(
+      (f) => isSvgFile(f) || String(f.type || "").startsWith("image/")
+    );
     for (const file of list) {
-      const src = await compressImageFile(file);
-      if (!src) continue;
-      const ed = editorRef.current;
-      if (!ed) continue;
-      const finalSrc = await uploadImageDataUrl(src);
-      const chain = ed.chain().focus();
-      if (typeof pos === "number") chain.setTextSelection(pos);
-      chain.setImage({ src: finalSrc }).run();
-      // Only inline data URLs also join the legacy exampleImages manager;
-      // hosted uploads already live on the server.
-      if (finalSrc.startsWith("data:")) addImagesRef.current?.([finalSrc]);
+      try {
+        const src = await compressImageFile(file);
+        if (!src) continue;
+        const ed = editorRef.current;
+        if (!ed) continue;
+        const finalSrc = await uploadImageDataUrl(src);
+        const chain = ed.chain().focus();
+        if (typeof pos === "number") chain.setTextSelection(pos);
+        chain.setImage({ src: finalSrc }).run();
+        // Only inline data URLs also join the legacy exampleImages manager;
+        // hosted uploads already live on the server.
+        if (finalSrc.startsWith("data:")) addImagesRef.current?.([finalSrc]);
+      } catch (error) {
+        const message =
+          error?.response?.data?.message ||
+          error?.message ||
+          "Could not insert image.";
+        toast(message, { tone: "error", duration: 7000 });
+      }
     }
   }, []);
 
@@ -187,13 +214,23 @@ const TipTapEditor = ({
       transformPastedHTML: (html) =>
         normalizePastedHtml(html, { allowDataImages: true }),
       handlePaste: (_view, event) => {
+        // Raw SVG markup pasted as plain text: insert as a sanitized SVG image
+        // (never as text, which can get autolink-mangled and then rejected).
+        const plain = event.clipboardData?.getData("text/plain") || "";
+        const html = event.clipboardData?.getData("text/html") || "";
+        if (!html && /<svg[\s>]/i.test(plain) && /<\/svg>/i.test(plain)) {
+          const src = svgMarkupToDataUrl(plain, { rejectUnsafe: true });
+          if (src) {
+            editorRef.current?.chain().focus().setImage({ src }).run();
+            return true;
+          }
+          // Fall through to normal paste if it isn't valid/safe SVG.
+        }
+
         // A copied ChatGPT answer can carry both HTML and an image file. Let
         // the formatted HTML through in that case; only take the file path
         // when the clipboard is an image/screenshot with no markup.
-        if (
-          event.clipboardData?.files?.length &&
-          !event.clipboardData.getData("text/html")
-        ) {
+        if (event.clipboardData?.files?.length && !html) {
           insertFiles(event.clipboardData.files);
           return true;
         }
@@ -241,26 +278,23 @@ const TipTapEditor = ({
   };
 
   const insertSvg = () => {
-  const svg = `
-    <svg xmlns="http://www.w3.org/2000/svg"
-         width="400" height="250"
-         viewBox="0 0 400 250">
-      <rect width="400" height="250" fill="#f8fafc"/>
-      <rect x="100" y="60" width="200" height="100"
-            rx="12" fill="#dbeafe" stroke="#2563eb"/>
-      <text x="200" y="120" text-anchor="middle"
-            font-size="20" fill="#1e40af">
-        Dummy SVG
-      </text>
-    </svg>
-  `;
-
-  const src = `data:image/svg+xml;base64,${btoa(
-    unescape(encodeURIComponent(svg))
-  )}`;
-
-  editor.chain().focus().setImage({ src }).run();
-};
+    const svg = `
+      <svg xmlns="http://www.w3.org/2000/svg"
+           width="400" height="250"
+           viewBox="0 0 400 250">
+        <rect width="400" height="250" fill="#f8fafc"/>
+        <rect x="100" y="60" width="200" height="100"
+              rx="12" fill="#dbeafe" stroke="#2563eb"/>
+        <text x="200" y="120" text-anchor="middle"
+              font-size="20" fill="#1e40af">
+          Dummy SVG
+        </text>
+      </svg>
+    `;
+    const src = svgMarkupToDataUrl(svg);
+    if (!src) return;
+    editor.chain().focus().setImage({ src }).run();
+  };
 
   const wordCount = editor.getText().trim().split(/\s+/).filter(Boolean).length;
 
@@ -323,11 +357,11 @@ const TipTapEditor = ({
             🖼
           </Tool>
           <Tool
-  title="Insert SVG"
-  onClick={insertSvg}
->
-  SVG
-</Tool>
+            title="Insert sample SVG (or choose an .svg file above)"
+            onClick={insertSvg}
+          >
+            SVG
+          </Tool>
           <Tool
             title="Insert table"
             onClick={() =>
@@ -432,7 +466,7 @@ const TipTapEditor = ({
       <input
         ref={fileRef}
         type="file"
-        accept="image/*"
+        accept="image/*,.svg,image/svg+xml"
         multiple
         className="hidden"
         onChange={(event) => {

@@ -18,6 +18,7 @@ import remarkColorText from "../utils/remarkColorText";
 import { annotationStatusLabel } from "../utils/annotations";
 import { toast } from "../utils/toast";
 import { isHtmlContent } from "../utils/contentFormat";
+import { sanitizeSvgMarkup, svgMarkupToDataUrl } from "../utils/svgSanitize";
 import {
   createTextWalker,
   textLength,
@@ -662,6 +663,7 @@ const NOTE_MARKDOWN_COMPONENTS = {
 // Note body rendered with an optional text size (predefined px values).
 const NoteBody = ({ children, fontSize }) => {
   const size = NOTE_TEXT_SIZES.includes(fontSize) ? `${fontSize}px` : "16px";
+  const renderedMarkdown = useMemo(() => markdownSvgToImages(children), [children]);
   return (
     <div
       className="text-[15px] leading-[1.55] text-slate-800 dark:text-slate-100"
@@ -673,7 +675,7 @@ const NoteBody = ({ children, fontSize }) => {
         urlTransform={(url) => url}
         components={NOTE_MARKDOWN_COMPONENTS}
       >
-        {children}
+        {renderedMarkdown}
       </ReactMarkdown>
     </div>
   );
@@ -994,13 +996,30 @@ const HTML_BLOCK_CLS = {
 
 const HTML_TOP_BLOCKS = new Set([
   "P", "H1", "H2", "H3", "H4", "H5", "H6", "UL", "OL", "BLOCKQUOTE", "PRE",
-  "TABLE", "HR", "IMG",
+  "TABLE", "HR", "IMG", "SVG",
 ]);
 
 const resolveHtmlImg = (src, images) => {
   const match = /^image:(\d+)$/.exec(src || "");
   return match && images[Number(match[1])] ? images[Number(match[1])] : src;
 };
+
+const SVG_BLOCK_RE = /<svg\b[\s\S]*?<\/svg>/gi;
+function markdownSvgToImages(md) {
+  const source = String(md || "");
+  if (!source.includes("<svg")) return source;
+  // Don't rewrite SVG examples inside fenced code blocks.
+  const parts = source.split(/(```[\s\S]*?```)/g);
+  return parts
+    .map((part, index) => {
+      if (index % 2 === 1) return part;
+      return part.replace(SVG_BLOCK_RE, (match) => {
+        const src = svgMarkupToDataUrl(match);
+        return src ? `\n\n![svg diagram](${src})\n\n` : match;
+      });
+    })
+    .join("");
+}
 
 // lowlight returns a hast tree of token spans; render it as React spans
 // carrying the hljs-* classes the theme CSS colours.
@@ -1018,6 +1037,25 @@ function tokensToReact(node) {
     return <span className={cls}>{children}</span>;
   }
   return <>{children}</>;
+}
+
+function looksLikeSvgMarkup(text) {
+  const t = String(text || "").trim();
+  return /^<svg[\s>]/i.test(t) && /<\/svg>\s*$/i.test(t);
+}
+
+function svgImgFromMarkup(markup, key) {
+  const src = svgMarkupToDataUrl(markup);
+  if (!src) return null;
+  return (
+    <img
+      key={key}
+      src={src}
+      alt="SVG diagram"
+      loading="lazy"
+      className="my-4 max-w-full max-h-[60vh] w-auto h-auto rounded-lg border border-slate-200 dark:border-slate-800"
+    />
+  );
 }
 
 function convertHtmlNode(node, images, inPre) {
@@ -1125,6 +1163,27 @@ function convertHtmlNode(node, images, inPre) {
         />
       );
     }
+    case "SVG": {
+      const markup = sanitizeSvgMarkup(node.outerHTML || "");
+      const src = markup ? svgMarkupToDataUrl(markup) : "";
+      if (!src) return null;
+      const attrWidth = (node.getAttribute("width") || "").trim();
+      const styleWidth = (node.style?.width || "").trim();
+      const width = /^\d{1,5}$/.test(attrWidth)
+        ? Number(attrWidth)
+        : /^\d{1,5}px$/i.test(styleWidth)
+          ? Math.round(parseFloat(styleWidth))
+          : 0;
+      return (
+        <img
+          src={src}
+          alt={node.getAttribute("aria-label") || "SVG diagram"}
+          loading="lazy"
+          style={width > 0 ? { width: `${width}px` } : undefined}
+          className="my-4 max-w-full max-h-[60vh] w-auto h-auto rounded-lg border border-slate-200 dark:border-slate-800"
+        />
+      );
+    }
     case "HR":
       return <hr className="my-6 border-slate-200 dark:border-slate-800" />;
     case "H5":
@@ -1134,7 +1193,14 @@ function convertHtmlNode(node, images, inPre) {
     case "H2":
     case "H3":
     case "H4":
-    case "P":
+    case "P": {
+      const text = (node.textContent || "").trim();
+      if (looksLikeSvgMarkup(text)) {
+        const svgImg = svgImgFromMarkup(text);
+        if (svgImg) return svgImg;
+      }
+      return <p className={HTML_BLOCK_CLS.p}>{kids()}</p>;
+    }
     case "UL":
     case "OL":
       return React.createElement(
@@ -1345,6 +1411,7 @@ const MarkdownContent = ({
 
   const [popover, setPopover] = useState(null);
   const [menu, setMenu] = useState(null);
+  const menuOpenRef = useRef(false);
   const [activeColor, setActiveColor] = useState("yellow");
   const [articleFontScale, setArticleFontScale] = useState("md");
   const supported = supportsHighlights();
@@ -1595,7 +1662,7 @@ const MarkdownContent = ({
         urlTransform={(url) => url}
         components={components}
       >
-        {content}
+        {markdownSvgToImages(content)}
       </ReactMarkdown>
     );
   }, [components, content, htmlData]);
@@ -1673,6 +1740,8 @@ const MarkdownContent = ({
 
   const showForSelection = useCallback(() => {
     if (!supported) return;
+    // Don't show the highlight toolbar while the right-click/long-press menu is open.
+    if (menuOpenRef.current) return;
     const root = contentRef.current;
     const selection = window.getSelection();
     if (!root || !selection || selection.rangeCount === 0 || selection.isCollapsed) {
@@ -1762,14 +1831,17 @@ const MarkdownContent = ({
 
   useEffect(() => {
     if (!menu) return undefined;
-    const onPointerDown = (event) => {
-      if (menuRef.current?.contains(event.target)) return;
+    const close = () => {
+      menuOpenRef.current = false;
       setMenu(null);
     };
-    const onKeyDown = (event) => {
-      if (event.key === "Escape") setMenu(null);
+    const onPointerDown = (event) => {
+      if (menuRef.current?.contains(event.target)) return;
+      close();
     };
-    const close = () => setMenu(null);
+    const onKeyDown = (event) => {
+      if (event.key === "Escape") close();
+    };
     document.addEventListener("pointerdown", onPointerDown, true);
     window.addEventListener("keydown", onKeyDown);
     window.addEventListener("scroll", close, true);
@@ -1861,9 +1933,12 @@ const MarkdownContent = ({
     const width = 260;
     // Two rows (edit + note) for admins, one for readers.
     const height = onEditArticle ? 116 : 58;
+    menuOpenRef.current = true;
+    const isMobile = window.innerWidth < 640;
+    const yOffset = isMobile ? 40 : 20; // keep clear of finger/selection and highlight bar
     setMenu({
       x: Math.max(8, Math.min(event.clientX, window.innerWidth - width - 8)),
-      y: Math.max(8, Math.min(event.clientY, window.innerHeight - height - 8)),
+      y: Math.max(8, Math.min(event.clientY + yOffset, window.innerHeight - height - 8)),
       anchor: found.anchor,
       snippet: noteText(found.element),
     });
@@ -1880,17 +1955,22 @@ const MarkdownContent = ({
       updatedAt: now,
     };
     setNotes((previous) => [...normalizeNotes(previous), note]);
+    menuOpenRef.current = false;
     setMenu(null);
   };
 
   if (!content) return null;
 
+  const isMobileViewport =
+    typeof window !== "undefined" ? window.innerWidth < 640 : false;
+  const paletteGap = isMobileViewport ? 18 : 12;
+  const paletteHeight = isMobileViewport ? 96 : 56;
   const paletteTop = popover
     ? Math.min(
-        popover.anchorTop > 80
-          ? popover.anchorTop - 52
-          : popover.anchorBottom + 12,
-        window.innerHeight - 56
+        popover.anchorTop > 90
+          ? popover.anchorTop - (paletteHeight + paletteGap)
+          : popover.anchorBottom + paletteGap,
+        window.innerHeight - (paletteHeight + 8)
       )
     : 0;
 
@@ -2021,8 +2101,9 @@ const MarkdownContent = ({
               type="button"
               role="menuitem"
               onClick={() => {
+                menuOpenRef.current = false;
                 setMenu(null);
-                onEditArticle();
+                onEditArticle?.();
               }}
               className="flex w-full items-center gap-2.5 rounded-[13px] px-2.5 py-2 text-left transition hover:bg-black/[0.05] active:bg-black/[0.08] dark:hover:bg-white/10 dark:active:bg-white/[0.14]"
             >

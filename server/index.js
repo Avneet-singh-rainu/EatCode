@@ -54,7 +54,19 @@ app.use("/user", userRoutes);
 app.use("/api/visits", visitRoutes);
 app.use("/api/annotations", annotationRoutes);
 app.use("/api/upload", uploadRoutes);
-app.use("/uploads", express.static(path.join(__dirname, "uploads")));
+app.use(
+  "/uploads",
+  express.static(path.join(__dirname, "uploads"), {
+    setHeaders(res, filePath) {
+      if (filePath.toLowerCase().endsWith(".svg")) {
+        // Never allow uploaded SVGs to execute scripts in a browsing context.
+        res.setHeader("Content-Type", "image/svg+xml; charset=utf-8");
+        res.setHeader("Content-Security-Policy", "default-src 'none'; style-src 'unsafe-inline'; img-src data:; font-src data:");
+        res.setHeader("X-Content-Type-Options", "nosniff");
+      }
+    },
+  })
+);
 
 app.get("/", (req, res) => {
   res.json({ message: "EATCODE API running (Postgres/Neon + Prisma)" });

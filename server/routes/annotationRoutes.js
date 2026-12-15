@@ -1,6 +1,10 @@
 const express = require("express");
 const prisma = require("../utils/prisma");
 const { authMiddleware } = require("../utils/auth");
+const {
+  sanitizeSvgDataUrlsInValue,
+  assertNoUnsafeSvgInValue,
+} = require("../utils/svgSanitize");
 
 const router = express.Router();
 
@@ -56,7 +60,8 @@ router.put("/:topicId/:kind", async (req, res) => {
   const topicId = kind && topicIdFrom(req, res);
   if (!kind || !topicId) return;
 
-  const data = req.body?.data;
+  assertNoUnsafeSvgInValue(req.body?.data, "annotation");
+  const data = sanitizeSvgDataUrlsInValue(req.body?.data);
   if (data === undefined || data === null) {
     return res.status(400).json({ message: "data is required" });
   }
@@ -108,6 +113,9 @@ router.put("/:topicId/:kind", async (req, res) => {
 
     return res.json({ ok: true, sizeBytes, updatedAt: row.updatedAt });
   } catch (error) {
+    if (error?.statusCode === 400) {
+      return res.status(400).json({ message: error.message });
+    }
     console.error("annotation save failed:", error.message);
     return res.status(500).json({ message: "Could not save annotations" });
   }
