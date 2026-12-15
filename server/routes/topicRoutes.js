@@ -86,7 +86,7 @@ router.put("/admin/reorder", authMiddleware, adminMiddleware, async (req, res) =
       if (typeof track !== "string" || !track.trim()) return res.status(400).json({ message: "Track is required." });
       operations = items.map((item, order) => {
         if (typeof item.name !== "string" || !item.name.trim()) throw new Error("Invalid topic.");
-        return prisma.topic.updateMany({ where: { track, name: item.name }, data: { topicOrder: order } });
+        return prisma.topic.updateMany({\n          where: { track, OR: [{ name: item.name }, ...(item.name === "Misc" ? [{ name: null }] : [])] },\n          data: { topicOrder: order },\n        });
       });
     } else if (level === "content") {
       if (typeof track !== "string" || !track.trim() || typeof req.body.topic !== "string") {
@@ -95,7 +95,7 @@ router.put("/admin/reorder", authMiddleware, adminMiddleware, async (req, res) =
       operations = items.map((item, order) => {
         if (typeof item.id !== "string" || !item.id.trim()) throw new Error("Invalid content item.");
         return prisma.topic.updateMany({
-          where: { id: item.id, track, name: req.body.topic },
+          where: { id: item.id, track, OR: [{ name: req.body.topic }, ...(req.body.topic === "Misc" ? [{ name: null }] : [])] },
           data: { contentOrder: order },
         });
       });
@@ -239,6 +239,34 @@ router.get("/tracks", async (req, res) => {
   }
 });
 
+async function getNextCurriculumOrder(data) {
+  const track = String(data.track || "DSA").trim() || "DSA";
+  const name = data.name ?? null;
+  const sameTrack = await prisma.topic.findFirst({
+    where: { track }, orderBy: { trackOrder: "desc" }, select: { trackOrder: true },
+  });
+  const anyTrack = sameTrack ? null : await prisma.topic.findFirst({
+    orderBy: { trackOrder: "desc" }, select: { trackOrder: true },
+  });
+  const sameTopic = await prisma.topic.findFirst({
+    where: { track, name }, orderBy: { topicOrder: "desc" },
+    select: { topicOrder: true },
+  });
+  const anyTopic = sameTopic ? null : await prisma.topic.findFirst({
+    where: { track }, orderBy: { topicOrder: "desc" }, select: { topicOrder: true },
+  });
+  const sameContent = await prisma.topic.findFirst({
+    where: { track, name }, orderBy: { contentOrder: "desc" },
+    select: { contentOrder: true },
+  });
+  return {
+    track,
+    trackOrder: data.trackOrder ?? (sameTrack?.trackOrder ?? ((anyTrack?.trackOrder ?? -1) + 1)),
+    topicOrder: data.topicOrder ?? (sameTopic?.topicOrder ?? ((anyTopic?.topicOrder ?? -1) + 1)),
+    contentOrder: data.contentOrder ?? ((sameContent?.contentOrder ?? -1) + 1),
+  };
+}
+
 // POST /api/topics -> single or bulk create (admin only)
 router.post("/", authMiddleware, adminMiddleware, async (req, res) => {
   try {
@@ -257,8 +285,12 @@ router.post("/", authMiddleware, adminMiddleware, async (req, res) => {
       });
       return res.status(201).json(withId(saved));
     } else {
+      const orderedData = {
+        ...newTopicsData,
+        ...await getNextCurriculumOrder(newTopicsData),
+      };
       const newTopic = await prisma.topic.create({
-        data: newTopicsData,
+        data: orderedData,
       });
       return res.status(201).json(withId(newTopic));
     }
