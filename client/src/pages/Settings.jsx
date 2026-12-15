@@ -103,7 +103,7 @@ const Toggle = ({ label, description, checked, onChange }) => (
 const Settings = () => {
   const { theme, setTheme } = useTheme();
   const { size, setSize } = useAppFontSize();
-  const { settings, setSetting, options } = useReaderSettings();
+  const { settings, setSetting, options, remoteReady } = useReaderSettings();
 
   const [sidebarMode, setSidebarMode] = useState(() => {
     try {
@@ -145,13 +145,13 @@ const Settings = () => {
   }, [setSetting]);
 
   useEffect(() => {
-    if (!remoteSettingsReady || !sessionStorage.getItem("token")) return;
+    if (!remoteReady || !sessionStorage.getItem("token")) return;
     api.put(`${API_BASE}/user/settings`, {
       codeBlockDefault: settings.codeBlockDefault,
     }).catch(() => {
       // Local preference remains available if account sync is temporarily down.
     });
-  }, [remoteSettingsReady, settings.codeBlockDefault]);
+  }, [remoteReady, settings.codeBlockDefault]);
 
   const chooseSidebar = (mode) => {
     setSidebarMode(mode);
