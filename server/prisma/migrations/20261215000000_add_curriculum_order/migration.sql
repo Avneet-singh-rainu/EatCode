@@ -37,3 +37,6 @@ UPDATE "Topic" AS topic
 SET "contentOrder" = positions.position
 FROM content_positions AS positions
 WHERE topic.id = positions.id;
+
+CREATE INDEX "Topic_track_trackOrder_topicOrder_contentOrder_idx"
+ON "Topic"("track", "trackOrder", "topicOrder", "contentOrder");
