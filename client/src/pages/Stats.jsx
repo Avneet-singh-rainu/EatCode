@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { useSelector } from "react-redux";
 import api from "../utils/authApi";
 import { API_BASE } from "../utils/apiBase";
+import { StatsSkeleton } from "../components/LoadingSkeletons";
 
 function getStoredUser() {
   try {
@@ -202,11 +203,7 @@ const Stats = () => {
       )}
 
       {loading && !data ? (
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
-          {[1, 2, 3, 4].map((item) => (
-            <div key={item} className="h-32 animate-pulse rounded-2xl bg-slate-100 dark:bg-slate-800" />
-          ))}
-        </div>
+        <StatsSkeleton />
       ) : data ? (
         <>
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
