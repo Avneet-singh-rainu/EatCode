@@ -272,6 +272,66 @@ const Home = () => {
           )}
         </section>
 
+        <section className="ec-home-experience" aria-labelledby="ec-home-experience-title">
+          <div className="ec-home-experience-heading">
+            <span className="ec-home-section-kicker">Learn with intention</span>
+            <h2 id="ec-home-experience-title">A place to understand, practice and remember.</h2>
+            <p>Move beyond collecting bookmarks. Build understanding through a repeatable learning routine.</p>
+          </div>
+          <div className="ec-home-experience-grid">
+            <article className="ec-home-experience-card">
+              <span className="ec-home-experience-index">01 / READ</span>
+              <h3>Start with the why</h3>
+              <p>Read focused explanations, follow examples and understand the idea before jumping into a solution.</p>
+            </article>
+            <article className="ec-home-experience-card">
+              <span className="ec-home-experience-index">02 / APPLY</span>
+              <h3>Learn by solving</h3>
+              <p>Turn concepts into practical skills with programming problems. Try, make mistakes and refine your approach.</p>
+            </article>
+            <article className="ec-home-experience-card">
+              <span className="ec-home-experience-index">03 / REVISIT</span>
+              <h3>Keep your progress visible</h3>
+              <p>Mark work as complete, revisit important explanations and pick up where you left off.</p>
+            </article>
+          </div>
+        </section>
+
+        <section className="ec-home-study" aria-labelledby="ec-home-study-title">
+          <div className="ec-home-study-copy">
+            <span className="ec-home-section-kicker">Small steps add up</span>
+            <h2 id="ec-home-study-title">Make consistency your advantage.</h2>
+            <p>You do not need to master everything in one sitting. Choose one topic, give it your attention and return tomorrow for the next step.</p>
+            <Link to="/topics" className="ec-home-primary-action">Find your next topic <span aria-hidden="true">→</span></Link>
+          </div>
+          <div className="ec-home-study-list">
+            <div><span>01</span><p><strong>Choose one topic</strong><small>Keep the goal clear and manageable.</small></p></div>
+            <div><span>02</span><p><strong>Understand before moving on</strong><small>Take time with examples and tricky details.</small></p></div>
+            <div><span>03</span><p><strong>Practice and revisit</strong><small>Build confidence through repetition.</small></p></div>
+          </div>
+        </section>
+
+        <section className="ec-home-faq" aria-labelledby="ec-home-faq-title">
+          <div className="ec-home-faq-heading">
+            <span className="ec-home-section-kicker">A few quick answers</span>
+            <h2 id="ec-home-faq-title">Getting started with EatCode</h2>
+          </div>
+          <div className="ec-home-faq-list">
+            <details>
+              <summary>Where should I start?</summary>
+              <p>Open Explore learning paths, choose a subject that matches your goal and begin with its first topic.</p>
+            </details>
+            <details>
+              <summary>Should I read or solve problems first?</summary>
+              <p>Start by understanding the concept, then solve a related problem to check whether you can apply it.</p>
+            </details>
+            <details>
+              <summary>Can I continue where I left off?</summary>
+              <p>When you are signed in, EatCode can show your completed work and a suggested next item on the homepage.</p>
+            </details>
+          </div>
+        </section>
+
       </div>
     </main>
   );
