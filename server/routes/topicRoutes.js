@@ -8,6 +8,108 @@ const {
   assertNoUnsafeSvgInValue,
 } = require("../utils/svgSanitize");
 
+
+// Admin curriculum tree. Only lightweight metadata is returned; article bodies and images stay out of this response.
+router.get("/admin/tree", authMiddleware, adminMiddleware, async (req, res) => {
+  try {
+    const rows = await prisma.topic.findMany({
+      select: {
+        id: true, track: true, trackOrder: true, kind: true, name: true,
+        topicOrder: true, contentOrder: true, title: true, difficulty: true,
+        createdAt: true, updatedAt: true,
+      },
+      orderBy: [
+        { trackOrder: "asc" }, { topicOrder: "asc" },
+        { contentOrder: "asc" }, { createdAt: "asc" }, { id: "asc" },
+      ],
+    });
+    const trackMap = new Map();
+    for (const row of rows) {
+      const trackName = (row.track || "DSA").trim() || "DSA";
+      if (!trackMap.has(trackName)) {
+        trackMap.set(trackName, {
+          track: trackName, order: row.trackOrder || 0, createdAt: row.createdAt,
+          topics: new Map(),
+        });
+      }
+      const trackNode = trackMap.get(trackName);
+      if (row.createdAt < trackNode.createdAt) trackNode.createdAt = row.createdAt;
+      const topicName = (row.name || "Misc").trim() || "Misc";
+      if (!trackNode.topics.has(topicName)) {
+        trackNode.topics.set(topicName, {
+          name: topicName, order: row.topicOrder || 0, createdAt: row.createdAt, items: [],
+        });
+      }
+      const topicNode = trackNode.topics.get(topicName);
+      if (row.createdAt < topicNode.createdAt) topicNode.createdAt = row.createdAt;
+      topicNode.items.push(row);
+    }
+    const tree = [...trackMap.values()]
+      .sort((a, b) => a.order - b.order || a.createdAt - b.createdAt || a.track.localeCompare(b.track))
+      .map((trackNode) => ({
+        track: trackNode.track,
+        topics: [...trackNode.topics.values()]
+          .sort((a, b) => a.order - b.order || a.createdAt - b.createdAt || a.name.localeCompare(b.name)),
+      }));
+    const [total, byKind] = await Promise.all([
+      prisma.topic.count(),
+      prisma.topic.groupBy({ by: ["kind"], _count: { _all: true } }),
+    ]);
+    const stats = byKind.reduce((acc, row) => {
+      if (row.kind === "article") acc.articles = row._count._all;
+      else acc.problems += row._count._all;
+      return acc;
+    }, { articles: 0, problems: 0 });
+    stats.total = total;
+    stats.tracks = tree.length;
+    res.json({ tree, stats });
+  } catch (error) {
+    console.error("Error fetching curriculum tree:", error);
+    res.status(500).json({ message: "Could not load curriculum order." });
+  }
+});
+
+// Persist an ordering change for one level of the curriculum tree.
+router.put("/admin/reorder", authMiddleware, adminMiddleware, async (req, res) => {
+  try {
+    const { level, track, items } = req.body || {};
+    if (!Array.isArray(items) || items.length < 1 || items.length > 500) {
+      return res.status(400).json({ message: "A valid ordered item list is required." });
+    }
+    let operations;
+    if (level === "track") {
+      operations = items.map((item, order) => {
+        if (typeof item.track !== "string" || !item.track.trim()) throw new Error("Invalid track.");
+        return prisma.topic.updateMany({ where: { track: item.track }, data: { trackOrder: order } });
+      });
+    } else if (level === "topic") {
+      if (typeof track !== "string" || !track.trim()) return res.status(400).json({ message: "Track is required." });
+      operations = items.map((item, order) => {
+        if (typeof item.name !== "string" || !item.name.trim()) throw new Error("Invalid topic.");
+        return prisma.topic.updateMany({ where: { track, name: item.name }, data: { topicOrder: order } });
+      });
+    } else if (level === "content") {
+      if (typeof track !== "string" || !track.trim() || typeof req.body.topic !== "string") {
+        return res.status(400).json({ message: "Track and topic are required." });
+      }
+      operations = items.map((item, order) => {
+        if (typeof item.id !== "string" || !item.id.trim()) throw new Error("Invalid content item.");
+        return prisma.topic.updateMany({
+          where: { id: item.id, track, name: req.body.topic },
+          data: { contentOrder: order },
+        });
+      });
+    } else {
+      return res.status(400).json({ message: "Unsupported curriculum level." });
+    }
+    await prisma.$transaction(operations);
+    res.json({ message: "Learning order saved." });
+  } catch (error) {
+    console.error("Error saving curriculum order:", error);
+    res.status(400).json({ message: error.message || "Could not save learning order." });
+  }
+});
+
 // Admin-only, paginated content listing. Fetch only the visible page and summary fields.
 router.get("/admin/list", authMiddleware, adminMiddleware, async (req, res) => {
   try {
@@ -85,7 +187,7 @@ router.get("/", async (req, res) => {
     const summary = String(req.query.summary || "").toLowerCase() === "true";
     const topics = await prisma.topic.findMany({
       where,
-      orderBy: { createdAt: "asc" },
+      orderBy: [\n        { trackOrder: "asc" },\n        { topicOrder: "asc" },\n        { contentOrder: "asc" },\n        { createdAt: "asc" },\n        { id: "asc" },\n      ],
       ...(summary
         ? {
             select: {
@@ -111,12 +213,12 @@ router.get("/", async (req, res) => {
 router.get("/tracks", async (req, res) => {
   try {
     const all = await prisma.topic.findMany({
-      select: { track: true, name: true },
+      select: { track: true, name: true, trackOrder: true, createdAt: true },
     });
     const map = new Map();
     for (const t of all) {
       const key = (t.track || "DSA").trim() || "DSA";
-      if (!map.has(key)) map.set(key, { track: key, topics: new Set(), problems: 0 });
+      if (!map.has(key)) map.set(key, { track: key, topics: new Set(), problems: 0, order: t.trackOrder || 0, createdAt: t.createdAt });
       const entry = map.get(key);
       entry.topics.add((t.name || "Misc").trim());
       entry.problems++;
@@ -244,7 +346,7 @@ router.get("/:name", async (req, res) => {
       });
     }
 
-    const dataByName = await prisma.topic.findMany({ where: { AND: and } });
+    const dataByName = await prisma.topic.findMany({\n      where: { AND: and },\n      orderBy: [{ topicOrder: "asc" }, { contentOrder: "asc" }, { createdAt: "asc" }, { id: "asc" }],\n    });
     res.status(200).json(withId(dataByName));
   } catch (error) {
     console.log("error in findByName " + error);
