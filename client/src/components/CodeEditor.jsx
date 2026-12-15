@@ -103,6 +103,18 @@ function CodeEditor() {
   const dispatch = useDispatch();
   const navigate = useNavigate();
 
+  const outputRef = useRef(null);
+  const wasRunning = useRef(false);
+
+  // Bring the output into view when a run finishes (mobile / small screens)
+  useEffect(() => {
+    if (wasRunning.current && !isLoading) {
+      outputRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }
+    wasRunning.current = isLoading;
+  }, [isLoading]);
+
+
   // Progress tracking (replaces the old per-topic list page)
   const [isSaved, setIsSaved] = useState(false);
   const [isDone, setIsDone] = useState(false);
@@ -245,16 +257,6 @@ function CodeEditor() {
       </div>
     );
   }
-  const outputRef = useRef(null);
-  const wasRunning = useRef(false);
-
-  // Bring the output into view when a run finishes (mobile / small screens)
-  useEffect(() => {
-    if (wasRunning.current && !isLoading) {
-      outputRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
-    }
-    wasRunning.current = isLoading;
-  }, [isLoading]);
 
   if (loadingProblem) {
     return (
