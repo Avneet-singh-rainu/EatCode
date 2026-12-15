@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { fetchAllTopics, fetchTracks } from "../utils/api";
+import { fetchTopicSummaries, fetchTracks } from "../utils/api";
 import { topicSlug, trackSlug } from "../utils/slug";
 
 const RECENTS_KEY = "eatcode-palette-recents";
