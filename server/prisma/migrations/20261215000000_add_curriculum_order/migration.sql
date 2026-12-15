@@ -14,21 +14,25 @@ FROM track_positions AS positions
 WHERE topic.track = positions.track;
 
 WITH topic_positions AS (
-  SELECT track, name,
-         ROW_NUMBER() OVER (PARTITION BY track ORDER BY MIN("createdAt"), COALESCE(name, 'Misc')) - 1 AS position
+  SELECT track,
+         COALESCE(NULLIF(BTRIM(name), ''), 'Misc') AS topic_name,
+         ROW_NUMBER() OVER (
+           PARTITION BY track
+           ORDER BY MIN("createdAt"), COALESCE(NULLIF(BTRIM(name), ''), 'Misc')
+         ) - 1 AS position
   FROM "Topic"
-  GROUP BY track, name
+  GROUP BY track, COALESCE(NULLIF(BTRIM(name), ''), 'Misc')
 )
 UPDATE "Topic" AS topic
 SET "topicOrder" = positions.position
 FROM topic_positions AS positions
 WHERE topic.track = positions.track
-  AND topic.name IS NOT DISTINCT FROM positions.name;
+  AND COALESCE(NULLIF(BTRIM(topic.name), ''), 'Misc') = positions.topic_name;
 
 WITH content_positions AS (
   SELECT id,
          ROW_NUMBER() OVER (
-           PARTITION BY track, name
+           PARTITION BY track, COALESCE(NULLIF(BTRIM(name), ''), 'Misc')
            ORDER BY "createdAt", id
          ) - 1 AS position
   FROM "Topic"
