@@ -59,9 +59,18 @@ const Navbar = () => {
     const closeOnEscape = (event) => {
       if (event.key === "Escape") setMenuOpen(false);
     };
+    const closeOnOutsideClick = (event) => {
+      if (menuOpen && menuRef.current && !menuRef.current.contains(event.target)) {
+        setMenuOpen(false);
+      }
+    };
     document.addEventListener("keydown", closeOnEscape);
-    return () => document.removeEventListener("keydown", closeOnEscape);
-  }, []);
+    document.addEventListener("mousedown", closeOnOutsideClick);
+    return () => {
+      document.removeEventListener("keydown", closeOnEscape);
+      document.removeEventListener("mousedown", closeOnOutsideClick);
+    };
+  }, [menuOpen]);
 
   useEffect(() => {
     if (!menuOpen) return undefined;
