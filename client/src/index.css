@@ -3989,3 +3989,19 @@ html[data-font-size="default"] .ec-reader-sidebar .ec-reader-sidebar-scroll {
   .ec-home-study,
   .ec-home-faq { scroll-behavior: auto; }
 }
+
+
+/* Markdown file import in the admin article editor */
+.ec-content-markdown-import{display:flex;align-items:center;justify-content:space-between;gap:16px;margin:0 0 12px;padding:14px 16px;border:1px dashed #94a3b8;border-radius:12px;background:rgba(148,163,184,.06)}
+.ec-content-markdown-import>div{display:grid;gap:3px;min-width:0}
+.ec-content-markdown-import strong{font-size:13px;font-weight:650;color:#334155}
+.ec-content-markdown-import small{font-size:12px;line-height:1.5;color:#64748b}
+.ec-content-markdown-upload{position:relative;display:inline-flex;flex:none;align-items:center;justify-content:center;padding:8px 12px;border:1px solid #cbd5e1;border-radius:9px;background:#fff;color:#334155;font-size:12px;font-weight:600;cursor:pointer}
+.ec-content-markdown-upload:hover{border-color:#10b981;color:#047857}
+.ec-content-markdown-upload input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+.ec-content-markdown-upload:has(input:disabled){opacity:.55;cursor:wait}
+@media(max-width:640px){.ec-content-markdown-import{align-items:flex-start;flex-direction:column}.ec-content-markdown-upload{width:100%}}
+.dark .ec-content-markdown-import{border-color:#475569;background:rgba(15,23,42,.45)}
+.dark .ec-content-markdown-import strong{color:#e2e8f0}
+.dark .ec-content-markdown-import small{color:#94a3b8}
+.dark .ec-content-markdown-upload{border-color:#475569;background:#0f172a;color:#e2e8f0}
