@@ -3672,3 +3672,49 @@ html[data-font-size="default"] .ec-reader-sidebar .ec-reader-sidebar-scroll {
   border-top: 1px solid var(--ec-border, #e5e7eb) !important;
   padding-top: 1.5rem;
 }
+
+
+/* Restore intentional card outlines and settings separators after the global border reset. */
+/* Settings: distinct preference panels and clear rows within grouped controls. */
+.ec-settings-section {
+  border: 1px solid var(--ec-border, #e3e8f0) !important;
+}
+.ec-settings-section .divide-y > * + * {
+  border-top: 1px solid var(--ec-border, #e3e8f0) !important;
+}
+.ec-settings-section .reader-surface,
+.ec-settings-section .bg-slate-50,
+.ec-settings-section [role="radiogroup"] button,
+.ec-settings-section [aria-pressed],
+.ec-settings-section [role="switch"] {
+  border: 1px solid var(--ec-border, #e3e8f0) !important;
+}
+.ec-settings-section [role="radiogroup"] button[aria-checked="true"],
+.ec-settings-section [aria-pressed="true"],
+.ec-settings-section [role="switch"][aria-checked="true"] {
+  border-color: var(--ec-accent, #16845b) !important;
+}
+
+/* Keep a quiet outline on actual cards/panels, not on every generic element. */
+.ec-card,
+.ec-home-track-card,
+.ec-home-benefit-card,
+.ec-topics-card,
+.ec-topics-overview-stats,
+.ec-admin-hero,
+.ec-admin-stat,
+.ec-admin-library,
+.ec-content-section,
+.ec-note-card,
+.ec-inline-article-editor .tiptap-editor,
+.ec-settings-section {
+  border: 1px solid var(--ec-border, #e3e8f0) !important;
+}
+.ec-admin-row,
+.ec-admin-pagination,
+.ec-content-actionbar,
+.ec-inline-article-editor > div:first-child,
+.ec-note-card > div:last-child,
+.ec-note-card .note-editor [role="toolbar"] {
+  border-color: var(--ec-border, #e3e8f0) !important;
+}
