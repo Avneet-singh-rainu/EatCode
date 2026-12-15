@@ -5,6 +5,7 @@ import api from "../utils/authApi";
 import { API_BASE } from "../utils/apiBase";
 import { invalidateTopicCache } from "../utils/api";
 import { toast } from "../utils/toast";
+import { AdminLibrarySkeleton } from "../components/LoadingSkeletons";
 
 function getStoredUser() {
   try {
@@ -182,7 +183,7 @@ const Admin = () => {
         </div>
         {error && <div className="ec-admin-error" role="alert">{error}</div>}
         {saving && <div className="ec-admin-tree-saving" role="status">Saving learning order…</div>}
-        {loading ? <div className="ec-admin-loading"><span /><span /><span /></div> : visibleTree.length === 0 ? (
+        {loading ? <AdminLibrarySkeleton /> : visibleTree.length === 0 ? (
           <div className="ec-admin-empty"><span>⌕</span><h3>No content found</h3><p>Try changing your search or create something new.</p><Link to="/admin/new">Create content →</Link></div>
         ) : (
           <div className="ec-admin-tree" ref={treeContainerRef}>
