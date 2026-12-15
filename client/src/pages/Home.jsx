@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { fetchAllTopics, fetchTracks } from "../utils/api";
+import { fetchTopicSummaries, fetchTracks } from "../utils/api";
 import fetchUserByid from "../utils/fetchUserById";
 import { topicSlug, trackSlug } from "../utils/slug";
 
@@ -72,8 +72,7 @@ const Home = () => {
 
   const openTopic = (topic) => {
     navigate(
-      `/topics/${trackSlug(topic.track)}/${topicSlug(topic.name)}/${topic._id || topic.id}`,
-      { state: { data: topic } }
+      `/topics/${trackSlug(topic.track)}/${topicSlug(topic.name)}/${topic._id || topic.id}`
     );
   };
 
