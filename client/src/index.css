@@ -4032,6 +4032,7 @@ html[data-font-size="default"] .ec-reader-sidebar .ec-reader-sidebar-scroll {
 .ec-skeleton-copy { width:min(34rem,90%); height:.75rem; border-radius:999px; }
 .ec-skeleton-grid { display:grid; gap:1rem; }
 .ec-skeleton-grid-four { grid-template-columns:repeat(4,minmax(0,1fr)); }
+.ec-skeleton-grid-three { grid-template-columns:repeat(3,minmax(0,1fr)); }
 .ec-skeleton-grid-two { grid-template-columns:repeat(2,minmax(0,1fr)); }
 .ec-skeleton-grid-problem { grid-template-columns:minmax(0,1.65fr) minmax(16rem,.8fr); margin-top:1.25rem; }
 .ec-skeleton-grid-article { grid-template-columns:minmax(0,1fr) 15rem; margin-top:1.25rem; }
@@ -4080,6 +4081,7 @@ html[data-font-size="default"] .ec-reader-sidebar .ec-reader-sidebar-scroll {
 .ec-home-track-skeleton,.ec-topics-skeleton,.ec-track-loading,.ec-admin-loading { animation:none; }
 @media(max-width:760px){
  .ec-skeleton-grid-four{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .ec-skeleton-grid-three{grid-template-columns:repeat(2,minmax(0,1fr))}
  .ec-skeleton-grid-problem,.ec-skeleton-grid-article{grid-template-columns:1fr}
  .ec-skeleton-toc{display:none}
 }
