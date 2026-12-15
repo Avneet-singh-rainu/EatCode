@@ -141,7 +141,7 @@ const Topics = () => {
           </div>
 
           {loading ? (
-            <div className="ec-topics-grid" role="status" aria-label="Loading learning paths">
+            <div className="ec-topics-grid" role="status" aria-busy="true" aria-label="Loading learning paths">
               {Array.from({ length: 4 }).map((_, index) => <div className="ec-topics-skeleton" key={index}><span /><i /><i /><b /></div>)}
             </div>
           ) : filteredTracks.length === 0 ? (
