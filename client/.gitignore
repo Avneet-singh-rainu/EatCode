@@ -12,6 +12,11 @@ dist
 dist-ssr
 *.local
 
+# Local environment files. Keep examples tracked, ignore real local values.
+.env
+.env.*
+!.env.example
+
 # Vite output. Netlify runs `npm run build` from source, so the bundle is not
 # committed; keeps hashed asset churn out of every PR.
 /build

@@ -782,3 +782,15 @@ eondb currently ~15 MB (15,327,232 bytes) per prior DB query; remaining Neon quo
 ### Code summary
 - client/src/components/MarkdownContent.jsx: increased context menu y-offset (mobile/desktop) for clearer separation from selection.
 
+
+## 2026-12-15 21:20:16 +05:30 - Local dev DB setup PR
+
+### Overall summary
+- Added local-only development setup: localhost frontend/backend, local Prisma/PostgreSQL connection, and a reusable Postgres-to-Postgres data transfer script.
+- Kept env files/backups ignored so local and Neon credentials are not committed.
+
+### Code summary
+- Added docker-compose.yml as an optional local Postgres service (not required when PostgreSQL is already installed).
+- Added server/scripts/transfer-postgres-to-postgres.js and npm run transfer:pg.
+- Updated .env examples for localhost defaults and documented Neon only as a production/one-off transfer example.
+
