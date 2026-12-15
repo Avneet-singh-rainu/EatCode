@@ -41,7 +41,7 @@ const Home = () => {
   useEffect(() => {
     const load = async () => {
       try {
-        const [tr, tp] = await Promise.all([fetchTracks(), fetchAllTopics()]);
+        const [tr, tp] = await Promise.all([fetchTracks(), fetchTopicSummaries()]);
         if (Array.isArray(tr)) setTracks(tr);
         if (Array.isArray(tp)) setTopics(tp);
         if (uid) {
