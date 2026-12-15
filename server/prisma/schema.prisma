@@ -41,6 +41,7 @@ model User {
   passwordHash String?
   role         String      @default("user")
   bookmarks    String[]    @default([])
+  settings     Json        @default("{}")
   completed    Completed[]
   annotations  Annotation[]
   createdAt    DateTime    @default(now())
