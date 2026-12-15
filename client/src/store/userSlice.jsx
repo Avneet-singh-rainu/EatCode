@@ -138,10 +138,15 @@ const userSlice = createSlice({
       state.isLoggedIn = false;
       state.isError = false;
       state.errorMessage = null;
-      for (const storage of [localStorage, sessionStorage]) {
-        storage.removeItem("user");
-        storage.removeItem("token");
-        storage.removeItem("isLoggedIn");
+      try {
+        for (const key of ["user", "token", "isLoggedIn"]) localStorage.removeItem(key);
+      } catch {
+        // Continue clearing the tab-scoped copy if persistent storage is blocked.
+      }
+      try {
+        for (const key of ["user", "token", "isLoggedIn"]) sessionStorage.removeItem(key);
+      } catch {
+        // Redux state is still cleared for this tab.
       }
     },
   },
