@@ -3,7 +3,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { Line } from "react-chartjs-2";
 import { Chart as ChartJS, registerables } from "chart.js";
 import fetchUserByid from "../utils/fetchUserById";
-import { fetchAllTopics, API_THIS_MONTH_QUESTIONS } from "../utils/api";
+import { fetchTopicSummaries, API_THIS_MONTH_QUESTIONS } from "../utils/api";
 import { useTheme } from "../hooks/useTheme";
 
 ChartJS.register(...registerables);
@@ -178,8 +178,7 @@ const UserDashboard = () => {
 
   const openTopic = (t) => {
     navigate(
-      `/topics/${trackSlug(t.track)}/${topicSlug(t.name)}/${t._id || t.id}`,
-      { state: { data: t } }
+      `/topics/${trackSlug(t.track)}/${topicSlug(t.name)}/${t._id || t.id}`
     );
   };
 
