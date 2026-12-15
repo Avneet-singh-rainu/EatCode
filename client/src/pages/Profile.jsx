@@ -14,13 +14,7 @@ function getStoredUser() {
 }
 
 function initials(name) {
-  return (name || "?")
-    .split(/[@\s._-]+/)
-    .filter(Boolean)
-    .map((w) => w[0])
-    .join("")
-    .slice(0, 2)
-    .toUpperCase();
+  return (name || "?").split(/[@\\s._-]+/).filter(Boolean).map((word) => word[0]).join("").slice(0, 2).toUpperCase();
 }
 
 const Profile = () => {
@@ -28,55 +22,35 @@ const Profile = () => {
 
   if (!user) {
     return (
-      <div className="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-200 min-h-screen flex items-center justify-center px-4">
-        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-8 rounded-xl text-center max-w-sm w-full">
-          <h1 className="text-2xl font-bold mb-2">Profile</h1>
-          <p className="text-slate-500 dark:text-slate-400 mb-6">
-            Log in to see your profile and progress.
-          </p>
-          <Link
-            to="/login"
-            className="bg-emerald-600 hover:bg-emerald-500 text-white font-semibold py-2 px-6 rounded-lg"
-          >
-            Log in
-          </Link>
-        </div>
-      </div>
+      <main className="ec-profile-page ec-profile-guest min-h-screen">
+        <section className="ec-profile-guest-card">
+          <span className="ec-about-kicker">YOUR LEARNING SPACE</span>
+          <h1>Your progress<br /><em>starts here.</em></h1>
+          <p>Sign in to see completed problems, saved work and your learning activity in one place.</p>
+          <Link to="/login">Log in to EatCode <span aria-hidden="true">→</span></Link>
+        </section>
+      </main>
     );
   }
 
   const memberSince = user.createdAt
-    ? new Date(user.createdAt).toLocaleDateString("default", {
-        month: "short",
-        year: "numeric",
-      })
+    ? new Date(user.createdAt).toLocaleDateString("default", { month: "long", year: "numeric" })
     : null;
 
   return (
-    <div className="ec-profile-page bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-200 min-h-screen px-4 py-6">
-      <div className="ec-profile-container w-full space-y-5">
-        {/* Identity banner */}
-        <div className="ec-profile-banner bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5 flex items-center gap-4">
-          <div className="w-14 h-14 rounded-full bg-emerald-600 flex items-center justify-center text-xl font-bold text-white shrink-0">
-            {initials(user.name)}
+    <main className="ec-profile-page min-h-screen">
+      <div className="ec-profile-container">
+        <header className="ec-profile-heading">
+          <div className="ec-profile-identity">
+            <div className="ec-profile-avatar">{initials(user.name)}</div>
+            <div><span className="ec-about-kicker">YOUR EATCODE SPACE</span><h1>{user.name || "Learner"}</h1><p>{memberSince ? `Learning with EatCode since ${memberSince}` : "Your learning activity and progress"}</p></div>
           </div>
-          <div className="min-w-0">
-            <h1 className="text-lg font-bold truncate">{user.name}</h1>
-            <p className="text-xs text-slate-500 dark:text-slate-400">
-              {memberSince ? `Member since ${memberSince}` : "EatCode member"}
-            </p>
-          </div>
-          <Link
-            to="/topics"
-            className="ml-auto shrink-0 bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-semibold py-2 px-4 rounded-lg"
-          >
-            Keep solving
-          </Link>
-        </div>
-
+          <div className="ec-profile-heading-actions"><Link to="/settings">Preferences <span aria-hidden="true">↗</span></Link><Link to="/topics" className="ec-profile-primary">Continue learning <span aria-hidden="true">→</span></Link></div>
+        </header>
+        <div className="ec-profile-dashboard-heading"><div><span className="ec-about-kicker">AT A GLANCE</span><h2>Your learning overview</h2></div><p>A record of the work you've put in, and a guide to what comes next.</p></div>
         <UserDashboard />
       </div>
-    </div>
+    </main>
   );
 };
 
