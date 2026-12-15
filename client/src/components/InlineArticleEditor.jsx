@@ -6,6 +6,7 @@ import { markdownToHtml } from "../utils/markdownToHtml";
 import { toast } from "../utils/toast";
 import api from "../utils/authApi";
 import { API_BASE } from "../utils/apiBase";
+import { invalidateTopicCache } from "../utils/api";
 
 // In-place article editor for admins.
 //
@@ -125,6 +126,7 @@ const InlineArticleEditor = ({ article, onSave, onCancel }) => {
         `${API_BASE}/api/topics/id/${id}`,
         payload
       );
+      invalidateTopicCache(id);
       // Prefer the server's version (normalised tags/images) when it answers.
       onSave?.(
         saved && typeof saved === "object" && !Array.isArray(saved)
