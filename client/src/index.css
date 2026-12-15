@@ -383,7 +383,9 @@ body {
 }
 
 .reader-surface .markdown-body h3,
-.reader-surface .markdown-body h4 {
+.reader-surface .markdown-body h4,
+.reader-surface .markdown-body h5,
+.reader-surface .markdown-body h6 {
   font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui,
     sans-serif;
   letter-spacing: -0.018em;
@@ -404,6 +406,22 @@ body {
   margin-bottom: 0.45em;
 }
 
+.reader-surface .markdown-body h5 {
+  font-size: 0.95rem;
+  line-height: 1.45;
+  margin-top: 1.2em;
+  margin-bottom: 0.4em;
+}
+
+.reader-surface .markdown-body h6 {
+  font-size: 0.8rem;
+  line-height: 1.5;
+  margin-top: 1.1em;
+  margin-bottom: 0.35em;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
 /* Keep the TipTap editor visually aligned with the published article. */
 .tiptap-editor .ProseMirror h1,
 .tiptap-editor .ProseMirror h2 {
@@ -411,7 +429,9 @@ body {
   letter-spacing: -0.025em;
 }
 .tiptap-editor .ProseMirror h3,
-.tiptap-editor .ProseMirror h4 {
+.tiptap-editor .ProseMirror h4,
+.tiptap-editor .ProseMirror h5,
+.tiptap-editor .ProseMirror h6 {
   font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui,
     sans-serif;
   letter-spacing: -0.018em;
