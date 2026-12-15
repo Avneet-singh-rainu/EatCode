@@ -133,20 +133,20 @@ const Home = () => {
 
         <section className={`ec-home-stats${uid ? " has-progress" : ""}`} aria-label="Learning library statistics">
           <div className="ec-home-stat">
-            <span className="ec-home-stat-value">{loading ? "—" : topics.length}</span>
+            <span className="ec-home-stat-value">{loading ? <span className="ec-home-stat-skeleton" aria-hidden="true" /> : topics.length}</span>
             <span className="ec-home-stat-label">Problems & articles</span>
           </div>
           <div className="ec-home-stat">
-            <span className="ec-home-stat-value">{loading ? "—" : topicCount}</span>
+            <span className="ec-home-stat-value">{loading ? <span className="ec-home-stat-skeleton" aria-hidden="true" /> : topicCount}</span>
             <span className="ec-home-stat-label">Topics</span>
           </div>
           <div className="ec-home-stat">
-            <span className="ec-home-stat-value">{loading ? "—" : tracks.length}</span>
+            <span className="ec-home-stat-value">{loading ? <span className="ec-home-stat-skeleton" aria-hidden="true" /> : tracks.length}</span>
             <span className="ec-home-stat-label">Learning paths</span>
           </div>
           {uid && (
             <div className="ec-home-stat">
-              <span className="ec-home-stat-value">{loading ? "—" : solved}</span>
+              <span className="ec-home-stat-value">{loading ? <span className="ec-home-stat-skeleton" aria-hidden="true" /> : solved}</span>
               <span className="ec-home-stat-label">Completed</span>
             </div>
           )}
