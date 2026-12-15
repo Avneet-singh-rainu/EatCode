@@ -4005,3 +4005,92 @@ html[data-font-size="default"] .ec-reader-sidebar .ec-reader-sidebar-scroll {
 .dark .ec-content-markdown-import strong{color:#e2e8f0}
 .dark .ec-content-markdown-import small{color:#94a3b8}
 .dark .ec-content-markdown-upload{border-color:#475569;background:#0f172a;color:#e2e8f0}
+
+
+/* Consistent skeleton loading surfaces across the app */
+.ec-loading-page,
+.ec-admin-skeleton { width:100%; max-width:76rem; margin-inline:auto; display:grid; gap:1rem; }
+.ec-skeleton-block,
+.ec-skeleton-card,
+.ec-skeleton-panel,
+.ec-skeleton-lines span,
+.ec-skeleton-code,
+.ec-command-skeleton > div,
+.ec-admin-skeleton-tree > div,
+.ec-home-stat-skeleton {
+  background:linear-gradient(100deg,var(--ec-surface-muted,#edf1ee) 20%,color-mix(in srgb,var(--ec-surface-muted,#edf1ee) 55%,white) 42%,var(--ec-surface-muted,#edf1ee) 64%);
+  background-size:220% 100%;
+  animation:ec-skeleton-shimmer 1.35s ease-in-out infinite;
+}
+@keyframes ec-skeleton-shimmer { to { background-position-x:-220%; } }
+.ec-skeleton-sr { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0; }
+.ec-skeleton-eyebrow { width:7rem; height:.55rem; border-radius:999px; }
+.ec-skeleton-heading { width:min(25rem,75%); height:2.1rem; border-radius:.6rem; }
+.ec-skeleton-copy { width:min(34rem,90%); height:.75rem; border-radius:999px; }
+.ec-skeleton-grid { display:grid; gap:1rem; }
+.ec-skeleton-grid-four { grid-template-columns:repeat(4,minmax(0,1fr)); }
+.ec-skeleton-grid-two { grid-template-columns:repeat(2,minmax(0,1fr)); }
+.ec-skeleton-grid-problem { grid-template-columns:minmax(0,1.65fr) minmax(16rem,.8fr); margin-top:1.25rem; }
+.ec-skeleton-grid-article { grid-template-columns:minmax(0,1fr) 15rem; margin-top:1.25rem; }
+.ec-skeleton-card,.ec-skeleton-panel { display:grid; align-content:start; gap:1rem; min-width:0; padding:1.2rem; border:1px solid var(--ec-border); border-radius:var(--ec-radius-lg,1rem); background-color:var(--ec-surface); }
+.ec-skeleton-card { min-height:8.5rem; }
+.ec-skeleton-card span { width:2.2rem; height:2.2rem; border-radius:.65rem; }
+.ec-skeleton-card b { width:55%; height:1.4rem; border-radius:.4rem; }
+.ec-skeleton-card i { width:75%; height:.6rem; border-radius:999px; }
+.ec-skeleton-panel { min-height:12rem; }
+.ec-skeleton-panel > span { width:8rem; height:.7rem; border-radius:999px; }
+.ec-skeleton-panel > b { width:55%; height:1.15rem; border-radius:.4rem; }
+.ec-skeleton-lines { display:grid; gap:.75rem; }
+.ec-skeleton-lines span { display:block; width:100%; height:.62rem; border-radius:999px; }
+.ec-skeleton-lines span:nth-child(3n+2) { width:88%; }
+.ec-skeleton-lines span:nth-child(3n) { width:66%; }
+.ec-skeleton-code { padding:1rem; border-radius:.65rem; }
+.ec-skeleton-subheading { width:42%; height:1rem; border-radius:.4rem; margin-block:.6rem; }
+.ec-skeleton-toc { min-height:15rem; }
+.ec-skeleton-chart { display:flex; align-items:end; gap:.55rem; height:12rem; padding-top:1rem; }
+.ec-skeleton-chart i { flex:1; height:45%; border-radius:.4rem .4rem 0 0; background:linear-gradient(100deg,var(--ec-surface-muted) 20%,color-mix(in srgb,var(--ec-surface-muted) 55%,white) 42%,var(--ec-surface-muted) 64%); background-size:220% 100%; animation:ec-skeleton-shimmer 1.35s ease-in-out infinite; }
+.ec-skeleton-chart i:nth-child(2n) { height:72%; }
+.ec-skeleton-chart i:nth-child(3n) { height:55%; }
+.ec-admin-skeleton { padding:1rem; }
+.ec-admin-skeleton-tree { display:grid; gap:.6rem; margin-top:.5rem; }
+.ec-admin-skeleton-tree > div { display:flex; align-items:center; gap:.8rem; height:3.2rem; padding:.6rem; border-radius:.65rem; background-size:220% 100%; }
+.ec-admin-skeleton-tree i { width:1.5rem; height:1.5rem; border-radius:.45rem; background:var(--ec-surface); }
+.ec-admin-skeleton-tree span { width:45%; height:.65rem; border-radius:999px; background:var(--ec-surface); }
+.ec-admin-skeleton-tree em { width:15%; height:.55rem; margin-left:auto; border-radius:999px; background:var(--ec-surface); }
+.ec-command-skeleton { display:grid; gap:.5rem; padding:.5rem; }
+.ec-command-skeleton > div { display:flex; align-items:center; gap:.8rem; min-height:3.2rem; padding:.7rem; border-radius:.65rem; }
+.ec-command-skeleton i { width:1.8rem; height:1.8rem; border-radius:.5rem; background:var(--ec-surface); }
+.ec-command-skeleton span { width:48%; height:.65rem; border-radius:999px; background:var(--ec-surface); }
+.ec-command-skeleton em { width:20%; height:.55rem; margin-left:auto; border-radius:999px; background:var(--ec-surface); }
+.ec-home-stat-skeleton { display:block; width:3.2rem; height:1.5rem; border-radius:.35rem; }
+.ec-home-stat-value:has(.ec-home-stat-skeleton) { display:block; }
+.ec-home-track-skeleton span,.ec-home-track-skeleton i,
+.ec-topics-skeleton span,.ec-topics-skeleton i,.ec-topics-skeleton b,
+.ec-track-loading-kicker,.ec-track-loading-title,.ec-track-loading-copy,
+.ec-track-loading-toolbar i,.ec-track-loading-row > i,.ec-track-loading-row b,
+.ec-track-loading-row em,.ec-track-loading-row small,
+.ec-admin-loading span {
+  background:linear-gradient(100deg,var(--ec-surface-muted,#edf1ee) 20%,color-mix(in srgb,var(--ec-surface-muted,#edf1ee) 55%,white) 42%,var(--ec-surface-muted,#edf1ee) 64%);
+  background-size:220% 100%;
+  animation:ec-skeleton-shimmer 1.35s ease-in-out infinite;
+}
+.ec-home-track-skeleton,.ec-topics-skeleton,.ec-track-loading,.ec-admin-loading { animation:none; }
+@media(max-width:760px){
+ .ec-skeleton-grid-four{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .ec-skeleton-grid-problem,.ec-skeleton-grid-article{grid-template-columns:1fr}
+ .ec-skeleton-toc{display:none}
+}
+@media(max-width:520px){
+ .ec-skeleton-grid-two{grid-template-columns:1fr}
+ .ec-admin-skeleton{padding:.65rem}
+}
+@media(prefers-reduced-motion:reduce){
+ .ec-skeleton-block,.ec-skeleton-card,.ec-skeleton-panel,.ec-skeleton-lines span,
+ .ec-skeleton-code,.ec-command-skeleton>div,.ec-admin-skeleton-tree>div,
+ .ec-home-stat-skeleton,.ec-home-track-skeleton span,.ec-home-track-skeleton i,
+ .ec-topics-skeleton span,.ec-topics-skeleton i,.ec-topics-skeleton b,
+ .ec-track-loading-kicker,.ec-track-loading-title,.ec-track-loading-copy,
+ .ec-track-loading-toolbar i,.ec-track-loading-row>i,.ec-track-loading-row b,
+ .ec-track-loading-row em,.ec-track-loading-row small,.ec-admin-loading span,
+ .ec-skeleton-chart i { animation:none; }
+}
