@@ -87,7 +87,7 @@ router.put("/admin/reorder", authMiddleware, adminMiddleware, async (req, res) =
       operations = items.map((item, order) => {
         if (typeof item.name !== "string" || !item.name.trim()) throw new Error("Invalid topic.");
         return prisma.topic.updateMany({
-          where: { track, OR: [{ name: item.name }, ...(item.name === "Misc" ? [{ name: null }] : [])] },
+          where: { track, OR: [{ name: item.name }, ...(item.name === "Misc" ? [{ name: null }, { name: "" }] : [])] },
           data: { topicOrder: order },
         });
       });
@@ -98,7 +98,7 @@ router.put("/admin/reorder", authMiddleware, adminMiddleware, async (req, res) =
       operations = items.map((item, order) => {
         if (typeof item.id !== "string" || !item.id.trim()) throw new Error("Invalid content item.");
         return prisma.topic.updateMany({
-          where: { id: item.id, track, OR: [{ name: req.body.topic }, ...(req.body.topic === "Misc" ? [{ name: null }] : [])] },
+          where: { id: item.id, track, OR: [{ name: req.body.topic }, ...(req.body.topic === "Misc" ? [{ name: null }, { name: "" }] : [])] },
           data: { contentOrder: order },
         });
       });
