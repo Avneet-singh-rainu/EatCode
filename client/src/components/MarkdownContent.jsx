@@ -17,7 +17,7 @@ import NoteEditor from "./NoteEditor";
 import remarkColorText from "../utils/remarkColorText";
 import { annotationStatusLabel } from "../utils/annotations";
 import { toast } from "../utils/toast";
-import { isHtmlContent } from "../utils/contentFormat";
+import { getHtmlContent } from "../utils/contentFormat";
 import { sanitizeSvgMarkup, svgMarkupToDataUrl } from "../utils/svgSanitize";
 import {
   createTextWalker,
@@ -1645,12 +1645,14 @@ const MarkdownContent = ({
     [images]
   );
 
+  const htmlContent = useMemo(() => getHtmlContent(content), [content]);
+
   const htmlData = useMemo(
     () =>
-      isHtmlContent(content) && typeof DOMParser !== "undefined"
-        ? buildHtmlTree(content, images)
+      htmlContent && typeof DOMParser !== "undefined"
+        ? buildHtmlTree(htmlContent, images)
         : null,
-    [content, images]
+    [htmlContent, images]
   );
 
   const rendered = useMemo(() => {
