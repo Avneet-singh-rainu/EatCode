@@ -3586,3 +3586,41 @@ body {
  .ec-content-actionbar button{min-height:40px;padding-inline:11px}
 }
 @media(prefers-reduced-motion:reduce){.ec-admin-loading span{animation:none}}
+
+
+/* Keep the article editor ribbon clear of the caret while the page scrolls. */
+.ec-content-editor {
+  overflow: visible;
+}
+.ec-content-editor .tiptap-editor .ProseMirror {
+  scroll-margin-top: 190px;
+}
+html:has(.ec-content-editor .ProseMirror:focus) {
+  scroll-padding-top: 190px;
+}
+@media (max-width: 700px) {
+  .ec-content-editor .tiptap-editor .ProseMirror {
+    scroll-margin-top: 220px;
+  }
+  html:has(.ec-content-editor .ProseMirror:focus) {
+    scroll-padding-top: 220px;
+  }
+}
+
+/* Default reader sizing: keep navigation close to the compact preset while
+   leaving the TOC typography and layout untouched. */
+html[data-font-size="default"] .ec-reader-sidebar nav[aria-label="Guide topics"] > section > button {
+  font-size: 0.75rem;
+}
+html[data-font-size="default"] .ec-reader-sidebar nav[aria-label="Guide topics"] [data-guide-id] > button:first-of-type {
+  font-size: 0.75rem;
+}
+html[data-font-size="default"] .ec-reader-sidebar input {
+  font-size: 0.75rem;
+}
+html[data-font-size="default"] .ec-reader-sidebar h2 {
+  font-size: 0.95rem;
+}
+html[data-font-size="default"] .ec-reader-sidebar .ec-reader-sidebar-scroll {
+  font-size: 0.75rem;
+}
