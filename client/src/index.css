@@ -3785,3 +3785,28 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 .ec-track-pagination button.bg-emerald-600{border-color:var(--ec-accent);background:var(--ec-accent);color:#fff}
 @media(max-width:760px){.ec-track-content{width:calc(100% - 32px)}.ec-track-heading-redesign .ec-track-heading-row{align-items:flex-start;flex-direction:column}.ec-track-filters-redesign{grid-template-columns:1fr 1fr}.ec-track-filters-redesign input{grid-column:1/-1}}
 @media(max-width:480px){.ec-track-heading-redesign{padding-top:28px}.ec-track-heading-redesign .ec-track-heading-stats{gap:15px}.ec-track-problem-row{gap:9px;padding:14px 5px}.ec-track-problem-row>span:nth-last-child(2){display:none}.ec-track-problem-row>span:nth-child(3)>span:first-child{font-size:15px}.ec-track-pagination{justify-content:center}.ec-track-pagination button{min-width:30px;padding:7px}}
+
+
+/* Authentication pages — editorial split-screen composition */
+.ec-auth-redesign{display:grid;grid-template-columns:minmax(0,1fr) minmax(420px,.85fr);min-height:calc(100vh - 56px);background:var(--ec-bg);color:var(--ec-text)}
+.ec-auth-story{position:relative;display:flex;flex-direction:column;justify-content:space-between;min-height:650px;padding:38px clamp(28px,6vw,88px);overflow:hidden;background:var(--ec-surface);border-right:1px solid var(--ec-border)}
+.ec-auth-story:after{position:absolute;right:-130px;bottom:-210px;width:470px;height:470px;border:1px solid var(--ec-border);border-radius:50%;content:"";box-shadow:0 0 0 42px var(--ec-bg),0 0 0 43px var(--ec-border),0 0 0 95px var(--ec-surface),0 0 0 96px var(--ec-border);opacity:.8}
+.ec-auth-wordmark{position:relative;z-index:1;width:max-content;color:var(--ec-text);font-size:18px;font-weight:900;letter-spacing:-.06em}.ec-auth-wordmark span{color:var(--ec-accent)}
+.ec-auth-story-copy{position:relative;z-index:1;max-width:610px;margin:auto 0;padding:80px 0}
+.ec-auth-story-copy h1{margin:20px 0;font-family:Georgia,serif;font-size:clamp(43px,5.4vw,74px);line-height:1.02;letter-spacing:-.055em;font-weight:550}
+.ec-auth-story-copy h1 em{color:var(--ec-accent);font-weight:500}
+.ec-auth-story-copy p{max-width:440px;color:var(--ec-text-muted);font-size:15px;line-height:1.8}
+.ec-auth-story-foot{position:relative;z-index:1;display:flex;justify-content:space-between;color:var(--ec-text-muted);font-size:9px;font-weight:800;letter-spacing:.15em}
+.ec-auth-form-side{display:grid;place-items:center;padding:52px clamp(24px,5vw,76px)}
+.ec-auth-redesign .ec-auth-card{width:100%;max-width:440px;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none}
+.ec-auth-form-heading{margin-bottom:32px}.ec-auth-form-heading h2{margin-top:12px;color:var(--ec-text);font-family:Georgia,serif;font-size:35px;font-weight:550;letter-spacing:-.035em}.ec-auth-form-heading p{margin-top:8px;color:var(--ec-text-muted);font-size:13px}
+.ec-auth-form{display:grid;gap:10px}.ec-auth-form label{margin-top:10px;color:var(--ec-text);font-size:11px;font-weight:800}
+.ec-auth-form input{width:100%;padding:13px 14px;border:1px solid var(--ec-border);border-radius:3px;background:var(--ec-surface);color:var(--ec-text);font-size:13px;outline:none}
+.ec-auth-form input:focus{border-color:var(--ec-accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--ec-accent) 13%,transparent)}
+.ec-auth-form button{display:flex;justify-content:space-between;align-items:center;margin-top:18px;padding:15px 17px;background:var(--ec-accent);color:#fff;font-size:12px;font-weight:800}
+.ec-auth-form button:disabled{opacity:.55;cursor:wait}
+.ec-auth-error{margin-bottom:16px;padding:11px 13px;border:1px solid #d66b6b55;background:#d66b6b12;color:#d66b6b;font-size:12px}
+.ec-auth-switch{margin-top:28px;color:var(--ec-text-muted);font-size:12px}.ec-auth-switch a{color:var(--ec-accent);font-weight:800}
+.ec-auth-back{display:inline-block;margin-top:36px;color:var(--ec-text-muted);font-size:11px}
+@media(max-width:850px){.ec-auth-redesign{grid-template-columns:1fr}.ec-auth-story{min-height:360px;padding:25px 30px}.ec-auth-story-copy{padding:48px 0}.ec-auth-story-copy h1{font-size:48px}.ec-auth-story:after{right:-180px;bottom:-300px}.ec-auth-story-foot{display:none}.ec-auth-form-side{padding:45px 28px 65px}}
+@media(max-width:480px){.ec-auth-story{min-height:320px;padding:22px}.ec-auth-story-copy{padding:42px 0 24px}.ec-auth-story-copy h1{font-size:41px}.ec-auth-form-side{padding:38px 22px 55px}.ec-auth-form-heading h2{font-size:30px}}
