@@ -152,7 +152,7 @@ const Stats = () => {
   }
 
   return (
-    <main className="mx-auto w-full max-w-6xl px-4 py-8">
+    <main className="ec-stats-page mx-auto w-full max-w-6xl px-4 py-8">
       <header className="mb-7 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <Link to="/admin" className="text-xs font-semibold uppercase tracking-[0.18em] text-emerald-700 hover:underline dark:text-emerald-400">
