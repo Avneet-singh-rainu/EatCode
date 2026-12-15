@@ -14,9 +14,23 @@ router.get("/", async (req, res) => {
     const where = req.query.track
       ? { track: { equals: String(req.query.track), mode: "insensitive" } }
       : undefined;
+    const summary = String(req.query.summary || "").toLowerCase() === "true";
     const topics = await prisma.topic.findMany({
       where,
       orderBy: { createdAt: "asc" },
+      ...(summary
+        ? {
+            select: {
+              id: true,
+              track: true,
+              kind: true,
+              name: true,
+              title: true,
+              difficulty: true,
+              tags: true,
+            },
+          }
+        : {}),
     });
     res.json(withId(topics));
   } catch (error) {
