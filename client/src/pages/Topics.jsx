@@ -137,11 +137,11 @@ const Topics = () => {
                 <button key={item.key} type="button" className={filter === item.key ? "active" : ""} aria-pressed={filter === item.key} onClick={() => setFilter(item.key)}>{item.label}</button>
               ))}
             </div>
-            <span className="ec-topics-result-count">{loading ? "Loading paths…" : filteredTracks.length + (filteredTracks.length === 1 ? " path" : " paths")}</span>
+            <span className="ec-topics-result-count">{loading ? <span className="ec-inline-count-skeleton" aria-label="Loading path count" /> : filteredTracks.length + (filteredTracks.length === 1 ? " path" : " paths")}</span>
           </div>
 
           {loading ? (
-            <div className="ec-topics-grid" role="status" aria-label="Loading learning paths">
+            <div className="ec-topics-grid" role="status" aria-busy="true" aria-label="Loading learning paths">
               {Array.from({ length: 4 }).map((_, index) => <div className="ec-topics-skeleton" key={index}><span /><i /><i /><b /></div>)}
             </div>
           ) : filteredTracks.length === 0 ? (

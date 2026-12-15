@@ -8,7 +8,7 @@ import TrackDocs from "../components/TrackDocs";
 import usePageSeo from "../hooks/usePageSeo";
 
 const TrackLoadingSkeleton = () => (
-  <div className="ec-track-loading" role="status" aria-label="Loading track">
+  <div className="ec-track-loading" role="status" aria-busy="true" aria-label="Loading track">
     <span className="ec-track-loading-kicker" />
     <span className="ec-track-loading-title" />
     <span className="ec-track-loading-copy" />

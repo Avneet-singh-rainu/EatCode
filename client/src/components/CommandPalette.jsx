@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { fetchTopicSummaries, fetchTracks } from "../utils/api";
 import { topicSlug, trackSlug } from "../utils/slug";
+import { CommandPaletteSkeleton } from "./LoadingSkeletons";
 
 const RECENTS_KEY = "eatcode-palette-recents";
 const MAX_RECENTS = 5;
@@ -268,9 +269,7 @@ const CommandPalette = () => {
           className="max-h-[52vh] overflow-y-auto p-2"
         >
           {!catalogue && (
-            <p className="px-3 py-6 text-center text-sm text-slate-500 dark:text-slate-400">
-              Loading tracks and guides…
-            </p>
+            <CommandPaletteSkeleton />
           )}
           {catalogue && filtered.length === 0 && (
             <p className="px-3 py-6 text-center text-sm text-slate-500 dark:text-slate-400">
