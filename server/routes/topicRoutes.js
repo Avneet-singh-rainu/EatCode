@@ -406,7 +406,10 @@ router.get("/:name", async (req, res) => {
       });
     }
 
-    const dataByName = await prisma.topic.findMany({\n      where: { AND: and },\n      orderBy: [{ topicOrder: "asc" }, { contentOrder: "asc" }, { createdAt: "asc" }, { id: "asc" }],\n    });
+    const dataByName = await prisma.topic.findMany({
+      where: { AND: and },
+      orderBy: [{ topicOrder: "asc" }, { contentOrder: "asc" }, { createdAt: "asc" }, { id: "asc" }],
+    });
     res.status(200).json(withId(dataByName));
   } catch (error) {
     console.log("error in findByName " + error);
