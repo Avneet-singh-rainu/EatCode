@@ -1,4 +1,6 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
+import api from "../utils/authApi";
+import { API_BASE } from "../utils/apiBase";
 import { useTheme } from "../hooks/useTheme";
 import {
   APP_FONT_SIZES,
@@ -113,6 +115,43 @@ const Settings = () => {
     }
   });
   const [widthReset, setWidthReset] = useState(false);
+  const [remoteSettingsReady, setRemoteSettingsReady] = useState(false);
+
+  // Signed-in users load this preference from their account. Guests continue
+  // using the local device preference.
+  useEffect(() => {
+    let active = true;
+    if (!sessionStorage.getItem("token")) {
+      setRemoteSettingsReady(true);
+      return () => { active = false; };
+    }
+
+    api
+      .get(`${API_BASE}/user/settings`)
+      .then(({ data }) => {
+        if (!active || !data?.settings?.codeBlockDefault) return;
+        if (["expanded", "collapsed"].includes(data.settings.codeBlockDefault)) {
+          setSetting("codeBlockDefault", data.settings.codeBlockDefault);
+        }
+      })
+      .catch(() => {
+        // Keep the local preference if the account setting cannot be loaded.
+      })
+      .finally(() => {
+        if (active) setRemoteSettingsReady(true);
+      });
+
+    return () => { active = false; };
+  }, [setSetting]);
+
+  useEffect(() => {
+    if (!remoteSettingsReady || !sessionStorage.getItem("token")) return;
+    api.put(`${API_BASE}/user/settings`, {
+      codeBlockDefault: settings.codeBlockDefault,
+    }).catch(() => {
+      // Local preference remains available if account sync is temporarily down.
+    });
+  }, [remoteSettingsReady, settings.codeBlockDefault]);
 
   const chooseSidebar = (mode) => {
     setSidebarMode(mode);
@@ -138,7 +177,7 @@ const Settings = () => {
         Settings
       </h1>
       <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
-        Appearance preferences are saved on this device.
+        Appearance preferences are saved on this device. Code block defaults sync to your account when signed in.
       </p>
 
       <div className="mt-6 space-y-4">
