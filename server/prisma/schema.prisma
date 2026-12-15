@@ -9,6 +9,9 @@ datasource db {
 model Topic {
   id             String   @id @default(cuid())
   track          String   @default("DSA")
+  trackOrder     Int      @default(0)
+  topicOrder     Int      @default(0)
+  contentOrder   Int      @default(0)
   kind           String   @default("problem")
   name           String?
   title          String?
