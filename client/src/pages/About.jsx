@@ -27,8 +27,8 @@ const STEPS = [
 
 const About = () => {
   return (
-    <div className="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-200 min-h-screen">
-      <div className="w-full px-4 py-10">
+    <div className="ec-info-page ec-about-page bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-200 min-h-screen">
+      <div className="ec-info-container w-full px-4 py-10">
         {/* Hero */}
         <div className="max-w-3xl">
           <p className="text-xs uppercase tracking-widest text-emerald-400 mb-2">
