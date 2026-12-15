@@ -29,8 +29,8 @@ const Login = () => {
   };
 
   return (
-    <div className="w-full min-h-screen flex items-center justify-center bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-200">
-      <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-8 rounded-lg w-full max-w-sm">
+    <div className="ec-auth-page ec-login-page w-full min-h-screen flex items-center justify-center bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-200">
+      <div className="ec-auth-card bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-8 rounded-lg w-full max-w-sm">
         <h2 className="text-3xl font-bold mb-6 text-emerald-700 dark:text-emerald-400">
           Login
         </h2>
