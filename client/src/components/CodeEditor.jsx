@@ -12,6 +12,7 @@ import api from "../utils/authApi";
 import fetchUserByid from "../utils/fetchUserById";
 import ArticleView from "./ArticleView";
 import MarkdownContent from "./MarkdownContent";
+import usePageSeo from "../hooks/usePageSeo";
 
 function getStoredUser() {
   try {
@@ -106,6 +107,36 @@ function CodeEditor() {
   const [isSaved, setIsSaved] = useState(false);
   const [isDone, setIsDone] = useState(false);
   const pid = data?._id || data?.id;
+  const seoDescription = String(
+    data?.description ||
+      data?.statement ||
+      data?.content ||
+      `Practise ${data?.title || "coding problems"} with explanations and code examples on EatCode.`
+  )
+    .replace(/[#>*_`\[\]()]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim()
+    .slice(0, 160);
+  const isArticle = (data?.kind || "problem") === "article";
+  usePageSeo({
+    title: data?.title
+      ? `${data.title} ${isArticle ? "Guide" : "Coding Problem"}`
+      : "Coding Problems and Practice",
+    description: seoDescription,
+    type: isArticle ? "article" : "website",
+    indexable: Boolean(data) && !loadingProblem,
+    structuredData: data
+      ? {
+          "@context": "https://schema.org",
+          "@type": isArticle ? "Article" : "LearningResource",
+          headline: data.title,
+          name: data.title,
+          description: seoDescription,
+          learningResourceType: isArticle ? "Programming guide" : "Coding problem",
+          ...(data.difficulty ? { educationalLevel: data.difficulty } : {}),
+        }
+      : null,
+  });
   const storedUid = getStoredUser();
   const myId = storedUid?._id || storedUid?.id;
 
