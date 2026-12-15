@@ -232,7 +232,7 @@ const Admin = () => {
   const labelCls = "block text-xs font-semibold mb-1";
 
   return (
-    <div className="w-full max-w-6xl mx-auto px-4 py-8">
+    <div className="ec-admin-page w-full max-w-6xl mx-auto px-4 py-8">
       <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4 mb-7">
         <div>
           <p className="text-xs font-semibold uppercase tracking-[0.18em] text-emerald-700 dark:text-emerald-400 mb-2">
