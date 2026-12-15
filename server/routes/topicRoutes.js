@@ -86,7 +86,10 @@ router.put("/admin/reorder", authMiddleware, adminMiddleware, async (req, res) =
       if (typeof track !== "string" || !track.trim()) return res.status(400).json({ message: "Track is required." });
       operations = items.map((item, order) => {
         if (typeof item.name !== "string" || !item.name.trim()) throw new Error("Invalid topic.");
-        return prisma.topic.updateMany({\n          where: { track, OR: [{ name: item.name }, ...(item.name === "Misc" ? [{ name: null }] : [])] },\n          data: { topicOrder: order },\n        });
+        return prisma.topic.updateMany({
+          where: { track, OR: [{ name: item.name }, ...(item.name === "Misc" ? [{ name: null }] : [])] },
+          data: { topicOrder: order },
+        });
       });
     } else if (level === "content") {
       if (typeof track !== "string" || !track.trim() || typeof req.body.topic !== "string") {
