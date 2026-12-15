@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { useSelector } from "react-redux";
 import api from "../utils/authApi";
@@ -37,6 +37,13 @@ const Admin = () => {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
   const [dragged, setDragged] = useState(null);
+  const treeContainerRef = useRef(null);
+
+  const setAllTreeNodes = (open) => {
+    treeContainerRef.current?.querySelectorAll("details").forEach((node) => {
+      node.open = open;
+    });
+  };
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -167,16 +174,20 @@ const Admin = () => {
         <div className="ec-admin-toolbar">
           <label className="ec-admin-search"><span aria-hidden="true">⌕</span><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search track, topic or content..." /></label>
           <select value={kind} onChange={(event) => setKind(event.target.value)} aria-label="Filter by content type"><option value="All">All types</option><option value="article">Articles</option><option value="problem">Problems</option></select>
-          <button type="button" onClick={load} disabled={loading || saving}>↻ Refresh</button>
+          <div className="ec-admin-tree-controls">
+            <button type="button" onClick={() => setAllTreeNodes(true)} disabled={loading || visibleTree.length === 0}>Expand all</button>
+            <button type="button" onClick={() => setAllTreeNodes(false)} disabled={loading || visibleTree.length === 0}>Collapse all</button>
+            <button type="button" onClick={load} disabled={loading || saving}>↻ Refresh</button>
+          </div>
         </div>
         {error && <div className="ec-admin-error" role="alert">{error}</div>}
         {saving && <div className="ec-admin-tree-saving" role="status">Saving learning order…</div>}
         {loading ? <div className="ec-admin-loading"><span /><span /><span /></div> : visibleTree.length === 0 ? (
           <div className="ec-admin-empty"><span>⌕</span><h3>No content found</h3><p>Try changing your search or create something new.</p><Link to="/admin/new">Create content →</Link></div>
         ) : (
-          <div className="ec-admin-tree">
+          <div className="ec-admin-tree" ref={treeContainerRef}>
             {visibleTree.map((trackNode) => (
-              <details key={trackNode.track} className="ec-admin-tree-track" open
+              <details key={trackNode.track} className="ec-admin-tree-track"
                 onDragOver={(event) => { if (dragged?.level === "track") event.preventDefault(); }}
                 onDrop={(event) => handleDrop(event, { level: "track", key: trackNode.track })}>
                 <summary draggable onDragStart={() => setDragged({ level: "track", key: trackNode.track })}
