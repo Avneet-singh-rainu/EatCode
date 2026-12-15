@@ -1,4 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
+import api from "../utils/authApi";
+import { API_BASE } from "../utils/apiBase";
 
 // Reader appearance preferences, stored per device like the theme and the
 // application text size. Each value is applied as an attribute on <html> so the
@@ -133,6 +135,8 @@ const FIELDS = {
 };
 
 const EVENT = "eatcode:reader-settings";
+let remoteSettingsToken = null;
+let remoteSettingsPromise = null;
 
 export const SIDEBAR_STATE_KEY = "eatcode-docs-sidebar";
 export const SIDEBAR_WIDTH_KEY = "eatcode-docs-sidebar-width";
@@ -190,6 +194,7 @@ const sameSettings = (a, b) =>
 
 export function useReaderSettings() {
   const [settings, setSettings] = useState(readReaderSettings);
+  const [remoteReady, setRemoteReady] = useState(false);
 
   // Apply + persist whenever a value changes.
   useEffect(() => {
@@ -206,6 +211,44 @@ export function useReaderSettings() {
     });
     window.dispatchEvent(new CustomEvent(EVENT, { detail: settings }));
   }, [settings]);
+
+  // Load the account preference once per signed-in session, even when the
+  // reader opens an article directly without visiting Settings first.
+  useEffect(() => {
+    const token = sessionStorage.getItem("token");
+    if (!token) {
+      setRemoteReady(true);
+      return;
+    }
+
+    if (remoteSettingsToken !== token) {
+      remoteSettingsToken = token;
+      remoteSettingsPromise = api
+        .get(`${API_BASE}/user/settings`)
+        .then(({ data }) => {
+          const value = data?.settings?.codeBlockDefault;
+          if (["expanded", "collapsed"].includes(value)) {
+            try {
+              localStorage.setItem(FIELDS.codeBlockDefault.key, value);
+            } catch {
+              // Account preference still applies to the active hook instances.
+            }
+            window.dispatchEvent(new CustomEvent(EVENT));
+          }
+        })
+        .catch(() => {
+          remoteSettingsToken = null;
+        });
+    }
+
+    let active = true;
+    Promise.resolve(remoteSettingsPromise).finally(() => {
+      if (active) setRemoteReady(true);
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   // Keep other tabs and other hook instances in sync. The equality check stops
   // the custom event this hook fires from feeding a fresh object back in.
@@ -241,5 +284,5 @@ export function useReaderSettings() {
     []
   );
 
-  return { settings, setSetting, options };
+  return { settings, setSetting, options, remoteReady };
 }
