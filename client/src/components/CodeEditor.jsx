@@ -4,7 +4,7 @@ import ReactPlayer from "react-player";
 import { useDispatch, useSelector } from "react-redux";
 import { executeCode } from "../store/codeExecutionSlice";
 import { Link, useLocation, useParams } from "react-router-dom";
-import axios from "axios";
+import { fetchTopicById } from "../utils/api";
 import { API_BASE } from "../utils/apiBase";
 import { useTheme } from "../hooks/useTheme";
 import { useNavigate } from "react-router-dom";
@@ -86,7 +86,7 @@ function CodeEditor() {
   const params = useParams();
   const { isDark } = useTheme();
   const [data, setData] = useState(location.state?.data || null);
-  const [loadingProblem, setLoadingProblem] = useState(!location.state?.data);
+  const [loadingProblem, setLoadingProblem] = useState(!location.state?.data?._detailLoaded);
   const { isLoading, isError, errorMessage } = useSelector(
     (state) => state.codeExecution
   );
@@ -176,25 +176,29 @@ function CodeEditor() {
   };
 
   useEffect(() => {
-    if (data) return;
-    const qid = params.question;
+    const qid = params.question || data?._id || data?.id;
+    if (data?._detailLoaded) {
+      setLoadingProblem(false);
+      return undefined;
+    }
     if (!qid) {
       setLoadingProblem(false);
-      return;
+      return undefined;
     }
-    const load = async () => {
-      try {
-        const resp = await axios.get(`${API_BASE}/api/topics/id/${qid}`);
-        setData(resp.data);
-        setCodes({ java: toCode(resp.data?.code, "java") });
-      } catch (e) {
-        console.error("Failed to load problem:", e);
-      } finally {
-        setLoadingProblem(false);
-      }
-    };
-    load();
-  }, [data, params.question]);
+    let active = true;
+    setLoadingProblem(true);
+    fetchTopicById(qid)
+      .then((detail) => {
+        if (!active) return;
+        setData(detail);
+        setCodes({ java: toCode(detail?.code, "java") });
+      })
+      .catch((error) => {
+        if (active) console.error("Failed to load problem:", error);
+      })
+      .finally(() => { if (active) setLoadingProblem(false); });
+    return () => { active = false; };
+  }, [params.question, data?._id, data?.id, data?._detailLoaded]);
 
   const runCode = async () => {
     try {
