@@ -29,55 +29,32 @@ const Login = () => {
   };
 
   return (
-    <div className="ec-auth-page ec-login-page w-full min-h-screen flex items-center justify-center bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-200">
-      <div className="ec-auth-card bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-8 rounded-lg w-full max-w-sm">
-        <h2 className="text-3xl font-bold mb-6 text-emerald-700 dark:text-emerald-400">
-          Login
-        </h2>
-        {isError && (
-          <p className="text-rose-600 dark:text-rose-400 mb-4">{errorMessage}</p>
-        )}
-        <form onSubmit={handleSubmit}>
-          <div className="mb-4">
-            <label className="block text-sm font-semibold mb-2">Email</label>
-            <input
-              type="text"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              className="w-full px-3 py-2 border border-slate-300 dark:border-slate-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-200"
-              required
-            />
-          </div>
-          <div className="mb-4">
-            <label className="block text-sm font-semibold mb-2">Password</label>
-            <input
-              type="password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              className="w-full px-3 py-2 border border-slate-300 dark:border-slate-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-200"
-              required
-              minLength={6}
-            />
-          </div>
-          <button
-            type="submit"
-            disabled={isLoading}
-            className="w-full bg-emerald-500 hover:bg-emerald-400 disabled:opacity-50 text-white font-bold py-2 px-4 rounded-full"
-          >
-            {isLoading ? "Logging in..." : "Login"}
-          </button>
-        </form>
-        <p className="mt-4 text-center text-slate-500 dark:text-slate-400">
-          Don&apos;t have an account?{" "}
-          <Link
-            to="/signup"
-            className="text-emerald-700 dark:text-emerald-400 hover:underline"
-          >
-            Sign Up
-          </Link>
-        </p>
-      </div>
-    </div>
+    <main className="ec-auth-page ec-login-page ec-auth-redesign">
+      <section className="ec-auth-story">
+        <Link to="/" className="ec-auth-wordmark">Eat<span>Code</span></Link>
+        <div className="ec-auth-story-copy">
+          <span className="ec-about-kicker">WELCOME BACK</span>
+          <h1>Pick up where<br /><em>your curiosity left off.</em></h1>
+          <p>Your saved problems, completed work and learning paths are waiting for you.</p>
+        </div>
+        <div className="ec-auth-story-foot"><span>LEARN WITH INTENTION</span><span>01 / 02</span></div>
+      </section>
+      <section className="ec-auth-form-side">
+        <div className="ec-auth-card">
+          <div className="ec-auth-form-heading"><span className="ec-about-kicker">YOUR ACCOUNT</span><h2>Sign in to EatCode</h2><p>Use your email and password to continue.</p></div>
+          {isError && <p className="ec-auth-error" role="alert">{errorMessage}</p>}
+          <form onSubmit={handleSubmit} className="ec-auth-form">
+            <label htmlFor="login-email">Email address</label>
+            <input id="login-email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" required />
+            <label htmlFor="login-password">Password</label>
+            <input id="login-password" type="password" value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="current-password" required minLength={6} />
+            <button type="submit" disabled={isLoading}>{isLoading ? "Signing in…" : "Sign in"} <span aria-hidden="true">→</span></button>
+          </form>
+          <p className="ec-auth-switch">New to EatCode? <Link to="/signup">Create an account</Link></p>
+          <Link to="/" className="ec-auth-back">← Back to the learning library</Link>
+        </div>
+      </section>
+    </main>
   );
 };
 
