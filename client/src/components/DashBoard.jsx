@@ -205,7 +205,7 @@ const UserDashboard = () => {
   }
 
   return (
-    <div className="w-full space-y-5">
+    <div className="ec-dashboard w-full space-y-5">
       {/* Greeting + streak */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
