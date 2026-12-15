@@ -115,35 +115,6 @@ const Settings = () => {
     }
   });
   const [widthReset, setWidthReset] = useState(false);
-  const [remoteSettingsReady, setRemoteSettingsReady] = useState(false);
-
-  // Signed-in users load this preference from their account. Guests continue
-  // using the local device preference.
-  useEffect(() => {
-    let active = true;
-    if (!sessionStorage.getItem("token")) {
-      setRemoteSettingsReady(true);
-      return () => { active = false; };
-    }
-
-    api
-      .get(`${API_BASE}/user/settings`)
-      .then(({ data }) => {
-        if (!active || !data?.settings?.codeBlockDefault) return;
-        if (["expanded", "collapsed"].includes(data.settings.codeBlockDefault)) {
-          setSetting("codeBlockDefault", data.settings.codeBlockDefault);
-        }
-      })
-      .catch(() => {
-        // Keep the local preference if the account setting cannot be loaded.
-      })
-      .finally(() => {
-        if (active) setRemoteSettingsReady(true);
-      });
-
-    return () => { active = false; };
-  }, [setSetting]);
-
   useEffect(() => {
     if (!remoteReady || !sessionStorage.getItem("token")) return;
     api.put(`${API_BASE}/user/settings`, {
