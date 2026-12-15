@@ -73,7 +73,9 @@ const Navbar = () => {
   }, [menuOpen]);
 
   useEffect(() => {
-    if (!menuOpen) return undefined;
+    if (!menuOpen || !window.matchMedia("(max-width: 767px)").matches) {
+      return undefined;
+    }
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     return () => {
