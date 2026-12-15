@@ -1402,8 +1402,16 @@ const MarkdownContent = ({
     const report = () => {
       const used = new Set();
       const headings = [];
-      root.querySelectorAll("h1, h2, h3, h4").forEach((node) => {
-        if (node.closest("[data-note-ui]")) return;
+      root.querySelectorAll("h1, h2, h3, h4, h5, h6").forEach((node) => {
+        // The article title/metadata headings are hidden in the reader and
+        // should not become navigation entries. Also ignore hidden headings
+        // from authored HTML or responsive content.
+        if (
+          node.closest("[data-note-ui]") ||
+          node.hidden ||
+          node.getAttribute("aria-hidden") === "true" ||
+          node.closest("[hidden], [aria-hidden='true']")
+        ) return;
         const text = (node.textContent || "").replace(/\\s+/g, " ").trim();
         if (!text) return;
         const base = headingSlug(text);
