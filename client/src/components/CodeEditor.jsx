@@ -279,211 +279,90 @@ function CodeEditor() {
   }
 
   return (
-    <div className="ec-workspace min-h-[calc(100vh-3.5rem)] lg:h-[calc(100vh-3.5rem)] lg:overflow-hidden bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-200">
-      <div className="w-full h-full px-4 py-3 flex flex-col gap-3">
-        <Link
-          to={listPath}
-          className="text-emerald-700 dark:text-emerald-400 hover:underline text-sm shrink-0"
-        >
-          ← Back to problems
-        </Link>
-
-        <div className="flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-2 gap-4 lg:overflow-hidden">
-          {/* Left: problem */}
-          <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg p-5 lg:overflow-y-auto lg:min-h-0">
-            <div className="flex items-center gap-3 mb-2">
-              <h1 className="text-2xl font-bold flex-1 min-w-0">{data.title}</h1>
-              <button
-                onClick={toggleDone}
-                title={isDone ? "Mark as unsolved" : "Mark as solved"}
-                className={`text-xs shrink-0 hover:underline whitespace-nowrap ${
-                  isDone
-                    ? "text-emerald-600 dark:text-emerald-400"
-                    : "text-slate-400 dark:text-slate-500 hover:text-emerald-600 dark:hover:text-emerald-300"
-                }`}
-              >
-                {isDone ? "Solved ✓" : "Mark done"}
-              </button>
-              <button
-                onClick={toggleSave}
-                title={isSaved ? "Remove bookmark" : "Bookmark"}
-                className={`text-xl shrink-0 ${
-                  isSaved
-                    ? "text-amber-500"
-                    : "text-slate-300 hover:text-amber-500 dark:text-slate-600 dark:hover:text-amber-400"
-                }`}
-              >
-                {isSaved ? "★" : "☆"}
-              </button>
-              {data.difficulty && (
-                <span
-                  className={`${difficultyColor(
-                    data.difficulty
-                  )} text-sm font-semibold border border-slate-300 dark:border-slate-700 rounded px-2 py-0.5`}
-                >
-                  {data.difficulty}
-                </span>
-              )}
+    <main className="ec-workspace ec-workspace-redesign min-h-[calc(100vh-3.5rem)]">
+      <header className="ec-workspace-header">
+        <div className="ec-workspace-breadcrumbs">
+          <Link to="/">Home</Link><span>/</span><Link to={listPath}>Problems</Link><span>/</span><span>{data.title}</span>
+        </div>
+        <div className="ec-workspace-title-row">
+          <div className="ec-workspace-title">
+            <span className="ec-workspace-kicker">{data.track || "PRACTICE SESSION"}</span>
+            <h1>{data.title}</h1>
+            <div className="ec-workspace-meta">
+              {data.difficulty && <span className={`ec-workspace-difficulty ${difficultyColor(data.difficulty)}`}>{data.difficulty}</span>}
+              {(data.tags || []).slice(0, 4).map((tag) => <span className="ec-workspace-tag" key={tag}>{tag}</span>)}
             </div>
-            {(data.tags || []).length > 0 && (
-              <div className="text-xs text-slate-500 dark:text-slate-400 mb-4">
-                {(data.tags || []).join(" · ")}
-              </div>
-            )}
-            <p className="mb-4 whitespace-normal break-words leading-relaxed text-slate-700 dark:text-slate-300">
-              {data.desc}
-            </p>
-
-            {data.content && (
-              <div className="mb-4 border-t border-slate-200 pt-4 dark:border-slate-800">
-                <h2 className="mb-2 text-xl font-bold text-slate-900 dark:text-white">
-                  Problem statement
-                </h2>
-                <MarkdownContent
-                  content={data.content}
-                  images={data.exampleImages || []}
-                  className="text-[17px]"
-                  storageKey={data._id || data.id || data.title}
-                />
-              </div>
-            )}
-
-            {(data.examples || []).map((v, i) => (
-              <div
-                key={i}
-                className="p-4 mt-3 bg-slate-100 dark:bg-slate-800 rounded-lg text-sm"
-              >
-                <p>
-                  <span className="font-semibold">Input:</span> {v.input}
-                </p>
-                <p>
-                  <span className="font-semibold">Output:</span> {v.output}
-                </p>
-                {v.explanation && (
-                  <p className="text-slate-500 dark:text-slate-400">
-                    <span className="font-semibold">Explanation:</span>{" "}
-                    {v.explanation}
-                  </p>
-                )}
-              </div>
-            ))}
-
-            <div className="flex gap-4 mt-4 text-sm">
-              {data.link && (
-                <a
-                  href={data.link}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="text-emerald-700 dark:text-emerald-400 hover:underline"
-                >
-                  Problem link →
-                </a>
-              )}
-              {data.videoUrl && (
-                <button
-                  onClick={() => setShowVideo((s) => !s)}
-                  className="text-emerald-700 dark:text-emerald-400 hover:underline"
-                >
-                  {showVideo ? "Hide video" : "Watch video"}
-                </button>
-              )}
-            </div>
-
-            {showVideo && data.videoUrl && (
-              <div className="mt-4 aspect-video bg-black rounded-lg overflow-hidden">
-                <ReactPlayer
-                  url={data.videoUrl}
-                  controls
-                  width="100%"
-                  height="100%"
-                />
-              </div>
-            )}
           </div>
-
-          {/* Right: editor */}
-          <div className="flex flex-col gap-3 lg:min-h-0 lg:overflow-hidden">
-            <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg p-3 flex flex-col min-h-[320px] lg:flex-1 lg:min-h-0">
-              <div className="flex items-center justify-between mb-2 px-1">
-                <div className="flex items-center gap-2">
-                  <h2 className="font-semibold text-sm">Code Editor</h2>
-                  <select
-                    value={lang}
-                    onChange={(e) => setLang(e.target.value)}
-                    className="text-sm px-2 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-600 focus:outline-none focus:ring-2 focus:ring-emerald-500"
-                  >
-                    {LANG_OPTIONS.map((l) => (
-                      <option key={l.id} value={l.id}>
-                        {l.label}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-                <button
-                  onClick={runCode}
-                  disabled={isLoading}
-                  className="bg-emerald-600 hover:bg-emerald-500 disabled:opacity-50 text-white text-sm font-bold py-1.5 px-5 rounded"
-                >
-                  {isLoading ? "Running..." : "Run"}
-                </button>
-              </div>
-              <div className="rounded-lg overflow-hidden border border-slate-300 dark:border-slate-700 flex-1 min-h-0">
-                <Editor
-                  height="100%"
-                  defaultLanguage="java"
-                  language={
-                    LANG_OPTIONS.find((l) => l.id === lang)?.monaco || "java"
-                  }
-                  theme={isDark ? "vs-dark" : "vs"}
-                  value={code}
-                  onChange={(v) => setCode(v || "")}
-                  options={{
-                    fontSize: 14,
-                    minimap: { enabled: false },
-                    scrollBeyondLastLine: false,
-                  }}
-                />
-              </div>
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-              <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg p-3">
-                <h3 className="font-semibold mb-2 text-sm text-slate-600 dark:text-slate-300">
-                  Input (stdin)
-                </h3>
-                <textarea
-                  value={inp}
-                  onChange={(e) => setInp(e.target.value)}
-                  rows={3}
-                  placeholder="Optional input for your program"
-                  className="w-full px-3 py-2 rounded-lg bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-600 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"
-                />
-              </div>
-
-              <div
-                ref={outputRef}
-                className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg p-3"
-              >
-                <h3 className="font-semibold mb-2 text-sm text-slate-600 dark:text-slate-300">
-                  Output
-                </h3>
-                <pre className="whitespace-pre-wrap text-sm bg-slate-100 dark:bg-slate-950 rounded-lg p-3 h-[5.5rem] overflow-y-auto">
-                  {isLoading
-                    ? "Running..."
-                    : isError
-                    ? `Error: ${
-                        typeof errorMessage === "string"
-                          ? errorMessage
-                          : JSON.stringify(errorMessage)
-                      }`
-                    : output || "Output will appear here"}
-                </pre>
-              </div>
-            </div>
+          <div className="ec-workspace-actions">
+            <button type="button" onClick={toggleSave} className={isSaved ? "is-saved" : ""} aria-label={isSaved ? "Remove bookmark" : "Bookmark problem"}>{isSaved ? "★ Saved" : "☆ Save"}</button>
+            <button type="button" onClick={toggleDone} className={isDone ? "is-done" : ""}>{isDone ? "✓ Completed" : "Mark complete"}</button>
           </div>
         </div>
+      </header>
+
+      <div className="ec-workspace-layout">
+        <section className="ec-workspace-problem" aria-label="Problem description">
+          <div className="ec-workspace-panel-heading"><span>THE CHALLENGE</span><span>READ & UNDERSTAND</span></div>
+          {data.desc && <p className="ec-workspace-description">{data.desc}</p>}
+          {data.content && (
+            <div className="ec-workspace-statement">
+              <h2>Problem statement</h2>
+              <MarkdownContent content={data.content} images={data.exampleImages || []} className="text-[17px]" storageKey={data._id || data.id || data.title} />
+            </div>
+          )}
+          {(data.examples || []).length > 0 && (
+            <section className="ec-workspace-examples">
+              <h2>Worked examples</h2>
+              {data.examples.map((example, index) => (
+                <article className="ec-workspace-example" key={index}>
+                  <div className="ec-workspace-example-title"><span>EXAMPLE {String(index + 1).padStart(2, "0")}</span></div>
+                  <div className="ec-workspace-example-grid">
+                    <div><span>INPUT</span><pre>{example.input}</pre></div>
+                    <div><span>OUTPUT</span><pre>{example.output}</pre></div>
+                  </div>
+                  {example.explanation && <p>{example.explanation}</p>}
+                </article>
+              ))}
+            </section>
+          )}
+          <div className="ec-workspace-resources">
+            {data.link && <a href={data.link} target="_blank" rel="noopener noreferrer">Original problem ↗</a>}
+            {data.videoUrl && <button type="button" onClick={() => setShowVideo((value) => !value)}>{showVideo ? "Hide walkthrough" : "Watch walkthrough"}</button>}
+          </div>
+          {showVideo && data.videoUrl && <div className="ec-workspace-video"><ReactPlayer url={data.videoUrl} controls width="100%" height="100%" /></div>}
+        </section>
+
+        <section className="ec-workspace-coding" aria-label="Code workspace">
+          <div className="ec-workspace-editor-panel">
+            <div className="ec-workspace-editor-toolbar">
+              <div><span className="ec-workspace-live-dot" /><strong>WORKSPACE</strong><span className="ec-workspace-file">solution.{lang === "javascript" ? "js" : lang === "python" ? "py" : lang === "cpp" ? "cpp" : "java"}</span></div>
+              <div className="ec-workspace-editor-controls">
+                <label htmlFor="workspace-language">Language</label>
+                <select id="workspace-language" value={lang} onChange={(event) => setLang(event.target.value)}>
+                  {LANG_OPTIONS.map((option) => <option key={option.id} value={option.id}>{option.label}</option>)}
+                </select>
+                <button type="button" onClick={runCode} disabled={isLoading}>{isLoading ? "Running…" : "▶ Run code"}</button>
+              </div>
+            </div>
+            <div className="ec-workspace-monaco">
+              <Editor height="100%" defaultLanguage="java" language={LANG_OPTIONS.find((option) => option.id === lang)?.monaco || "java"} theme={isDark ? "vs-dark" : "vs"} value={code} onChange={(value) => setCode(value || "")} options={{ fontSize: 14, minimap: { enabled: false }, scrollBeyondLastLine: false, automaticLayout: true, padding: { top: 18, bottom: 18 } }} />
+            </div>
+            <div className="ec-workspace-editor-footer"><span>Use custom input to test your solution.</span><span>{lang.toUpperCase()}</span></div>
+          </div>
+
+          <div className="ec-workspace-console-grid">
+            <section className="ec-workspace-input-panel">
+              <div className="ec-workspace-console-heading"><h2>Custom input</h2><span>STDIN</span></div>
+              <textarea value={inp} onChange={(event) => setInp(event.target.value)} rows={4} placeholder="Enter input for your program…" />
+            </section>
+            <section ref={outputRef} className="ec-workspace-output-panel">
+              <div className="ec-workspace-console-heading"><h2>Console</h2><span className={isError ? "has-error" : ""}>{isLoading ? "RUNNING" : isError ? "ERROR" : "OUTPUT"}</span></div>
+              <pre>{isLoading ? "Running your solution…" : isError ? `Error: ${typeof errorMessage === "string" ? errorMessage : JSON.stringify(errorMessage)}` : output || "Your program output will appear here."}</pre>
+            </section>
+          </div>
+        </section>
       </div>
-    </div>
+    </main>
   );
 }
 
