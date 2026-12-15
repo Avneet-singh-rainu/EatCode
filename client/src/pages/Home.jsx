@@ -236,7 +236,7 @@ const Home = () => {
           </div>
 
           {loading ? (
-            <div className="ec-home-track-grid" aria-label="Loading learning paths">
+            <div className="ec-home-track-grid" role="status" aria-busy="true" aria-label="Loading learning paths">
               {[1, 2, 3].map((item) => (
                 <div className="ec-home-track-skeleton" key={item}>
                   <span /><i /><i />
