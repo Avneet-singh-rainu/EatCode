@@ -8,6 +8,7 @@ import api from "../utils/authApi";
 import {API_BASE} from "../utils/apiBase";
 import {fetchTopicById,invalidateTopicCache} from "../utils/api";
 import {toast} from "../utils/toast";
+import {ContentFormSkeleton} from "../components/LoadingSkeletons";
 const EMPTY={track:"",kind:"article",name:"",title:"",difficulty:"Medium",desc:"",content:"",tags:"",link:"",videoUrl:"",examples:"[]",exampleImages:[]};
 function getUser(){try{const u=JSON.parse(sessionStorage.getItem("user")||"null");return Array.isArray(u)?u[0]:u;}catch{return null;}}
 export default function AdminContentForm(){
@@ -24,15 +25,15 @@ export default function AdminContentForm(){
  const save=async e=>{e.preventDefault();if(!form.track||!form.name){setError("Choose a track and topic.");return;}setSaving(true);setError("");try{let examples=[];try{examples=form.examples.trim()?JSON.parse(form.examples):[];}catch{throw Error("Examples must be valid JSON.");}if(!Array.isArray(examples))throw Error("Examples must be a JSON array.");const payload={track:form.track,kind:form.kind,name:form.name,title:form.title.trim(),difficulty:form.difficulty,desc:form.desc,content:form.content,tags:form.tags.split(",").map(x=>x.trim()).filter(Boolean),link:form.link.trim(),videoUrl:form.videoUrl.trim(),examples,exampleImages:form.exampleImages.filter(Boolean)};if(!payload.title)throw Error("A title is required.");if(id)await api.put(`${API_BASE}/api/topics/id/${id}`,payload);else await api.post(`${API_BASE}/api/topics`,payload);invalidateTopicCache(id);toast(id?"Content updated.":"Content created.",{tone:"success"});navigate("/admin",{replace:true});}catch(err){const msg=err?.response?.data?.message||err?.message||"Could not save content.";setError(msg);toast(msg,{tone:"error",duration:7000});}finally{setSaving(false);}};
  if(!me)return <div className="ec-admin-gate"><Link to="/login">Log in to continue →</Link></div>;
  if(me.role!=="admin")return <div className="ec-admin-gate">Admin access required.</div>;
- if(itemLoading)return <div className="ec-content-loading">Loading content editor…</div>;
+ if(itemLoading)return <ContentFormSkeleton />;
  const selectedTopic=topics.includes(form.name)?form.name:"";
  return <main className="ec-content-page">
   <header className="ec-content-header"><Link to="/admin" className="ec-content-back">← Back to content library</Link><span className="ec-admin-eyebrow">CONTENT STUDIO</span><h1>{id?"Edit content":"Create something useful"}<span>.</span></h1><p>Choose a matching track and topic, then build the learning material.</p></header>
   {error&&<div className="ec-content-error" role="alert">{error}</div>}
   <form id="ec-content-form" className="ec-content-form" onSubmit={save}>
    <section className="ec-content-section"><div className="ec-content-section-heading"><span>01</span><div><h2>Placement</h2><p>Select from the existing library to prevent naming mismatches.</p></div></div><div className="ec-content-grid">
-    <label className={label}>Learning track<select className={field} required value={form.track} disabled={optionsLoading||!tracks.length} onChange={e=>setForm(p=>({...p,track:e.target.value,name:""}))}><option value="">{optionsLoading?"Loading tracks…":"Select a track"}</option>{tracks.map(x=><option key={x} value={x}>{x}</option>)}</select></label>
-    <label className={label}>Topic<select className={field} required value={selectedTopic} disabled={!form.track||topicsLoading||!topics.length} onChange={set("name")}><option value="">{!form.track?"Select a track first":topicsLoading?"Loading topics…":topics.length?"Select a topic":"No topics available"}</option>{topics.map(x=><option key={x} value={x}>{x}</option>)}</select></label>
+    <label className={label}>Learning track{optionsLoading?<div className="ec-form-select-skeleton" role="status" aria-label="Loading learning tracks"><span/></div>:<select className={field} required value={form.track} disabled={!tracks.length} onChange={e=>setForm(p=>({...p,track:e.target.value,name:""}))}><option value="">Select a track</option>{tracks.map(x=><option key={x} value={x}>{x}</option>)}</select>}</label>
+    <label className={label}>Topic{topicsLoading?<div className="ec-form-select-skeleton" role="status" aria-label="Loading topics"><span/></div>:<select className={field} required value={selectedTopic} disabled={!form.track||!topics.length} onChange={set("name")}><option value="">{!form.track?"Select a track first":topics.length?"Select a topic":"No topics available"}</option>{topics.map(x=><option key={x} value={x}>{x}</option>)}</select>}</label>
     <label className={label}>Content type<select className={field} value={form.kind} onChange={set("kind")}><option value="article">Article / Guide</option><option value="problem">Coding problem</option></select></label>
     <label className={label}>Difficulty<select className={field} value={form.difficulty} onChange={set("difficulty")}><option>Easy</option><option>Medium</option><option>Hard</option></select></label>
    </div></section>
