@@ -7,6 +7,8 @@ const Signup = () => {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [localError, setLocalError] = useState("");
   const dispatch = useDispatch();
   const navigate = useNavigate();
@@ -14,86 +16,191 @@ const Signup = () => {
     (state) => state.userSlice
   );
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
+  const handleSubmit = async (event) => {
+    event.preventDefault();
     setLocalError("");
+
     if (password !== confirmPassword) {
       setLocalError("Passwords do not match.");
       return;
     }
+
     if (password.length < 6) {
       setLocalError("Password must be at least 6 characters.");
       return;
     }
-    const resp = await dispatch(signupUser({ email, password }));
-    if (resp.meta.requestStatus === "fulfilled") {
-      navigate("/login");
+
+    const result = await dispatch(
+      signupUser({ email: email.trim(), password })
+    );
+
+    if (result.meta.requestStatus === "fulfilled") {
+      navigate("/login", { replace: true });
     }
   };
 
-  const err = localError || (isError ? errorMessage : "");
+  const error = localError || (isError ? errorMessage : "");
 
   return (
-    <div className="w-full min-h-screen flex items-center justify-center bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-200">
-      <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-8 rounded-lg w-full max-w-md">
-        <h2 className="text-3xl font-bold mb-6 text-emerald-700 dark:text-emerald-400">
-          Sign Up
-        </h2>
-        {err && <p className="text-rose-400 mb-4">{err}</p>}
-        <form onSubmit={handleSubmit}>
-          <div className="mb-4">
-            <label className="block text-sm font-semibold mb-2">Email</label>
-            <input
-              type="text"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              className="bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-200 w-full px-3 py-2 border border-slate-300 dark:border-slate-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500 transition duration-300"
-              required
-            />
-          </div>
-          <div className="mb-4">
-            <label className="block text-sm font-semibold mb-2">Password</label>
-            <input
-              type="password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              className="bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-200 w-full px-3 py-2 border border-slate-300 dark:border-slate-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500 transition duration-300"
-              required
-              minLength={6}
-            />
-          </div>
-          <div className="mb-4">
-            <label className="block text-sm font-semibold mb-2">
-              Confirm Password
-            </label>
-            <input
-              type="password"
-              value={confirmPassword}
-              onChange={(e) => setConfirmPassword(e.target.value)}
-              className="bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-200 w-full px-3 py-2 border border-slate-300 dark:border-slate-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500 transition duration-300"
-              required
-              minLength={6}
-            />
-          </div>
-          <button
-            type="submit"
-            disabled={isLoading}
-            className="w-full bg-emerald-500 hover:bg-emerald-400 disabled:opacity-50 text-white font-bold py-2 px-4 rounded-full"
-          >
-            {isLoading ? "Signing up..." : "Sign Up"}
-          </button>
-        </form>
-        <p className="mt-4 text-center text-slate-500 dark:text-slate-400">
-          Already have an account?{" "}
-          <Link
-            to="/login"
-            className="text-emerald-700 dark:text-emerald-400 hover:underline"
-          >
-            Login
+    <main className="ec-auth-page">
+      <div className="ec-auth-layout">
+        <aside className="ec-auth-aside">
+          <Link to="/" className="ec-auth-brand" aria-label="EatCode home">
+            <span className="ec-auth-brand-mark">E</span>
+            <span>
+              Eat<span>Code</span>
+            </span>
           </Link>
-        </p>
+
+          <div className="ec-auth-aside-content">
+            <span className="ec-auth-eyebrow">YOUR DEVELOPER LEARNING SPACE</span>
+            <h1>
+              Start building.
+              <br />
+              <span>Keep growing</span> every day.
+            </h1>
+            <p>
+              Create your space to learn, practise and track your progress.
+              Your next coding milestone starts here.
+            </p>
+            <div className="ec-auth-proof">
+              <span className="ec-auth-proof-icon">✓</span>
+              <span>One account. Your learning journey, all in one place.</span>
+            </div>
+          </div>
+
+          <div className="ec-auth-aside-footer">
+            <span>Learn with intention.</span>
+            <span>© {new Date().getFullYear()} EatCode</span>
+          </div>
+          <div className="ec-auth-orbit ec-auth-orbit-one" aria-hidden="true" />
+          <div className="ec-auth-orbit ec-auth-orbit-two" aria-hidden="true" />
+        </aside>
+
+        <section className="ec-auth-main">
+          <div className="ec-auth-card">
+            <div className="ec-auth-mobile-brand">
+              <span className="ec-auth-brand-mark">E</span>
+              <span>
+                Eat<span>Code</span>
+              </span>
+            </div>
+
+            <div className="ec-auth-heading">
+              <span className="ec-auth-eyebrow">GET STARTED FOR FREE</span>
+              <h2>Create your account</h2>
+              <p>Join EatCode and make your next learning session count.</p>
+            </div>
+
+            {error && (
+              <div className="ec-auth-error" role="alert">
+                <span aria-hidden="true">!</span>
+                <p>{error}</p>
+              </div>
+            )}
+
+            <form className="ec-auth-form" onSubmit={handleSubmit}>
+              <label className="ec-auth-label" htmlFor="signup-email">
+                Email address
+              </label>
+              <input
+                id="signup-email"
+                className="ec-auth-input"
+                type="email"
+                name="email"
+                autoComplete="email"
+                placeholder="you@example.com"
+                value={email}
+                onChange={(event) => setEmail(event.target.value)}
+                required
+              />
+
+              <div className="ec-auth-password-label">
+                <label className="ec-auth-label" htmlFor="signup-password">
+                  Password
+                </label>
+              </div>
+              <div className="ec-auth-password-wrap">
+                <input
+                  id="signup-password"
+                  className="ec-auth-input"
+                  type={showPassword ? "text" : "password"}
+                  name="password"
+                  autoComplete="new-password"
+                  placeholder="Create a password"
+                  value={password}
+                  onChange={(event) => setPassword(event.target.value)}
+                  required
+                  minLength={6}
+                />
+                <button
+                  className="ec-auth-show-password"
+                  type="button"
+                  onClick={() => setShowPassword((visible) => !visible)}
+                  aria-label={showPassword ? "Hide password" : "Show password"}
+                >
+                  {showPassword ? "Hide" : "Show"}
+                </button>
+              </div>
+
+              <div className="ec-auth-password-label">
+                <label className="ec-auth-label" htmlFor="signup-confirm-password">
+                  Confirm password
+                </label>
+              </div>
+              <div className="ec-auth-password-wrap">
+                <input
+                  id="signup-confirm-password"
+                  className="ec-auth-input"
+                  type={showConfirmPassword ? "text" : "password"}
+                  name="confirmPassword"
+                  autoComplete="new-password"
+                  placeholder="Enter your password again"
+                  value={confirmPassword}
+                  onChange={(event) => setConfirmPassword(event.target.value)}
+                  required
+                  minLength={6}
+                />
+                <button
+                  className="ec-auth-show-password"
+                  type="button"
+                  onClick={() => setShowConfirmPassword((visible) => !visible)}
+                  aria-label={
+                    showConfirmPassword ? "Hide password" : "Show password"
+                  }
+                >
+                  {showConfirmPassword ? "Hide" : "Show"}
+                </button>
+              </div>
+
+              <button
+                className="ec-auth-submit"
+                type="submit"
+                disabled={isLoading}
+              >
+                {isLoading ? (
+                  <>
+                    <span className="ec-auth-spinner" aria-hidden="true" />
+                    Creating your account…
+                  </>
+                ) : (
+                  <>
+                    Create account <span aria-hidden="true">→</span>
+                  </>
+                )}
+              </button>
+            </form>
+
+            <p className="ec-auth-switch">
+              Already have an account? <Link to="/login">Sign in</Link>
+            </p>
+            <Link to="/" className="ec-auth-back">
+              ← Back to EatCode
+            </Link>
+          </div>
+        </section>
       </div>
-    </div>
+    </main>
   );
 };
 
