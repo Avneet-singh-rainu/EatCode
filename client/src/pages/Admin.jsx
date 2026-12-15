@@ -175,7 +175,7 @@ const Admin = () => {
           <div className="ec-admin-empty"><span>⌕</span><h3>No content found</h3><p>Try changing your search or create something new.</p><Link to="/admin/new">Create content →</Link></div>
         ) : (
           <div className="ec-admin-tree">
-            {visibleTree.map((trackNode, trackIndex) => (
+            {visibleTree.map((trackNode) => (
               <details key={trackNode.track} className="ec-admin-tree-track" open
                 onDragOver={(event) => { if (dragged?.level === "track") event.preventDefault(); }}
                 onDrop={(event) => handleDrop(event, { level: "track", key: trackNode.track })}>
