@@ -13,6 +13,7 @@ import rehypeHighlight from "rehype-highlight";
 import { common, createLowlight } from "lowlight";
 import "highlight.js/styles/github-dark-dimmed.css";
 import useSyncedAnnotation from "../hooks/useSyncedAnnotation";
+import { useReaderSettings } from "../hooks/useReaderSettings";
 import NoteEditor from "./NoteEditor";
 import remarkColorText from "../utils/remarkColorText";
 import { annotationStatusLabel } from "../utils/annotations";
@@ -528,7 +529,15 @@ const isLeadingDuplicate = (node, tag) => {
 // the HTML converter's cloneElement) land on the root element.
 function CodeBlock({ children, ...rest }) {
   const [copied, setCopied] = useState(false);
+  const { settings } = useReaderSettings();
+  const [expanded, setExpanded] = useState(
+    settings.codeBlockDefault !== "collapsed"
+  );
   const preRef = useRef(null);
+
+  useEffect(() => {
+    setExpanded(settings.codeBlockDefault !== "collapsed");
+  }, [settings.codeBlockDefault]);
   const child = React.Children.toArray(children)[0];
   const lang =
     /language-([\w-]+)/.exec(child?.props?.className || "")?.[1] || "";
@@ -551,18 +560,30 @@ function CodeBlock({ children, ...rest }) {
         <span className="font-code text-[11px] font-semibold uppercase tracking-wider text-slate-400">
           {lang || "code"}
         </span>
-        <button
-          type="button"
-          onClick={copy}
-          title="Copy code"
-          aria-label="Copy code"
-          className="rounded-md px-2 py-0.5 font-code text-[11px] font-semibold text-slate-300 transition hover:bg-white/10 hover:text-white active:scale-95"
-        >
-          {copied ? "Copied ✓" : "Copy"}
-        </button>
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={() => setExpanded((value) => !value)}
+            aria-expanded={expanded}
+            title={expanded ? "Collapse code" : "Expand code"}
+            className="rounded-md px-2 py-0.5 font-code text-[11px] font-semibold text-slate-300 transition hover:bg-white/10 hover:text-white"
+          >
+            {expanded ? "Collapse" : "Expand"}
+          </button>
+          <button
+            type="button"
+            onClick={copy}
+            title="Copy code"
+            aria-label="Copy code"
+            className="rounded-md px-2 py-0.5 font-code text-[11px] font-semibold text-slate-300 transition hover:bg-white/10 hover:text-white active:scale-95"
+          >
+            {copied ? "Copied ✓" : "Copy"}
+          </button>
+        </div>
       </div>
       <pre
         ref={preRef}
+        hidden={!expanded}
         className="overflow-x-auto whitespace-pre p-4 font-code text-[0.9375rem] leading-7 text-slate-100"
       >
         {children}
