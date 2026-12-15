@@ -53,10 +53,10 @@ const Profile = () => {
     : null;
 
   return (
-    <div className="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-200 min-h-screen px-4 py-6">
-      <div className="w-full space-y-5">
+    <div className="ec-profile-page bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-200 min-h-screen px-4 py-6">
+      <div className="ec-profile-container w-full space-y-5">
         {/* Identity banner */}
-        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5 flex items-center gap-4">
+        <div className="ec-profile-banner bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5 flex items-center gap-4">
           <div className="w-14 h-14 rounded-full bg-emerald-600 flex items-center justify-center text-xl font-bold text-white shrink-0">
             {initials(user.name)}
           </div>
