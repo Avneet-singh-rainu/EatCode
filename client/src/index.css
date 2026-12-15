@@ -3633,3 +3633,13 @@ html[data-font-size="default"] .ec-reader-sidebar .ec-reader-sidebar-scroll {
 *::after {
   border: none !important;
 }
+
+
+/* Global shadowless visual treatment */
+/* Use spacing and surface contrast instead of elevation effects. */
+*,
+*::before,
+*::after {
+  box-shadow: none !important;
+  text-shadow: none !important;
+}
