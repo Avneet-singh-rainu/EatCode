@@ -21,14 +21,14 @@ export default function AdminContentForm(){
  useEffect(()=>{if(!id)return;let live=true;fetchTopicById(id,{force:true}).then(x=>{if(live)setForm({id:x.id||x._id,track:x.track||"",kind:x.kind||"problem",name:x.name||"",title:x.title||"",difficulty:x.difficulty||"Medium",desc:x.desc||"",content:x.content||"",tags:(x.tags||[]).join(", "),link:x.link||"",videoUrl:x.videoUrl||"",examples:JSON.stringify(x.examples||[],null,2),exampleImages:x.exampleImages||[]});}).catch(()=>setError("Could not load this content item.")).finally(()=>{if(live)setItemLoading(false);});return()=>{live=false;};},[id]);
  const importMarkdown=async file=>{
   if(!file)return;
-  if(!/\\.(md|markdown)$/i.test(file.name)){setError("Choose a .md or .markdown file.");return;}
+  if(!/\.(md|markdown)$/i.test(file.name)){setError("Choose a .md or .markdown file.");return;}
   if(file.size>2*1024*1024){setError("Markdown files must be 2 MB or smaller.");return;}
   if(form.content.trim()&&!window.confirm("Replace the current article body with this Markdown file?"))return;
   setImportingMarkdown(true);setError("");
   try{
-   const markdown=(await file.text()).replace(/^\\uFEFF/,"");
+   const markdown=(await file.text()).replace(/^\uFEFF/,"");
    if(!markdown.trim())throw Error("The selected Markdown file is empty.");
-   const heading=markdown.match(/^#\\s+(.+)$/m);
+   const heading=markdown.match(/^#\s+(.+)$/m);
    const body=heading?markdown.replace(heading[0],"").trim():markdown;
    const html=DOMPurify.sanitize(markdownToHtml(body),{USE_PROFILES:{html:true}});
    if(!html.trim())throw Error("Could not read Markdown content from this file.");
