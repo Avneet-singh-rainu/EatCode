@@ -3718,3 +3718,32 @@ html[data-font-size="default"] .ec-reader-sidebar .ec-reader-sidebar-scroll {
 .ec-note-card .note-editor [role="toolbar"] {
   border-color: var(--ec-border, #e3e8f0) !important;
 }
+
+
+/* Search controls: restore a quiet outline after the global border reset. */
+.ec-nav-search,
+.ec-nav-search kbd,
+.ec-topics-search,
+.ec-topics-search kbd,
+.ec-admin-search,
+.ec-track-filters input,
+.ec-track-filters select,
+.ec-reader-sidebar input,
+.ec-reader-sidebar select,
+.ec-input {
+  border: 1px solid var(--ec-border, #e3e8f0) !important;
+}
+.ec-nav-search:focus-visible,
+.ec-topics-search:focus-within,
+.ec-admin-search:focus-within,
+.ec-track-filters input:focus,
+.ec-track-filters select:focus,
+.ec-reader-sidebar input:focus,
+.ec-reader-sidebar select:focus,
+.ec-input:focus {
+  border-color: var(--ec-accent, #16845b) !important;
+}
+.ec-topics-search input,
+.ec-admin-search input {
+  border: 0 !important;
+}
