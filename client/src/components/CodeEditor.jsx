@@ -279,7 +279,7 @@ function CodeEditor() {
   }
 
   return (
-    <div className="min-h-[calc(100vh-3.5rem)] lg:h-[calc(100vh-3.5rem)] lg:overflow-hidden bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-200">
+    <div className="ec-workspace min-h-[calc(100vh-3.5rem)] lg:h-[calc(100vh-3.5rem)] lg:overflow-hidden bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-200">
       <div className="w-full h-full px-4 py-3 flex flex-col gap-3">
         <Link
           to={listPath}
