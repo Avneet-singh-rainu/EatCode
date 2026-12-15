@@ -5,7 +5,7 @@ function Lines({ count = 3, className = "" }) {
 }
 
 export function DashboardSkeleton() {
-  return <section className="ec-loading-page ec-dashboard-skeleton" role="status" aria-label="Loading your dashboard">
+  return <section className="ec-loading-page ec-dashboard-skeleton" role="status" aria-busy="true" aria-label="Loading your dashboard">
     <div className="ec-skeleton-block ec-skeleton-eyebrow" />
     <div className="ec-skeleton-block ec-skeleton-heading" />
     <div className="ec-skeleton-block ec-skeleton-copy" />
@@ -16,7 +16,7 @@ export function DashboardSkeleton() {
 }
 
 export function ProblemPageSkeleton() {
-  return <section className="ec-loading-page ec-problem-skeleton" role="status" aria-label="Loading problem">
+  return <section className="ec-loading-page ec-problem-skeleton" role="status" aria-busy="true" aria-label="Loading problem">
     <div className="ec-skeleton-block ec-skeleton-eyebrow"/>
     <div className="ec-skeleton-block ec-skeleton-heading"/>
     <div className="ec-skeleton-block ec-skeleton-copy"/>
@@ -26,7 +26,7 @@ export function ProblemPageSkeleton() {
 }
 
 export function ArticlePageSkeleton() {
-  return <section className="ec-loading-page ec-article-skeleton" role="status" aria-label="Loading guide">
+  return <section className="ec-loading-page ec-article-skeleton" role="status" aria-busy="true" aria-label="Loading guide">
     <div className="ec-skeleton-block ec-skeleton-eyebrow"/>
     <div className="ec-skeleton-block ec-skeleton-heading"/>
     <div className="ec-skeleton-block ec-skeleton-copy"/>
@@ -36,15 +36,15 @@ export function ArticlePageSkeleton() {
 }
 
 export function AdminLibrarySkeleton() {
-  return <div className="ec-admin-skeleton" role="status" aria-label="Loading content library">
-    <div className="ec-skeleton-grid ec-skeleton-grid-four">{[1,2,3,4].map(x=><div className="ec-skeleton-card" key={x}><span/><b/><i/></div>)}</div>
+  return <div className="ec-admin-skeleton" role="status" aria-busy="true" aria-label="Loading content library">
+    <div className="ec-skeleton-grid ec-skeleton-grid-three">{[1,2,3].map(x=><div className="ec-skeleton-card" key={x}><span/><b/><i/></div>)}</div>
     <div className="ec-skeleton-panel"><span/><b/><div className="ec-admin-skeleton-tree">{[1,2,3,4,5,6].map(x=><div key={x}><i/><span/><em/></div>)}</div></div>
     <span className="ec-skeleton-sr">Loading content library…</span>
   </div>;
 }
 
 export function ContentFormSkeleton() {
-  return <section className="ec-loading-page ec-form-skeleton" role="status" aria-label="Loading content editor">
+  return <section className="ec-loading-page ec-form-skeleton" role="status" aria-busy="true" aria-label="Loading content editor">
     <div className="ec-skeleton-block ec-skeleton-eyebrow"/><div className="ec-skeleton-block ec-skeleton-heading"/><div className="ec-skeleton-block ec-skeleton-copy"/>
     {[1,2,3].map(x=><div className="ec-skeleton-panel" key={x}><span/><b/><div className="ec-skeleton-grid ec-skeleton-grid-two"><Lines count={3}/><Lines count={3}/></div><Lines count={2}/></div>)}
     <span className="ec-skeleton-sr">Loading content editor…</span>
@@ -52,7 +52,7 @@ export function ContentFormSkeleton() {
 }
 
 export function StatsSkeleton() {
-  return <section className="ec-loading-page ec-stats-skeleton" role="status" aria-label="Loading statistics">
+  return <section className="ec-loading-page ec-stats-skeleton" role="status" aria-busy="true" aria-label="Loading statistics">
     <div className="ec-skeleton-grid ec-skeleton-grid-four">{[1,2,3,4].map(x=><div className="ec-skeleton-card" key={x}><span/><b/><i/></div>)}</div>
     {[1,2].map(x=><div className="ec-skeleton-panel" key={x}><span/><b/><div className="ec-skeleton-chart"><i/><i/><i/><i/><i/><i/><i/><i/></div></div>)}
     <span className="ec-skeleton-sr">Loading statistics…</span>
@@ -60,7 +60,7 @@ export function StatsSkeleton() {
 }
 
 export function CommandPaletteSkeleton() {
-  return <div className="ec-command-skeleton" role="status" aria-label="Loading search results">
+  return <div className="ec-command-skeleton" role="status" aria-busy="true" aria-label="Loading search results">
     {[1,2,3,4].map(x=><div key={x}><i/><span/><em/></div>)}
     <span className="ec-skeleton-sr">Loading search results…</span>
   </div>;
