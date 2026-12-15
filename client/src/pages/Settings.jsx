@@ -381,6 +381,7 @@ const Settings = () => {
           </div>
         </Section>
       </div>
+        </div>
       </div>
     </main>
   );
