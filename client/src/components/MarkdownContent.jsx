@@ -768,7 +768,7 @@ function NoteCard({ note }) {
     <div
       data-note-ui="true"
       data-note-card="true"
-      className="font-ios overflow-hidden rounded-[24px] border border-[1px] shadow-lg transition-all duration-200"
+      className="ec-note-card font-ios overflow-hidden rounded-[24px] border border-[1px] shadow-lg transition-all duration-200"
       style={{
         borderColor: color.border,
         backgroundColor: color.bg,
@@ -2110,7 +2110,7 @@ const MarkdownContent = ({
           role="menu"
           aria-label="Article actions"
           style={{ top: menu.y, left: menu.x, width: 260 }}
-          className="font-ios fixed z-[70] overflow-hidden rounded-[18px] border border-black/[0.06] bg-white/75 p-1 shadow-[0_16px_50px_rgba(0,0,0,0.20),0_3px_12px_rgba(0,0,0,0.08)] backdrop-blur-2xl backdrop-saturate-150 dark:border-white/10 dark:bg-slate-800/75 dark:shadow-[0_16px_50px_rgba(0,0,0,0.55)]"
+          className="ec-reader-context-menu font-ios fixed z-[70] overflow-hidden rounded-[18px] border border-black/[0.06] bg-white/75 p-1 shadow-[0_16px_50px_rgba(0,0,0,0.20),0_3px_12px_rgba(0,0,0,0.08)] backdrop-blur-2xl backdrop-saturate-150 dark:border-white/10 dark:bg-slate-800/75 dark:shadow-[0_16px_50px_rgba(0,0,0,0.55)]"
         >
           {onEditArticle && (
             <button
