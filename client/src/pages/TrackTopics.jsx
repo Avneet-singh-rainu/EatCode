@@ -82,7 +82,7 @@ const TrackTopics = () => {
     }
     return [...map.entries()]
       .map(([name, items]) => ({ name, items, total: items.length }))
-      .sort((a, b) => b.total - a.total);
+      ;
   }, [topics]);
 
   const topicNames = useMemo(() => groups.map((g) => g.name), [groups]);
