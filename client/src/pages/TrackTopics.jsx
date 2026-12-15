@@ -76,7 +76,7 @@ const TrackTopics = () => {
   const groups = useMemo(() => {
     const map = new Map();
     for (const t of topics) {
-      const key = (t.name || "Misc").trim();
+      const key = (t.name || "Misc").trim() || "Misc";
       if (!map.has(key)) map.set(key, []);
       map.get(key).push(t);
     }
