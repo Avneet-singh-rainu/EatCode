@@ -193,10 +193,10 @@ const TrackTopics = () => {
   };
 
   return (
-    <main className="ec-track-page min-h-screen py-7">
-      <div className={`w-full px-3 sm:px-4 ${allArticles ? "ec-track-docs-shell" : "mx-auto max-w-3xl"}`}>
+    <main className="ec-track-page ec-track-redesign min-h-screen">
+      <div className={`ec-track-content ${allArticles ? "ec-track-docs-shell" : ""}`}>
         {!loading && !allArticles && (
-          <header className="ec-track-heading">
+          <header className="ec-track-heading ec-track-heading-redesign">
             <div className="ec-explore-breadcrumb">
               <Link to="/">Home</Link><span aria-hidden="true">/</span>
               <Link to="/topics">Explore</Link><span aria-hidden="true">/</span>
@@ -217,7 +217,7 @@ const TrackTopics = () => {
           </header>
         )}
         {!loading && !allArticles && (
-          <div className="ec-track-filters flex flex-col md:flex-row gap-2 mb-4">
+          <div className="ec-track-filters ec-track-filters-redesign">
             <input
               value={query}
               onChange={(e) => {
@@ -276,11 +276,11 @@ const TrackTopics = () => {
           </p>
         ) : (
           <>
-            <p className="text-xs text-slate-500 dark:text-slate-400 mb-2">
+            <div className="ec-track-results-heading"><span className="ec-about-kicker">PROBLEM SET</span><p>
               Showing {flat.length} of {topics.length} problems · page{" "}
               {safePage}/{totalPages}
             </p>
-            <div className="divide-y divide-slate-200 dark:divide-slate-800 border-y border-slate-200 dark:border-slate-800">
+            <div className="ec-track-problem-list">
               {pageItems.map((item, i) => {
                 const id = item._id || item.id;
                 const gName = (item.name || "Misc").trim();
@@ -290,7 +290,7 @@ const TrackTopics = () => {
                   <button
                     key={id}
                     onClick={() => openItem(gName, item)}
-                    className="w-full flex items-start gap-3 py-2.5 px-2 hover:bg-slate-100 dark:hover:bg-slate-900 text-left"
+                    className="ec-track-problem-row"
                   >
                     <span
                       title={done ? "Solved" : "Unsolved"}
@@ -329,7 +329,7 @@ const TrackTopics = () => {
                 );
               })}
             </div>
-            <div className="py-3 flex items-center justify-end gap-2 text-sm">
+            <div className="ec-track-pagination">
               <button
                 disabled={safePage <= 1}
                 onClick={() => setPage((p) => Math.max(1, p - 1))}
