@@ -1,5 +1,6 @@
 import TurndownService from "turndown";
 import { gfm } from "turndown-plugin-gfm";
+import { sanitizeSvgMarkup, svgMarkupToDataUrl, isSvgDataUrl } from "./svgSanitize";
 
 // Rich paste support for the visual editors.
 //
@@ -29,7 +30,7 @@ const DROP_TAGS = [
   "link",
   "meta",
   "base",
-  "svg",
+  // NOTE: <svg> is handled specially (sanitized -> <img>) before dropping.
 ];
 
 // App colour syntax round-trip: ==yellow:text== / ++red:text++.
@@ -93,17 +94,38 @@ function safeUrl(value, { image = false, allowDataImages = false } = {}) {
   if (!raw) return null;
   if (image) {
     if (/^(https?:|\/|\.\/|\.\.\/)/i.test(raw)) return raw;
-    // SVG can carry script, so base64 images are limited to raster formats.
+    // Raster data images are allowed for notes/admin paste.
     if (
       allowDataImages &&
       /^data:image\/(?:png|jpe?g|gif|webp|avif);/i.test(raw)
     ) {
       return raw;
     }
+    // Sanitized SVG data URLs are allowed (rendered as <img>, not inline SVG).
+    if (allowDataImages && isSvgDataUrl(raw)) {
+      const sanitized = svgMarkupToDataUrl(decodeSvgDataUrl(raw));
+      return sanitized || null;
+    }
     return null;
   }
   if (/^(https?:|mailto:|tel:|#|\/|\.\/|\.\.\/)/i.test(raw)) return raw;
   return null;
+}
+
+function decodeSvgDataUrl(value) {
+  const raw = String(value || "").trim();
+  const m = /^data:image\/svg\+xml(?:(;base64)?)?,([\s\S]*)$/i.exec(raw);
+  if (!m) return "";
+  try {
+    const payload = m[2] || "";
+    if (m[1]) return decodeURIComponent(escape(atob(payload)));
+    return decodeURIComponent(payload);
+  } catch {
+    try {
+      if (m[1]) return atob(m[2] || "");
+    } catch {}
+    return "";
+  }
 }
 
 // The language class is the only class TipTap needs from a paste.
@@ -380,13 +402,33 @@ export function normalizePastedHtml(html, { allowDataImages = false } = {}) {
   if (typeof DOMParser === "undefined") return html;
   try {
     const doc = new DOMParser().parseFromString(html, "text/html");
+
+    // Convert inline <svg> into a safe <img> (sanitized, data URL). This keeps
+    // the visual while preventing script/handler execution.
+    doc.querySelectorAll("svg").forEach((svg) => {
+      const markup = sanitizeSvgMarkup(svg.outerHTML);
+      const src = markup ? svgMarkupToDataUrl(markup) : "";
+      if (!src) {
+        svg.remove();
+        return;
+      }
+      const img = doc.createElement("img");
+      img.setAttribute("src", src);
+      img.setAttribute("alt", svg.getAttribute("aria-label") || "SVG image");
+      const width = svg.getAttribute("width");
+      if (width && /^\d{1,5}(\.\d+)?$/.test(width.trim())) {
+        img.setAttribute("width", String(Math.round(Number(width))));
+      }
+      svg.replaceWith(img);
+    });
+
     DROP_TAGS.forEach((tag) => {
       doc.querySelectorAll(tag).forEach((node) => node.remove());
     });
     doc.querySelectorAll("img").forEach((img) => {
-      if (!safeUrl(img.getAttribute("src"), { image: true, allowDataImages })) {
-        img.remove();
-      }
+      const safe = safeUrl(img.getAttribute("src"), { image: true, allowDataImages });
+      if (safe) img.setAttribute("src", safe);
+      else img.remove();
     });
     normalisePre(doc);
     normaliseStyledSpans(doc);

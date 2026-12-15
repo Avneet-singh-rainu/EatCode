@@ -4,6 +4,7 @@ import { useSelector } from "react-redux";
 import api from "../utils/authApi";
 import { API_BASE } from "../utils/apiBase";
 import TipTapEditor from "../components/TipTapEditor";
+import { toast } from "../utils/toast";
 
 const EMPTY = {
   track: "DSA",
@@ -197,9 +198,9 @@ const Admin = () => {
       setEditing(null);
       load();
     } catch (err) {
-      setError(
-        err.response?.data?.message || err.message || "Save failed."
-      );
+      const message = err?.response?.data?.message || err?.message || "Save failed.";
+      setError(message);
+      toast(message, { tone: "error", duration: 7000 });
     } finally {
       setSaving(false);
     }
@@ -211,8 +212,10 @@ const Admin = () => {
     try {
       await api.delete(`${API_BASE}/api/topics/id/${id}`);
       load();
-    } catch {
-      setError("Delete failed.");
+    } catch (err) {
+      const message = err?.response?.data?.message || "Delete failed.";
+      setError(message);
+      toast(message, { tone: "error", duration: 7000 });
     }
   };
 

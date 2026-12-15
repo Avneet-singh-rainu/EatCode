@@ -963,3 +963,81 @@ PR #26 (`feat/resizable-inline-edit`) carries these changes: https://github.com/
 
 - Remote source changes committed to the feature branch.
 - Build and browser testing have not been run in this remote edit. Verify light/dark themes, narrow screens, sidebar resize/collapse, Zen mode, progress tracking and article interactions in the deploy preview.
+
+## 2026-12-15 07:34:46 +05:30 - SVG support code notes
+
+### Overall summary
+- SVGs are treated as untrusted active content: sanitized before insert/upload/save and rendered as <img src="data:image/svg+xml;base64,..."> (not inline SVG DOM).
+- Storage/persistence decision: prefer SVG data URLs in article/annotation content (Neon) over Render local /uploads, because Render upload disk is ephemeral.
+- Server accepts SVG uploads only after sanitization and serves uploaded SVG files with restrictive headers.
+
+### Code summary
+- Client sanitizer (client/src/utils/svgSanitize.js): DOMPurify SVG profile + forbidden tags/attrs + explicit URL/style checks; allows #... fragment refs and embedded raster data-image URLs only.
+- Paste path (client/src/utils/clipboardHtml.js): inline <svg> -> sanitized data URL <img>; raster/SVG data-image URLs allowed only where llowDataImages is enabled.
+- Editor path (client/src/components/TipTapEditor.jsx): .svg selected/pasted/dropped files are read+sanitized to data URLs (no canvas rasterization); SVG data URLs are not re-uploaded to ephemeral storage.
+- Server sanitizer (server/utils/svgSanitize.js): same policy with isomorphic-dompurify + regex/URL defence; also exports payload scrubbers for embedded SVG data URLs.
+- Upload route (server/routes/uploadRoutes.js): image/svg+xml allowlisted, 1MB SVG cap, sanitize before write, reject invalid SVG.
+- API defence-in-depth (server/routes/topicRoutes.js, server/routes/annotationRoutes.js): sanitize embedded SVG data URLs in content/annotation payloads before DB write.
+- Static serving (server/index.js): SVG responses get Content-Security-Policy: default-src 'none'... and X-Content-Type-Options: nosniff.
+
+## 2026-12-15 07:44:53 +05:30 - Raw SVG rendering fix
+
+### Overall summary
+- Raw SVG markup in article content now renders visually as a sanitized image.
+
+### Code summary
+- client/src/components/MarkdownContent.jsx: markdownSvgToImages() pre-converts raw SVG blocks for ReactMarkdown; HTML renderer now treats SVG as a top-level block and renders sanitized SVG as an image.
+
+## 2026-12-15 07:58:58 +05:30 - Escaped SVG render recovery
+
+### Overall summary
+- Render-side fix for saved articles containing escaped SVG text in HTML paragraphs.
+
+### Code summary
+- client/src/components/MarkdownContent.jsx: render <p> whose text is SVG markup as a sanitized SVG image.
+- client/src/utils/contentFormat.js: include svg in HTML-start detection.
+
+## 2026-12-15 08:10:29 +05:30 - Unsafe SVG rejection
+
+### Overall summary
+- Unsafe SVGs are rejected by backend save/upload paths instead of being silently stored.
+
+### Code summary
+- Added strict unsafe-SVG detection (xternal/unsafe URL reference, scripts/handlers/foreignObject/javascript URLs) in server/client sanitizers.
+- Enforced rejection in upload route and topic/annotation write routes.
+
+## 2026-12-15 08:20:24 +05:30 - Toast visibility + SVG diagnosis
+
+### Overall summary
+- Save errors (including unsafe SVG rejection) now surface as visible error toasts.
+
+### Code summary
+- Toast system now supports tones and renders prominent error/success styles.
+- Admin/inline editor catch blocks use server-provided error messages.
+
+## 2026-12-15 08:29:52 +05:30 - SVG paste fix
+
+### Overall summary
+- Prevent plain-text SVG pastes from becoming mangled/unsafe text that backend rejects.
+
+### Code summary
+- TipTap editor handles plain-text <svg> paste as sanitized image insertion.
+
+
+## 2026-12-15 08:37:03 +05:30 - Mobile highlight/menu overlap fix
+
+### Overall summary
+- Reduced overlap between selection highlight toolbar and context menu on mobile.
+
+### Code summary
+- MarkdownContent: mobile popover spacing + menu-open suppression/position offset.
+
+
+## 2026-12-15 08:42:37 +05:30 - Context menu offset
+
+### Overall summary
+- Pushed Edit article/Add note menu lower to reduce overlap.
+
+### Code summary
+- MarkdownContent: larger menu y-offset values.
+

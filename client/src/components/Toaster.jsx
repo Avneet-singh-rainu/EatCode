@@ -37,18 +37,32 @@ const Toaster = () => {
 
   if (items.length === 0) return null;
 
+  const toneCls = (tone) => {
+    if (tone === "error") {
+      return "border-rose-200 bg-rose-50/95 text-rose-800 dark:border-rose-900/70 dark:bg-rose-950/95 dark:text-rose-100";
+    }
+    if (tone === "success") {
+      return "border-emerald-200 bg-emerald-50/95 text-emerald-800 dark:border-emerald-900/70 dark:bg-emerald-950/95 dark:text-emerald-100";
+    }
+    return "border-slate-200 bg-white/95 text-slate-700 dark:border-slate-700 dark:bg-slate-900/95 dark:text-slate-200";
+  };
+
   return (
     <div
       aria-live="polite"
       aria-atomic="false"
-      className="pointer-events-none fixed inset-x-0 bottom-4 z-[90] flex flex-col items-center gap-2 px-4 print:hidden"
+      className="pointer-events-none fixed inset-x-0 bottom-4 z-[130] flex flex-col items-center gap-2 px-4 print:hidden"
     >
       {items.map((item) => (
         <div
           key={item.id}
-          className="pointer-events-auto flex w-full max-w-sm items-center gap-3 rounded-xl border border-slate-200 bg-white/95 px-3.5 py-2.5 text-sm text-slate-700 shadow-lg backdrop-blur dark:border-slate-700 dark:bg-slate-900/95 dark:text-slate-200"
+          role={item.tone === "error" ? "alert" : "status"}
+          className={`pointer-events-auto flex w-full max-w-md items-start gap-3 rounded-xl border px-3.5 py-3 text-sm shadow-lg backdrop-blur ${toneCls(item.tone)}`}
         >
-          <span className="min-w-0 flex-1 break-words">{item.message}</span>
+          <span className="mt-0.5 shrink-0 text-base leading-none" aria-hidden="true">
+            {item.tone === "error" ? "⚠️" : item.tone === "success" ? "✓" : "ℹ️"}
+          </span>
+          <span className="min-w-0 flex-1 break-words leading-5">{item.message}</span>
           {item.actionLabel && (
             <button
               type="button"
@@ -56,7 +70,7 @@ const Toaster = () => {
                 item.onAction?.();
                 dismiss(item.id);
               }}
-              className="shrink-0 rounded-md px-2 py-1 text-xs font-semibold text-emerald-700 transition hover:bg-emerald-50 dark:text-emerald-300 dark:hover:bg-emerald-950/50"
+              className="shrink-0 rounded-md px-2 py-1 text-xs font-semibold underline underline-offset-2 transition hover:opacity-80"
             >
               {item.actionLabel}
             </button>
@@ -65,7 +79,7 @@ const Toaster = () => {
             type="button"
             aria-label="Dismiss"
             onClick={() => dismiss(item.id)}
-            className="shrink-0 rounded-md p-1 text-slate-400 transition hover:bg-slate-100 hover:text-slate-700 dark:text-slate-500 dark:hover:bg-slate-800 dark:hover:text-slate-200"
+            className="shrink-0 rounded-md p-1 opacity-70 transition hover:bg-black/5 hover:opacity-100 dark:hover:bg-white/10"
           >
             ✕
           </button>

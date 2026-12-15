@@ -3,6 +3,10 @@ const router = express.Router();
 const prisma = require("../utils/prisma");
 const { withId } = require("../utils/serialize");
 const { authMiddleware, adminMiddleware } = require("../utils/auth");
+const {
+  sanitizeSvgDataUrlsInValue,
+  assertNoUnsafeSvgInValue,
+} = require("../utils/svgSanitize");
 
 // GET /api/topics -> all topics, optional ?track=DSA filter
 router.get("/", async (req, res) => {
@@ -48,7 +52,8 @@ router.get("/tracks", async (req, res) => {
 // POST /api/topics -> single or bulk create (admin only)
 router.post("/", authMiddleware, adminMiddleware, async (req, res) => {
   try {
-    const newTopicsData = req.body;
+    assertNoUnsafeSvgInValue(req.body, "topic");
+    const newTopicsData = sanitizeSvgDataUrlsInValue(req.body);
 
     if (Array.isArray(newTopicsData)) {
       const result = await prisma.topic.createMany({
@@ -68,6 +73,9 @@ router.post("/", authMiddleware, adminMiddleware, async (req, res) => {
       return res.status(201).json(withId(newTopic));
     }
   } catch (error) {
+    if (error?.statusCode === 400) {
+      return res.status(400).json({ message: error.message });
+    }
     console.error("Error inserting topics:", error);
     res.status(500).json({ message: "Error inserting topics" });
   }
@@ -89,7 +97,9 @@ router.get("/id/:topicId", async (req, res) => {
 // PUT /api/topics/id/:topicId -> update (admin only)
 router.put("/id/:topicId", authMiddleware, adminMiddleware, async (req, res) => {
   try {
-    const { id, _id, _count, createdAt, updatedAt, ...data } = req.body || {};
+    assertNoUnsafeSvgInValue(req.body, "topic");
+    const { id, _id, _count, createdAt, updatedAt, ...data } =
+      sanitizeSvgDataUrlsInValue(req.body || {}) || {};
     if (data.examples === null) data.examples = undefined;
     // Never persist empty image entries (e.g. interrupted uploads)
     if (Array.isArray(data.exampleImages)) {
@@ -103,6 +113,9 @@ router.put("/id/:topicId", authMiddleware, adminMiddleware, async (req, res) => 
     });
     res.status(200).json(withId(topic));
   } catch (error) {
+    if (error?.statusCode === 400) {
+      return res.status(400).json({ message: error.message });
+    }
     if (error.code === "P2025") {
       return res.status(404).json({ message: "topic not found" });
     }

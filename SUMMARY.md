@@ -689,3 +689,96 @@
 - Improved long-form paragraph rhythm, heading measure, code/media overflow and responsive spacing while retaining the existing reader font, width, line-spacing and alignment preferences.
 - Preserved progress tracking and draggable reading marker, resume position, notes/highlights, inline admin editing, bookmarks, completion, video/reference links, DrawingBoard/SVG and Zen mode.
 - Remote source changes committed to `feat/article-reading-experience-v2`. Build and browser verification remain pending.
+
+## 2026-12-15 07:34:34 +05:30 - SVG support (sanitized, free/open-source)
+
+### Overall summary
+- Reported storage facts first: Neon 
+eondb currently ~15 MB (15,327,232 bytes) per prior DB query; remaining Neon quota not determinable from repo/API here (check Neon project/plan dashboard for exact remaining). Render local server storage for uploads is only server/uploads (served at /uploads) and is ephemeral on redeploy; SVG/article content is intended to persist in Neon-backed article HTML/data URLs.
+- Implemented free/open-source SVG support: client+server SVG sanitization (DOMPurify / isomorphic-dompurify), SVG file upload/insert path, inline <svg> paste conversion to sanitized <img> data URLs, and server-side SVG upload sanitization + restrictive SVG response headers.
+- Added defence-in-depth re-sanitization of embedded data:image/svg+xml URLs in topic/annotation API payloads.
+- Verified sanitizer blocks script/onload/javascript/external href/foreignObject/style-import cases in a Node check; client build passed; server JS syntax checks passed; local API and Vite restarted and confirmed responding on ports 5000 and 5173.
+
+### Code summary
+- client/src/utils/svgSanitize.js: new sanitizer/helpers (sanitizeSvgMarkup, svgMarkupToDataUrl, isSvgDataUrl, isSvgFile, eadSvgFileAsDataUrl); strips active SVG/script/handler/unsafe URL cases and allows safe fragment refs / embedded raster data images.
+- client/src/utils/clipboardHtml.js: converts inline pasted <svg> to sanitized SVG data-URL <img>; accepts sanitized SVG data images when data images are allowed.
+- client/src/components/TipTapEditor.jsx: accepts .svg uploads, sanitizes SVG files to data URLs (no rasterization), keeps SVG data URLs inline for persistence, supports SVG paste/insert, and adds a sample SVG insert action.
+- server/utils/svgSanitize.js: new server sanitizer + sanitizeSvgDataUrls* helpers for defence-in-depth payload scrubbing.
+- server/routes/uploadRoutes.js: allows image/svg+xml, enforces SVG size limit, sanitizes SVG uploads before storing, rejects unsafe/oversized SVG, keeps safe extension fallback.
+- server/routes/topicRoutes.js, server/routes/annotationRoutes.js: re-sanitize embedded SVG data URLs in saved content/annotation payloads.
+- server/index.js: serves /uploads SVGs with restrictive CSP/nosniff headers.
+- client/package*.json, server/package*.json: added dompurify (client) and isomorphic-dompurify (server).
+
+## 2026-12-15 07:44:53 +05:30 - Render raw SVG blocks in article/notes
+
+### Overall summary
+- Fixed article/note rendering so raw <svg>...</svg> markup displays as a sanitized SVG image instead of showing as raw text/markup.
+- Covered both Markdown content (where raw HTML is not rendered by ReactMarkdown) and HTML content rendered by the custom HTML tree.
+
+### Code summary
+- client/src/components/MarkdownContent.jsx: added SVG sanitizer imports; convert raw SVG blocks in Markdown/note bodies to sanitized data:image/svg+xml image markdown (skipping fenced code blocks); added SVG to top-level HTML block handling and render sanitized <svg> nodes as <img> diagrams.
+
+## 2026-12-15 07:58:58 +05:30 - Fix escaped raw SVG in HTML articles
+
+### Overall summary
+- Diagnosed why the user still saw raw SVG: the saved article content was HTML where the SVG was escaped as text (&lt;svg ...&gt;) inside a <p> (and the xmlns URL became a link), so it rendered as text, not an SVG node.
+- Added a render-side recovery so escaped/raw SVG markup inside paragraph text is detected and rendered as a sanitized SVG image.
+
+### Code summary
+- client/src/components/MarkdownContent.jsx: detect paragraph text that is actually SVG markup and render it via svgMarkupToDataUrl() as a sanitized <img>; kept previous raw-SVG Markdown/HTML-node handling.
+- client/src/utils/contentFormat.js: recognize <svg...> as HTML-start content for format detection.
+
+## 2026-12-15 08:10:29 +05:30 - Reject unsafe SVG on save/upload
+
+### Overall summary
+- Changed SVG handling from "sanitize and maybe save a broken SVG" to "reject unsafe SVG" for persistence paths.
+- Backend now blocks unsafe SVG in upload API and in topic/annotation save payloads (including raw SVG, SVG data URLs, and escaped SVG markup).
+
+### Code summary
+- server/utils/svgSanitize.js: added unsafe-SVG detection and ssertNoUnsafeSvgInValue(); sanitizeSvgMarkup() supports ejectUnsafe.
+- server/routes/uploadRoutes.js: SVG uploads are rejected with 400 when unsafe (e.g. external/remote URL refs).
+- server/routes/topicRoutes.js, server/routes/annotationRoutes.js: reject unsafe SVG payloads before DB write.
+- client/src/utils/svgSanitize.js: added same unsafe-reason detection and strict ejectUnsafe option for SVG file/data-url sanitization.
+
+## 2026-12-15 08:20:24 +05:30 - Visible error toasts for unsafe SVG save
+
+### Overall summary
+- Made save/upload failures visible as toasts (including backend unsafe-SVG rejection messages).
+- Confirmed the reported Interface Segregation Principle SVG is accepted by the current sanitizer (it contains a safe internal url(#arrow) marker ref, not an external URL).
+
+### Code summary
+- client/src/components/Toaster.jsx: added tone-aware toast styling (error/success/info), higher z-index, alert role for errors.
+- client/src/utils/toast.js: toast supports tone.
+- client/src/components/InlineArticleEditor.jsx: show backend error message in an error toast on save failure; success toast uses success tone.
+- client/src/pages/Admin.jsx: show backend save/delete errors as error toasts (and keep inline error text).
+
+## 2026-12-15 08:29:52 +05:30 - SVG rejection diagnosis and paste handling
+
+### Overall summary
+- Confirmed the ISP SVG itself is safe; the rejection comes from unsafe/garbled saved SVG content (example: escaped SVG text containing an autolinked http://www.w3.org/2000/svg URL), which the backend now correctly rejects.
+- Added plain-text SVG paste handling to insert SVG as a sanitized image instead of pasting SVG markup as text.
+
+### Code summary
+- client/src/components/TipTapEditor.jsx: intercept plain-text SVG paste and insert sanitized SVG data URL image; show insert errors as toasts.
+- server-side rejection remains strict for external/unsafe URL refs in SVG payloads.
+
+
+## 2026-12-15 08:37:03 +05:30 - Mobile selection toolbar/menu spacing
+
+### Overall summary
+- Adjusted mobile highlight toolbar placement to sit farther from the text selection and avoid overlap.
+- Prevented the highlight toolbar from appearing while the paragraph context menu (Add note / Edit article) is open, and offset the menu slightly on small screens.
+
+### Code summary
+- client/src/components/MarkdownContent.jsx: added mobile-aware popover gap/height calculation; added menu-open ref guard; offset context menu on small screens; clear menu-open state on close/actions.
+
+
+## 2026-12-15 08:42:37 +05:30 - Menu spacing tweak and PR prep
+
+### Overall summary
+- Moved the article context menu (Edit article / Add note) further down on desktop/mobile to avoid overlap with selection/highlight UI.
+- Preparing a PR with the SVG + toast + menu spacing fixes on the current branch.
+
+### Code summary
+- client/src/components/MarkdownContent.jsx: increased context menu y-offset (mobile/desktop) for clearer separation from selection.
+

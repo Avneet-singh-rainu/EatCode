@@ -131,14 +131,15 @@ const InlineArticleEditor = ({ article, onSave, onCancel }) => {
           ? { ...payload, ...saved }
           : payload
       );
-      toast("Article updated.");
+      toast("Article updated.", { tone: "success" });
     } catch (error) {
       const status = error.response?.status;
-      toast(
-        status === 401 || status === 403
+      const message =
+        error?.response?.data?.message ||
+        (status === 401 || status === 403
           ? "Only an admin can save this article. Log out and back in if you were just promoted."
-          : "Could not save the article."
-      );
+          : "Could not save the article.");
+      toast(message, { tone: "error", duration: 7000 });
     } finally {
       setSaving(false);
     }

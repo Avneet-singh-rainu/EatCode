@@ -9,7 +9,7 @@
 // and TipTap output always starts with a block-level tag.
 
 const HTML_START =
-  /^\s*<(p|h1|h2|h3|h4|h5|h6|ul|ol|blockquote|pre|table|img|hr|div)[\s>]/i;
+  /^\s*<(p|h1|h2|h3|h4|h5|h6|ul|ol|blockquote|pre|table|img|hr|div|svg)[\s>]/i;
 
 export function isHtmlContent(content) {
   if (!content || typeof content !== "string") return false;
