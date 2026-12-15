@@ -6,6 +6,7 @@ import fetchUserByid from "../utils/fetchUserById";
 import api from "../utils/authApi";
 import { API_BASE } from "../utils/apiBase";
 import { toast } from "../utils/toast";
+import { fetchTopicById } from "../utils/api";
 
 function getStoredUser() {
   try {
@@ -85,6 +86,9 @@ const TrackDocs = ({ groups = [], initialId = null, trackTitle = "", topicCount 
   const [mobileOpen, setMobileOpen] = useState(false);
   const [completedIds, setCompletedIds] = useState(() => new Set());
   const [progressById, setProgressById] = useState({});
+  const [selectedArticle, setSelectedArticle] = useState(null);
+  const [articleLoading, setArticleLoading] = useState(false);
+  const [articleLoadAttempt, setArticleLoadAttempt] = useState(0);
   const [showHelp, setShowHelp] = useState(false);
   const navRef = useRef(null);
   const searchRef = useRef(null);
@@ -197,6 +201,26 @@ const TrackDocs = ({ groups = [], initialId = null, trackTitle = "", topicCount 
   const selectedIndex = all.findIndex(
     (a) => (a._id || a.id) === selectedKey
   );
+
+  useEffect(() => {
+    if (!selectedKey) {
+      setSelectedArticle(null);
+      return undefined;
+    }
+    let active = true;
+    setSelectedArticle(null);
+    setArticleLoading(true);
+    fetchTopicById(selectedKey)
+      .then((article) => { if (active) setSelectedArticle(article); })
+      .catch((error) => {
+        if (active) {
+          console.error("Failed to load article:", error);
+          setSelectedArticle(null);
+        }
+      })
+      .finally(() => { if (active) setArticleLoading(false); });
+    return () => { active = false; };
+  }, [selectedKey, articleLoadAttempt]);
 
   // Palette links arrive as `initialId`; follow them even if the viewer is
   // already on this track.
@@ -639,11 +663,35 @@ const TrackDocs = ({ groups = [], initialId = null, trackTitle = "", topicCount 
             ☰ Topics
           </button>
         )}
-        <ArticleView
-          data={selected}
-          bookmarked={isBookmarked(selected._id || selected.id)}
-          onToggleBookmark={toggleArticleBookmark}
-        />
+        {selectedArticle &&
+        String(selectedArticle._id || selectedArticle.id) === String(selectedKey) ? (
+          <ArticleView
+            key={selectedKey}
+            data={selectedArticle}
+            bookmarked={isBookmarked(selected._id || selected.id)}
+            onToggleBookmark={toggleArticleBookmark}
+          />
+        ) : (
+          <div
+            className="flex min-h-[40vh] items-center justify-center rounded-xl border border-slate-200 bg-white p-6 text-sm text-slate-500 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-400"
+            role="status"
+          >
+            {articleLoading ? (
+              "Loading guide…"
+            ) : (
+              <div className="text-center">
+                <p>Unable to load this guide.</p>
+                <button
+                  type="button"
+                  onClick={() => setArticleLoadAttempt((attempt) => attempt + 1)}
+                  className="mt-2 text-emerald-700 hover:underline dark:text-emerald-400"
+                >
+                  Try again
+                </button>
+              </div>
+            )}
+          </div>
+        )}
         {all.length > 1 && (
           <nav
             className="mt-3 flex items-center gap-2"
