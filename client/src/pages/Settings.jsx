@@ -133,7 +133,15 @@ const Settings = () => {
   };
 
   return (
-    <div className="ec-settings-page mx-auto max-w-3xl px-4 py-10 sm:px-6">
+    <main className="ec-settings-redesign">
+      <aside className="ec-settings-intro">
+        <span className="ec-about-kicker">MAKE IT YOURS</span>
+        <h1>Reading should<br /><em>feel right.</em></h1>
+        <p>Shape the way EatCode looks and behaves. Your preferences are saved on this device.</p>
+        <div className="ec-settings-intro-note"><span>LOCAL PREFERENCES</span><b>Changes apply as you make them.</b></div>
+      </aside>
+      <div className="ec-settings-content">
+        <div className="ec-settings-page">
       <h1 className="text-2xl font-bold text-slate-900 dark:text-white">
         Settings
       </h1>
@@ -373,7 +381,8 @@ const Settings = () => {
           </div>
         </Section>
       </div>
-    </div>
+      </div>
+    </main>
   );
 };
 
