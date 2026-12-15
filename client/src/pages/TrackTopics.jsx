@@ -60,7 +60,7 @@ const TrackTopics = () => {
       setTopics([]);
       try {
         const resp = await axios.get(`${API_BASE}/api/topics`, {
-          params: { track },
+          params: { track, summary: true },
         });
         if (active) setTopics(Array.isArray(resp.data) ? resp.data : []);
       } catch (e) {
@@ -188,7 +188,7 @@ const TrackTopics = () => {
   const openItem = (groupName, item) => {
     const id = item._id || item.id;
     navigate(`${basePath}/${topicSlug(groupName)}/${id}`, {
-      state: { data: item, from: location.search },
+      state: { from: location.search },
     });
   };
 
