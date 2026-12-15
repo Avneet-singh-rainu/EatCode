@@ -257,14 +257,14 @@ async function getNextCurriculumOrder(data) {
     orderBy: { trackOrder: "desc" }, select: { trackOrder: true },
   });
   const sameTopic = await prisma.topic.findFirst({
-    where: { track, name }, orderBy: { topicOrder: "desc" },
+    where: { track, OR: [{ name }, ...(String(name || "").trim() === "Misc" ? [{ name: null }, { name: "" }] : [])] }, orderBy: { topicOrder: "desc" },
     select: { topicOrder: true },
   });
   const anyTopic = sameTopic ? null : await prisma.topic.findFirst({
     where: { track }, orderBy: { topicOrder: "desc" }, select: { topicOrder: true },
   });
   const sameContent = await prisma.topic.findFirst({
-    where: { track, name }, orderBy: { contentOrder: "desc" },
+    where: { track, OR: [{ name }, ...(String(name || "").trim() === "Misc" ? [{ name: null }, { name: "" }] : [])] }, orderBy: { contentOrder: "desc" },
     select: { contentOrder: true },
   });
   return {
