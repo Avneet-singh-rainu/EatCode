@@ -15,6 +15,7 @@ import Profile from "./pages/Profile";
 import Signup from "./pages/Signup";
 import Login from "./pages/Login";
 import Admin from "./pages/Admin";
+import AdminContentForm from "./pages/AdminContentForm";
 import Stats from "./pages/Stats";
 import Settings from "./pages/Settings";
 import ScrollToTop from "./components/ScrollToTop";
@@ -96,6 +97,8 @@ const App = () => {
             <Route path="/signup" element={<Signup />} />
             <Route path="/login" element={<Login />} />
             <Route path="/admin" element={<Admin />} />
+            <Route path="/admin/new" element={<AdminContentForm />} />
+            <Route path="/admin/edit/:id" element={<AdminContentForm />} />
             <Route path="/admin/stats" element={<Stats />} />
           </Routes>
         </Suspense>
