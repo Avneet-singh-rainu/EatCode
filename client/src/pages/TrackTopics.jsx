@@ -279,7 +279,7 @@ const TrackTopics = () => {
             <div className="ec-track-results-heading"><span className="ec-about-kicker">PROBLEM SET</span><p>
               Showing {flat.length} of {topics.length} problems · page{" "}
               {safePage}/{totalPages}
-            </p>
+            </p></div>
             <div className="ec-track-problem-list">
               {pageItems.map((item, i) => {
                 const id = item._id || item.id;
