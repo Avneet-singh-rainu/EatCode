@@ -7,6 +7,7 @@ import api from "../utils/authApi";
 import { API_BASE } from "../utils/apiBase";
 import { toast } from "../utils/toast";
 import { fetchTopicById } from "../utils/api";
+import { ArticlePageSkeleton } from "./LoadingSkeletons";
 
 function getStoredUser() {
   try {
@@ -669,13 +670,12 @@ const TrackDocs = ({ groups = [], initialId = null, trackTitle = "", topicCount 
             onToggleBookmark={toggleArticleBookmark}
           />
         ) : (
+          {articleLoading ? <ArticlePageSkeleton /> : (
           <div
             className="flex min-h-[40vh] items-center justify-center rounded-xl border border-slate-200 bg-white p-6 text-sm text-slate-500 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-400"
             role="status"
           >
-            {articleLoading ? (
-              "Loading guide…"
-            ) : (
+            {(
               <div className="text-center">
                 <p>Unable to load this guide.</p>
                 <button
@@ -686,8 +686,8 @@ const TrackDocs = ({ groups = [], initialId = null, trackTitle = "", topicCount 
                   Try again
                 </button>
               </div>
-            )}
           </div>
+          )}
         )}
         {all.length > 1 && (
           <nav
