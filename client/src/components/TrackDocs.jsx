@@ -57,10 +57,7 @@ const SHORTCUTS = [
 const TrackDocs = ({ groups = [], initialId = null, trackTitle = "", topicCount = 0, guideCount = 0 }) => {
   const navigate = useNavigate();
   const { isBookmarked, toggle } = useBookmarks();
-  const sortedGroups = useMemo(
-    () => [...groups].sort((a, b) => a.name.localeCompare(b.name)),
-    [groups]
-  );
+  const sortedGroups = groups;
 
   const all = useMemo(
     () =>
