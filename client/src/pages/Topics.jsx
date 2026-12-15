@@ -137,7 +137,7 @@ const Topics = () => {
                 <button key={item.key} type="button" className={filter === item.key ? "active" : ""} aria-pressed={filter === item.key} onClick={() => setFilter(item.key)}>{item.label}</button>
               ))}
             </div>
-            <span className="ec-topics-result-count">{loading ? "Loading paths…" : filteredTracks.length + (filteredTracks.length === 1 ? " path" : " paths")}</span>
+            <span className="ec-topics-result-count">{loading ? <span className="ec-inline-count-skeleton" aria-label="Loading path count" /> : filteredTracks.length + (filteredTracks.length === 1 ? " path" : " paths")}</span>
           </div>
 
           {loading ? (
