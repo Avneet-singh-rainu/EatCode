@@ -8,6 +8,74 @@ const {
   assertNoUnsafeSvgInValue,
 } = require("../utils/svgSanitize");
 
+// Admin-only, paginated content listing. Fetch only the visible page and summary fields.
+router.get("/admin/list", authMiddleware, adminMiddleware, async (req, res) => {
+  try {
+    const page = Math.max(1, Number.parseInt(req.query.page, 10) || 1);
+    const pageSize = Math.min(50, Math.max(5, Number.parseInt(req.query.pageSize, 10) || 15));
+    const search = String(req.query.search || "").trim();
+    const kind = ["problem", "article"].includes(String(req.query.kind)) ? String(req.query.kind) : "";
+    const where = {
+      ...(kind ? { kind } : {}),
+      ...(search ? {
+        OR: [
+          { title: { contains: search, mode: "insensitive" } },
+          { name: { contains: search, mode: "insensitive" } },
+          { track: { contains: search, mode: "insensitive" } },
+        ],
+      } : {}),
+    };
+    const [items, total, byKind, tracks] = await Promise.all([
+      prisma.topic.findMany({
+        where,
+        orderBy: [{ updatedAt: "desc" }, { id: "asc" }],
+        skip: (page - 1) * pageSize,
+        take: pageSize,
+        select: { id: true, track: true, kind: true, name: true, title: true, difficulty: true, tags: true, updatedAt: true },
+      }),
+      prisma.topic.count({ where }),
+      prisma.topic.groupBy({ by: ["kind"], _count: { _all: true } }),
+      prisma.topic.findMany({ distinct: ["track"], select: { track: true } }),
+    ]);
+    const stats = byKind.reduce((acc, row) => {
+      if (row.kind === "article") acc.articles = row._count._all;
+      else acc.problems += row._count._all;
+      return acc;
+    }, { articles: 0, problems: 0 });
+    stats.total = stats.articles + stats.problems;
+    stats.tracks = tracks.length;
+    res.json({ items: withId(items), total, page, pageSize, totalPages: Math.max(1, Math.ceil(total / pageSize)), stats });
+  } catch (error) {
+    console.error("Error fetching admin content page:", error);
+    res.status(500).json({ message: "Error fetching content" });
+  }
+});
+
+// Dropdown options are small distinct-value queries, not a full content download.
+router.get("/admin/options", authMiddleware, adminMiddleware, async (req, res) => {
+  try {
+    const trackRows = await prisma.topic.findMany({
+      distinct: ["track"],
+      select: { track: true },
+      orderBy: { track: "asc" },
+    });
+    const tracks = [...new Set(trackRows.map((row) => (row.track || "DSA").trim()).filter(Boolean))];
+    const track = String(req.query.track || "").trim();
+    const topicRows = track
+      ? await prisma.topic.findMany({
+          where: { track: { equals: track, mode: "insensitive" }, name: { not: null } },
+          distinct: ["name"],
+          select: { name: true },
+          orderBy: { name: "asc" },
+        })
+      : [];
+    res.json({ tracks, topics: topicRows.map((row) => (row.name || "").trim()).filter(Boolean) });
+  } catch (error) {
+    console.error("Error fetching content options:", error);
+    res.status(500).json({ message: "Error fetching content options" });
+  }
+});
+
 // GET /api/topics -> all topics, optional ?track=DSA filter
 router.get("/", async (req, res) => {
   try {
