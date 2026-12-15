@@ -74,7 +74,7 @@ const App = () => {
     <div className="ec-app-shell flex min-h-screen min-w-full flex-col relative">
       <Navbar />
       <ScrollToTop />
-      <div className="container min-w-full flex-1 p-4">
+      <div className="ec-main-content min-w-full flex-1">
         <Suspense fallback={<div>...loading your content</div>}>
           <Routes>
             <Route path="/" element={<Home />} />
