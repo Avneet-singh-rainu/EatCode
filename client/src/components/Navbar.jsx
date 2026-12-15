@@ -43,7 +43,8 @@ const iconButtonClass =
 
 const Navbar = () => {
   const [menuOpen, setMenuOpen] = useState(false);
-  const menuRef = useRef(null);
+  const desktopMenuRef = useRef(null);
+  const mobileSheetRef = useRef(null);
   const { isLoggedIn, data: user } = useSelector((state) => state.userSlice);
   const { isDark, toggle } = useTheme();
   const dispatch = useDispatch();
@@ -60,7 +61,11 @@ const Navbar = () => {
       if (event.key === "Escape") setMenuOpen(false);
     };
     const closeOnOutsideClick = (event) => {
-      if (menuOpen && menuRef.current && !menuRef.current.contains(event.target)) {
+      if (
+        menuOpen &&
+        !desktopMenuRef.current?.contains(event.target) &&
+        !mobileSheetRef.current?.contains(event.target)
+      ) {
         setMenuOpen(false);
       }
     };
@@ -165,7 +170,7 @@ const Navbar = () => {
             </button>
 
             {isLoggedIn ? (
-              <div className="relative ml-1" ref={menuRef}>
+              <div className="relative ml-1" ref={desktopMenuRef}>
                 <button
                   type="button"
                   onClick={() => setMenuOpen((value) => !value)}
@@ -237,7 +242,7 @@ const Navbar = () => {
       {menuOpen && (
         <div className="ec-mobile-sheet-backdrop md:hidden" onClick={() => setMenuOpen(false)}>
           <section
-            ref={menuRef}
+            ref={mobileSheetRef}
             className="ec-mobile-account-sheet"
             role="dialog"
             aria-modal="true"
