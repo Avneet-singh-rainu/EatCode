@@ -23,6 +23,7 @@ import useVisitBeacon from "./hooks/useVisitBeacon";
 import useZenMode from "./hooks/useZenMode";
 import Toaster from "./components/Toaster";
 import CommandPalette from "./components/CommandPalette";
+import { ArticlePageSkeleton } from "./components/LoadingSkeletons";
 
 const App = () => {
   const location = useLocation();
@@ -76,7 +77,7 @@ const App = () => {
       <Navbar />
       <ScrollToTop />
       <div className="container min-w-full flex-1 p-4">
-        <Suspense fallback={<div>...loading your content</div>}>
+        <Suspense fallback={<ArticlePageSkeleton />}>
           <Routes>
             <Route path="/" element={<Home />} />
             <Route path="/topics" element={<Topics />} />
