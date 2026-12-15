@@ -107,6 +107,11 @@ const FIELDS = {
     fallback: "off",
     boolean: true,
   },
+  codeBlockDefault: {
+    key: "eatcode-code-block-default",
+    attr: "data-code-block-default",
+    fallback: "expanded",
+  },
   codeWrap: {
     key: "eatcode-code-wrap",
     attr: "data-code-wrap",
@@ -146,6 +151,7 @@ const fromStored = (field, stored) => {
     readingWidth: READING_WIDTHS,
     lineSpacing: LINE_SPACINGS,
     textAlign: TEXT_ALIGNS,
+    codeBlockDefault: [{ key: "expanded" }, { key: "collapsed" }],
   }[field] || [];
   return valid.some((option) => option.key === stored)
     ? stored
