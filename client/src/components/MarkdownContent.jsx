@@ -670,8 +670,8 @@ const NoteBody = ({ children, fontSize }) => {
       style={{ fontSize: size }}
     >
       <ReactMarkdown
-        remarkPlugins={[remarkGfm, remarkColorText]}
-        rehypePlugins={[[rehypeHighlight, { detect: false, languages: common }]]}
+        remarkPlugins={[remarkGfm]}
+        rehypePlugins={[[rehypeHighlight, { detect: false, languages: common }], remarkColorText]}
         urlTransform={(url) => url}
         components={NOTE_MARKDOWN_COMPONENTS}
       >
