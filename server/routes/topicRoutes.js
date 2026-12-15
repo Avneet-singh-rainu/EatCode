@@ -229,6 +229,7 @@ router.get("/tracks", async (req, res) => {
       const key = (t.track || "DSA").trim() || "DSA";
       if (!map.has(key)) map.set(key, { track: key, topics: new Set(), problems: 0, order: t.trackOrder || 0, createdAt: t.createdAt });
       const entry = map.get(key);
+      if (t.createdAt < entry.createdAt) entry.createdAt = t.createdAt;
       entry.topics.add((t.name || "Misc").trim());
       entry.problems++;
     }
@@ -331,6 +332,20 @@ router.put("/id/:topicId", authMiddleware, adminMiddleware, async (req, res) => 
       data.exampleImages = data.exampleImages.filter(
         (s) => typeof s === "string" && s.length > 0
       );
+    }
+    const existing = await prisma.topic.findUnique({
+      where: { id: req.params.topicId },
+      select: { track: true, name: true },
+    });
+    if (!existing) return res.status(404).json({ message: "topic not found" });
+    const nextTrack = String(data.track || existing.track || "DSA").trim() || "DSA";
+    const nextName = Object.prototype.hasOwnProperty.call(data, "name") ? data.name : existing.name;
+    const movedGroup = nextTrack !== existing.track || nextName !== existing.name;
+    if (movedGroup) {
+      const order = await getNextCurriculumOrder({ track: nextTrack, name: nextName });
+      data.trackOrder = order.trackOrder;
+      data.topicOrder = order.topicOrder;
+      data.contentOrder = order.contentOrder;
     }
     const topic = await prisma.topic.update({
       where: { id: req.params.topicId },
