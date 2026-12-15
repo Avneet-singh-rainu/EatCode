@@ -128,7 +128,7 @@ const NoteEditor = ({ initialMarkdown = "", onChange, onSave, onCancel }) => {
     <div
       role="group"
       aria-label="Note editor"
-      className="note-editor tiptap-editor overflow-hidden rounded-xl border border-black/[0.08] bg-white/80 dark:border-white/10 dark:bg-black/20"
+      className="ec-note-editor note-editor tiptap-editor overflow-hidden rounded-xl border border-black/[0.08] bg-white/80 dark:border-white/10 dark:bg-black/20"
       onKeyDown={onKeyDown}
     >
       <div
