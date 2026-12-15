@@ -3828,3 +3828,164 @@ html[data-font-size="default"] .ec-reader-sidebar .ec-reader-sidebar-scroll {
  .ec-admin-tree-node-count{font-size:9px}
  .ec-admin-tree-add{padding:4px 6px}
 }
+
+
+/* Additional homepage sections: create a fuller, naturally scrollable landing page. */
+.ec-home-experience,
+.ec-home-study,
+.ec-home-faq {
+  margin-top: 5.5rem;
+}
+.ec-home-experience-heading {
+  max-width: 42rem;
+  margin-bottom: 1.6rem;
+}
+.ec-home-experience-heading h2,
+.ec-home-study-copy h2,
+.ec-home-faq-heading h2 {
+  margin: 0.55rem 0 0;
+  color: var(--ec-text);
+  font-size: clamp(1.8rem, 3.5vw, 2.65rem);
+  font-weight: 800;
+  letter-spacing: -0.055em;
+  line-height: 1.12;
+}
+.ec-home-experience-heading p,
+.ec-home-study-copy > p {
+  margin-top: 0.8rem;
+  color: var(--ec-text-secondary);
+  font-size: 0.95rem;
+  line-height: 1.8;
+}
+.ec-home-experience-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+}
+.ec-home-experience-card {
+  min-height: 15rem;
+  padding: 1.5rem;
+  border: 1px solid var(--ec-border);
+  border-radius: var(--ec-radius-lg);
+  background: var(--ec-surface);
+}
+.ec-home-experience-index {
+  color: var(--ec-accent);
+  font-family: "JetBrains Mono", monospace;
+  font-size: 0.68rem;
+  font-weight: 750;
+  letter-spacing: 0.08em;
+}
+.ec-home-experience-card h3 {
+  margin: 2.3rem 0 0.65rem;
+  color: var(--ec-text);
+  font-size: 1.12rem;
+  font-weight: 800;
+  letter-spacing: -0.025em;
+}
+.ec-home-experience-card p {
+  margin: 0;
+  color: var(--ec-text-secondary);
+  font-size: 0.84rem;
+  line-height: 1.75;
+}
+.ec-home-study {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(18rem, 0.85fr);
+  align-items: center;
+  gap: clamp(2rem, 6vw, 5rem);
+  padding: clamp(1.5rem, 4vw, 3.5rem);
+  border: 1px solid var(--ec-border);
+  border-radius: calc(var(--ec-radius-lg) + 0.35rem);
+  background: linear-gradient(125deg, var(--ec-accent-soft), var(--ec-surface) 65%);
+}
+.ec-home-study-copy > p {
+  max-width: 34rem;
+  margin-bottom: 1.4rem;
+}
+.ec-home-study-copy .ec-home-primary-action {
+  width: fit-content;
+}
+.ec-home-study-list {
+  display: grid;
+  gap: 0;
+}
+.ec-home-study-list > div {
+  display: flex;
+  align-items: flex-start;
+  gap: 1rem;
+  padding: 1.1rem 0;
+  border-bottom: 1px solid var(--ec-border);
+}
+.ec-home-study-list > div:first-child { padding-top: 0; }
+.ec-home-study-list > div:last-child {
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+.ec-home-study-list > div > span {
+  display: grid;
+  width: 2rem;
+  height: 2rem;
+  flex: none;
+  place-items: center;
+  border-radius: 0.65rem;
+  background: var(--ec-surface);
+  color: var(--ec-accent);
+  font-family: "JetBrains Mono", monospace;
+  font-size: 0.7rem;
+  font-weight: 800;
+}
+.ec-home-study-list p {
+  display: grid;
+  gap: 0.25rem;
+  margin: 0;
+}
+.ec-home-study-list strong {
+  color: var(--ec-text);
+  font-size: 0.88rem;
+}
+.ec-home-study-list small {
+  color: var(--ec-text-muted);
+  font-size: 0.77rem;
+  line-height: 1.5;
+}
+.ec-home-faq {
+  display: grid;
+  grid-template-columns: minmax(14rem, 0.75fr) minmax(0, 1.25fr);
+  gap: 3rem;
+  padding-bottom: 2rem;
+}
+.ec-home-faq-list details {
+  padding: 1.15rem 0;
+  border-bottom: 1px solid var(--ec-border);
+}
+.ec-home-faq-list details:first-child { padding-top: 0; }
+.ec-home-faq-list summary {
+  color: var(--ec-text);
+  font-size: 0.92rem;
+  font-weight: 750;
+  cursor: pointer;
+  list-style-position: outside;
+}
+.ec-home-faq-list details p {
+  max-width: 42rem;
+  margin: 0.75rem 0 0;
+  color: var(--ec-text-secondary);
+  font-size: 0.84rem;
+  line-height: 1.75;
+}
+@media (max-width: 800px) {
+  .ec-home-experience,
+  .ec-home-study,
+  .ec-home-faq { margin-top: 3.5rem; }
+  .ec-home-experience-grid { grid-template-columns: 1fr; }
+  .ec-home-experience-card { min-height: auto; }
+  .ec-home-experience-card h3 { margin-top: 1.3rem; }
+  .ec-home-study { grid-template-columns: 1fr; gap: 2rem; }
+  .ec-home-faq { grid-template-columns: 1fr; gap: 1.4rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ec-home-experience-card,
+  .ec-home-study,
+  .ec-home-faq { scroll-behavior: auto; }
+}
