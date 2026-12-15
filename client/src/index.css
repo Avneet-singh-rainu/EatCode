@@ -4097,3 +4097,7 @@ html[data-font-size="default"] .ec-reader-sidebar .ec-reader-sidebar-scroll {
  .ec-track-loading-row em,.ec-track-loading-row small,.ec-admin-loading span,
  .ec-skeleton-chart i { animation:none; }
 }
+
+.ec-form-select-skeleton{display:flex;align-items:center;width:100%;height:42px;margin-top:8px;padding:0 12px;border:1px solid var(--ec-border);border-radius:10px;background:var(--ec-surface)}
+.ec-form-select-skeleton span{display:block;width:45%;height:9px;border-radius:999px;background:linear-gradient(100deg,var(--ec-surface-muted) 20%,color-mix(in srgb,var(--ec-surface-muted) 55%,var(--ec-surface)) 42%,var(--ec-surface-muted) 64%);background-size:220% 100%;animation:ec-skeleton-shimmer 1.35s ease-in-out infinite}
+@media(prefers-reduced-motion:reduce){.ec-form-select-skeleton span{animation:none}}
