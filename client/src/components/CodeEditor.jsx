@@ -13,6 +13,7 @@ import fetchUserByid from "../utils/fetchUserById";
 import ArticleView from "./ArticleView";
 import MarkdownContent from "./MarkdownContent";
 import usePageSeo from "../hooks/usePageSeo";
+import { ProblemPageSkeleton } from "./LoadingSkeletons";
 
 function getStoredUser() {
   try {
@@ -258,9 +259,7 @@ function CodeEditor() {
 
   if (loadingProblem) {
     return (
-      <div className="min-h-screen bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-200 flex items-center justify-center">
-        Loading problem...
-      </div>
+      <ProblemPageSkeleton />
     );
   }
 
