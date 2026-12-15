@@ -160,21 +160,25 @@ router.get("/admin/list", authMiddleware, adminMiddleware, async (req, res) => {
 router.get("/admin/options", authMiddleware, adminMiddleware, async (req, res) => {
   try {
     const trackRows = await prisma.topic.findMany({
-      distinct: ["track"],
-      select: { track: true },
-      orderBy: { track: "asc" },
+      select: { track: true, trackOrder: true, createdAt: true },
+      orderBy: [{ trackOrder: "asc" }, { createdAt: "asc" }],
     });
-    const tracks = [...new Set(trackRows.map((row) => (row.track || "DSA").trim()).filter(Boolean))];
+    const trackMap = new Map();
+    for (const row of trackRows) {
+      const name = (row.track || "DSA").trim() || "DSA";
+      if (!trackMap.has(name)) trackMap.set(name, name);
+    }
+    const tracks = [...trackMap.values()];
     const track = String(req.query.track || "").trim();
     const topicRows = track
       ? await prisma.topic.findMany({
           where: { track: { equals: track, mode: "insensitive" }, name: { not: null } },
-          distinct: ["name"],
-          select: { name: true },
-          orderBy: { name: "asc" },
+          select: { name: true, topicOrder: true, createdAt: true },
+          orderBy: [{ topicOrder: "asc" }, { createdAt: "asc" }],
         })
       : [];
-    res.json({ tracks, topics: topicRows.map((row) => (row.name || "").trim()).filter(Boolean) });
+    const topics = [...new Set(topicRows.map((row) => (row.name || "").trim()).filter(Boolean))];
+    res.json({ tracks, topics });
   } catch (error) {
     console.error("Error fetching content options:", error);
     res.status(500).json({ message: "Error fetching content options" });
