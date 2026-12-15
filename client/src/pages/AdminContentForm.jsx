@@ -9,7 +9,8 @@ import {toast} from "../utils/toast";
 const EMPTY={track:"",kind:"article",name:"",title:"",difficulty:"Medium",desc:"",content:"",tags:"",link:"",videoUrl:"",examples:"[]",exampleImages:[]};
 function getUser(){try{const u=JSON.parse(sessionStorage.getItem("user")||"null");return Array.isArray(u)?u[0]:u;}catch{return null;}}
 export default function AdminContentForm(){
- const {id}=useParams(),navigate=useNavigate(),[searchParams]=useSearchParams(),reduxUser=useSelector(s=>s.userSlice.data),me=reduxUser||getUser();\n const requestedTrack=searchParams.get("track")||"",requestedTopic=searchParams.get("topic")||"";
+ const {id}=useParams(),navigate=useNavigate(),[searchParams]=useSearchParams(),reduxUser=useSelector(s=>s.userSlice.data),me=reduxUser||getUser();
+ const requestedTrack=searchParams.get("track")||"",requestedTopic=searchParams.get("topic")||"";
  const [form,setForm]=useState(EMPTY),[tracks,setTracks]=useState([]),[topics,setTopics]=useState([]),[optionsLoading,setOptionsLoading]=useState(true),[itemLoading,setItemLoading]=useState(Boolean(id)),[saving,setSaving]=useState(false),[reading,setReading]=useState(0),[error,setError]=useState("");
  const field="ec-content-field",label="ec-content-label";
  const set=(key)=>(e)=>setForm(p=>({...p,[key]:e.target.value}));
