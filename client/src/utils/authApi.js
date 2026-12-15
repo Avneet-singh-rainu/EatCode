@@ -4,7 +4,12 @@ const api = axios.create();
 
 // Attach JWT automatically
 api.interceptors.request.use((config) => {
-  const token = localStorage.getItem("token") || sessionStorage.getItem("token");
+  let token = null;
+  try {
+    token = localStorage.getItem("token") || sessionStorage.getItem("token");
+  } catch {
+    // Requests can still proceed anonymously when browser storage is unavailable.
+  }
   if (token) config.headers.Authorization = `Bearer ${token}`;
   return config;
 });
