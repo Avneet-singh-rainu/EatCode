@@ -575,6 +575,12 @@ const NOTE_MARKDOWN_COMPONENTS = {
   p: ({ children }) => (
     <p className="my-1 break-words whitespace-normal">{children}</p>
   ),
+  h1: ({ children }) => <h1 className="my-2 text-xl font-bold leading-tight">{children}</h1>,
+  h2: ({ children }) => <h2 className="my-2 text-lg font-bold leading-tight">{children}</h2>,
+  h3: ({ children }) => <h3 className="my-1.5 text-base font-semibold">{children}</h3>,
+  h4: ({ children }) => <h4 className="my-1.5 text-sm font-semibold">{children}</h4>,
+  h5: ({ children }) => <h5 className="my-1 text-sm font-medium">{children}</h5>,
+  h6: ({ children }) => <h6 className="my-1 text-xs font-semibold uppercase tracking-wide">{children}</h6>,
   strong: ({ children }) => (
     <strong className="font-semibold text-slate-900 dark:text-slate-50">
       {children}
@@ -962,6 +968,14 @@ const ARTICLE_BLOCKS = {
     "h4",
     "mt-5 mb-2 text-lg font-semibold text-slate-900 dark:text-white"
   ),
+  h5: blockWithNotes(
+    "h5",
+    "mt-4 mb-2 text-base font-semibold text-slate-900 dark:text-white"
+  ),
+  h6: blockWithNotes(
+    "h6",
+    "mt-3 mb-1.5 text-sm font-semibold uppercase tracking-wide text-slate-700 dark:text-slate-300"
+  ),
   p: blockWithNotes("p", "my-3 break-words whitespace-normal", {
     hideLeading: true,
   }),
@@ -987,6 +1001,8 @@ const HTML_BLOCK_CLS = {
   h2: "mt-7 mb-3 text-2xl font-bold text-slate-900 dark:text-white",
   h3: "mt-6 mb-2 text-xl font-semibold text-slate-900 dark:text-white",
   h4: "mt-5 mb-2 text-lg font-semibold text-slate-900 dark:text-white",
+  h5: "mt-4 mb-2 text-base font-semibold text-slate-900 dark:text-white",
+  h6: "mt-3 mb-1.5 text-sm font-semibold uppercase tracking-wide text-slate-700 dark:text-slate-300",
   ul: "my-3 list-disc space-y-1 pl-6",
   ol: "my-3 list-decimal space-y-1 pl-6",
   blockquote:
