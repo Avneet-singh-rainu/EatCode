@@ -3,7 +3,7 @@ import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
 import { useSelector, useDispatch } from "react-redux";
 import { logOut } from "../store/userSlice";
 import { useTheme } from "../hooks/useTheme";
-import { SITE } from "../config/site";
+import { useBrandSettings } from "../hooks/useBrandSettings";
 import DarkModeIcon from "@mui/icons-material/DarkMode";
 import LightModeIcon from "@mui/icons-material/LightMode";
 import SettingsIcon from "@mui/icons-material/Settings";
@@ -47,6 +47,7 @@ const Navbar = () => {
   const mobileSheetRef = useRef(null);
   const { isLoggedIn, data: user } = useSelector((state) => state.userSlice);
   const { isDark, toggle } = useTheme();
+  const { brand } = useBrandSettings();
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const location = useLocation();
@@ -125,16 +126,16 @@ const Navbar = () => {
               aria-label="EatCode home"
             >
               <img
-                src={SITE.logo}
-                alt={SITE.logoAlt}
+                src={brand.logoUrl}
+                alt={brand.name + " logo"}
                 className="h-8 w-8 rounded-xl object-cover shadow-sm"
                 onError={(event) => {
-                  event.currentTarget.src =
-                    "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23059669' rx='8'/%3E%3Ctext x='16' y='22' font-family='Arial' font-size='20' font-weight='bold' fill='white' text-anchor='middle'%3EE%3C/text%3E%3C/svg%3E";
+                  event.currentTarget.onerror = null;
+                  event.currentTarget.src = "/eatcode-icon.svg";
                 }}
               />
               <span className="text-[15px] font-extrabold tracking-tight text-[var(--ec-text)]">
-                Eat<span className="text-[var(--ec-accent)]">Code</span>
+                {brand.name}
               </span>
             </Link>
 
