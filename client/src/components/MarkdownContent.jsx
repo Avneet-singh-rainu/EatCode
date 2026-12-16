@@ -712,6 +712,7 @@ const noteTitleFor = (md) => {
 function NoteCard({ note }) {
   const { status, statusLabel, saveNote, deleteNote } = useContext(NotesContext);
   const [editing, setEditing] = useState(!note.md);
+  const [expanded, setExpanded] = useState(!note.md);
   const [draft, setDraft] = useState(note.md || "");
   const [colorKey, setColorKey] = useState(note.color || null);
   const [fontSize, setFontSize] = useState(note.fontSize || null);
@@ -786,63 +787,54 @@ function NoteCard({ note }) {
     : null;
 
   return (
-    <section
+    <div
       data-note-ui="true"
       data-note-card="true"
-      className="ec-note-card group relative my-5 overflow-hidden rounded-xl border border-amber-200/90 bg-amber-50/90 shadow-sm dark:border-amber-900/70 dark:bg-amber-950/25"
+      className="ec-note-card group relative my-2 inline-flex align-middle"
+      onMouseEnter={markOpened}
     >
-      <div className="absolute inset-y-0 left-0 w-1 bg-amber-400 dark:bg-amber-500" />
-      <div className="px-4 py-3 sm:px-5">
-        <div className="flex items-center justify-between gap-3">
-          <div className="flex min-w-0 items-center gap-2.5">
-            <span
-              aria-hidden="true"
-              className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-amber-200/70 text-amber-800 dark:bg-amber-900/60 dark:text-amber-200"
-            >
-              <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-                <path d="M8 4h8l4 4v12H4V4h4Z" />
-                <path d="M8 4v5h8V4M8 14h8M8 17h5" />
-              </svg>
-            </span>
-            <div className="min-w-0">
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="text-[10px] font-bold uppercase tracking-[0.13em] text-amber-800 dark:text-amber-300">
-                  My note
-                </span>
-                <span className="rounded-full border border-amber-300/80 bg-amber-100/80 px-1.5 py-0.5 text-[9px] font-medium text-amber-800 dark:border-amber-800 dark:bg-amber-900/50 dark:text-amber-200">
-                  Personal annotation
-                </span>
-              </div>
-              <p className="mt-0.5 truncate text-[13px] font-semibold text-amber-950 dark:text-amber-100">
-                {noteTitleFor(draft || note.md) || "Untitled note"}
-              </p>
-            </div>
-          </div>
-          {!editing && (
-            <div className="flex shrink-0 items-center gap-1">
-              <button
-                type="button"
-                onClick={() => setEditing(true)}
-                title="Edit note"
-                aria-label="Edit note"
-                className="grid h-8 w-8 place-items-center rounded-lg text-amber-800 transition hover:bg-amber-200/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 dark:text-amber-200 dark:hover:bg-amber-900/70"
-              >
-                <span aria-hidden="true">✎</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => deleteNote(note.id)}
-                title="Delete note"
-                aria-label="Delete note"
-                className="grid h-8 w-8 place-items-center rounded-lg text-amber-700/70 transition hover:bg-rose-100 hover:text-rose-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-400 dark:text-amber-300/70 dark:hover:bg-rose-950/50 dark:hover:text-rose-300"
-              >
-                <span aria-hidden="true">×</span>
-              </button>
-            </div>
-          )}
-        </div>
+      <button
+        type="button"
+        aria-label={expanded ? "Close note preview" : "Open note"}
+        aria-expanded={expanded}
+        title="View note"
+        onClick={() => {
+          markOpened();
+          setExpanded((value) => !value);
+        }}
+        onFocus={markOpened}
+        className="grid h-8 w-8 place-items-center rounded-lg border border-amber-300/80 bg-amber-100 text-amber-800 shadow-sm transition hover:-translate-y-0.5 hover:bg-amber-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 dark:border-amber-800 dark:bg-amber-950/70 dark:text-amber-200 dark:hover:bg-amber-900"
+      >
+        <svg viewBox="0 0 24 24" className="h-[18px] w-[18px]" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <path d="M5 3.75h14a1.25 1.25 0 0 1 1.25 1.25v14A1.25 1.25 0 0 1 19 20.25H5A1.25 1.25 0 0 1 3.75 19V5A1.25 1.25 0 0 1 5 3.75Z" />
+          <path d="M7.5 8h9M7.5 11.5h9M7.5 15h5" />
+        </svg>
+        <span className="sr-only">My note</span>
+      </button>
 
-        <div className="mt-3 border-t border-amber-200/80 pt-3 pl-0 sm:pl-[42px] dark:border-amber-900/60">
+      <section
+        className={`absolute left-0 top-full z-40 mt-2 w-[min(340px,calc(100vw-32px))] origin-top-left rounded-xl border border-amber-300/90 bg-amber-50 text-amber-950 shadow-[0_14px_40px_rgba(120,75,10,0.22)] transition duration-150 dark:border-amber-800 dark:bg-amber-950 dark:text-amber-100 ${
+          expanded || editing
+            ? "block"
+            : "hidden group-hover:block group-focus-within:block"
+        }`}
+        onMouseEnter={markOpened}
+      >
+        <div className="absolute -top-1.5 left-3 h-3 w-3 rotate-45 border-l border-t border-amber-300/90 bg-amber-50 dark:border-amber-800 dark:bg-amber-950" />
+        <div className="relative max-h-[min(420px,70vh)] overflow-y-auto rounded-xl p-3.5">
+          <div className="mb-2 flex items-start justify-between gap-3 border-b border-amber-200 pb-2 dark:border-amber-800">
+            <div className="flex min-w-0 items-center gap-2">
+              <span className="text-[10px] font-bold uppercase tracking-[0.13em] text-amber-800 dark:text-amber-300">My note</span>
+              <span className="rounded-full bg-amber-200/70 px-1.5 py-0.5 text-[9px] font-medium text-amber-800 dark:bg-amber-900 dark:text-amber-200">Personal</span>
+            </div>
+            {!editing && (
+              <div className="flex shrink-0 items-center gap-1">
+                <button type="button" onClick={() => { setExpanded(true); setEditing(true); }} title="Edit note" aria-label="Edit note" className="grid h-7 w-7 place-items-center rounded-md text-amber-800 hover:bg-amber-200 dark:text-amber-200 dark:hover:bg-amber-900">✎</button>
+                <button type="button" onClick={() => deleteNote(note.id)} title="Delete note" aria-label="Delete note" className="grid h-7 w-7 place-items-center rounded-md text-amber-700 hover:bg-rose-100 hover:text-rose-700 dark:text-amber-300 dark:hover:bg-rose-950">×</button>
+              </div>
+            )}
+          </div>
+
           {editing ? (
             <>
               <NoteEditor
@@ -852,41 +844,20 @@ function NoteCard({ note }) {
                 onCancel={cancel}
               />
               <div className="mt-3 flex items-center justify-end gap-2">
-                <button
-                  type="button"
-                  onClick={cancel}
-                  className="rounded-lg px-3 py-2 text-xs font-medium text-amber-900/70 transition hover:bg-amber-200/70 dark:text-amber-200/70 dark:hover:bg-amber-900/50"
-                >
-                  Cancel
-                </button>
-                <button
-                  type="button"
-                  onClick={() => save()}
-                  disabled={!draft.trim()}
-                  className="rounded-lg bg-amber-800 px-3.5 py-2 text-xs font-semibold text-white shadow-sm transition hover:bg-amber-900 active:scale-[.98] disabled:cursor-not-allowed disabled:opacity-40 dark:bg-amber-200 dark:text-amber-950 dark:hover:bg-amber-100"
-                >
-                  Save note
-                </button>
+                <button type="button" onClick={cancel} className="rounded-lg px-3 py-2 text-xs font-medium text-amber-900/70 hover:bg-amber-200/70 dark:text-amber-200/70 dark:hover:bg-amber-900/50">Cancel</button>
+                <button type="button" onClick={() => save()} disabled={!draft.trim()} className="rounded-lg bg-amber-800 px-3.5 py-2 text-xs font-semibold text-white shadow-sm hover:bg-amber-900 disabled:cursor-not-allowed disabled:opacity-40 dark:bg-amber-200 dark:text-amber-950 dark:hover:bg-amber-100">Save note</button>
               </div>
+              <div className="mt-2 border-t border-amber-200 pt-2 text-[10px] text-amber-700/70 dark:border-amber-800 dark:text-amber-300/70">{statusText}</div>
             </>
           ) : (
-            <div className="text-[0.96em] leading-7 text-amber-950 dark:text-amber-100">
-              <NoteBody fontSize={fontSize || note.fontSize}>
-                {draft || note.md}
-              </NoteBody>
+            <div className="text-sm leading-6">
+              <NoteBody fontSize={fontSize || note.fontSize}>{draft || note.md}</NoteBody>
+              {openedLabel && <p className="mt-2 text-[10px] text-amber-700/60 dark:text-amber-300/60">Last opened {openedLabel}</p>}
             </div>
           )}
         </div>
-
-        {editing && (
-          <div className="mt-3 flex items-center gap-1.5 border-t border-amber-200/80 pt-2 text-[10px] text-amber-700/70 dark:border-amber-900/60 dark:text-amber-300/70">
-            <span className={status === "saving" ? "text-amber-800 dark:text-amber-200" : ""}>
-              {statusText}
-            </span>
-          </div>
-        )}
-      </div>
-    </section>
+      </section>
+    </div>
   );
 }
 
