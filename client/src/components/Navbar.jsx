@@ -123,12 +123,12 @@ const Navbar = () => {
             <Link
               to="/"
               className="flex shrink-0 items-center gap-2.5 rounded-lg focus-visible:outline-none"
-              aria-label="EatCode home"
+              aria-label={brand.name + " home"}
             >
               <img
                 src={brand.logoUrl}
                 alt={brand.name + " logo"}
-                className="h-8 w-8 rounded-xl object-cover shadow-sm"
+                className="h-8 w-8 rounded-xl object-contain shadow-sm"
                 onError={(event) => {
                   event.currentTarget.onerror = null;
                   event.currentTarget.src = "/eatcode-icon.svg";
