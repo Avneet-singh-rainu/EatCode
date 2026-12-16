@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import TipTapEditor from "./TipTapEditor";
+import CreatableCombobox from "./CreatableCombobox";
 import { isHtmlContent } from "../utils/contentFormat";
 import { markdownToHtml } from "../utils/markdownToHtml";
 import { toast } from "../utils/toast";
@@ -241,11 +242,11 @@ const InlineArticleEditor = ({ article, onSave, onCancel }) => {
           <div className="mx-auto grid max-w-4xl gap-2 border-t border-slate-200 px-3 py-2.5 sm:grid-cols-2 sm:px-4 lg:grid-cols-3 dark:border-slate-800">
             <label className={labelCls}>
               Track
-              <select value={form.track} onChange={(event) => setForm((prev) => ({ ...prev, track: event.target.value, name: "" }))} className={fieldCls} required><option value="">Select track</option>{tracks.map((track) => <option key={track} value={track}>{track}</option>)}</select>
+              <CreatableCombobox label="Track" value={form.track} options={tracks} placeholder="Search or create a track…" onChange={(value) => { setForm((prev) => ({ ...prev, track: value, name: "" })); if (value && !tracks.some((item) => item.toLocaleLowerCase() === value.toLocaleLowerCase())) setTracks((prev) => [...prev, value]); }} />
             </label>
             <label className={labelCls}>
               Topic
-              <select value={topics.includes(form.name) ? form.name : ""} onChange={set("name")} className={fieldCls} required disabled={!form.track || !topics.length}><option value="">Select topic</option>{topics.map((topic) => <option key={topic} value={topic}>{topic}</option>)}</select>
+              <CreatableCombobox label="Topic" value={form.name} options={topics} placeholder={form.track ? "Search or create a topic…" : "Select a track first"} disabled={!form.track} onChange={(value) => { setForm((prev) => ({ ...prev, name: value })); if (value && !topics.some((item) => item.toLocaleLowerCase() === value.toLocaleLowerCase())) setTopics((prev) => [...prev, value]); }} />
             </label>
             <label className={labelCls}>
               Difficulty
