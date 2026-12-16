@@ -191,7 +191,7 @@ const TrackTopics = () => {
   };
 
   return (
-    <main className="ec-track-page min-h-screen py-7">
+    <main className="ec-track-page min-h-screen">
       <div className={`w-full px-3 sm:px-4 ${allArticles ? "ec-track-docs-shell" : "mx-auto max-w-3xl"}`}>
         {!loading && !allArticles && (
           <header className="ec-track-heading">
