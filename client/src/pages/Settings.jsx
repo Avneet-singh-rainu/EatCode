@@ -2,6 +2,7 @@ import React, { useEffect, useState } from "react";
 import api from "../utils/authApi";
 import { API_BASE } from "../utils/apiBase";
 import { useTheme } from "../hooks/useTheme";
+import { useBrandSettings } from "../hooks/useBrandSettings";
 import {
   APP_FONT_SIZES,
   DEFAULT_FONT_SIZE,
@@ -102,6 +103,7 @@ const Toggle = ({ label, description, checked, onChange }) => (
 
 const Settings = () => {
   const { theme, setTheme } = useTheme();
+  const { brand, updateBrand, resetBrand } = useBrandSettings();
   const { size, setSize } = useAppFontSize();
   const { settings, setSetting, options, remoteReady } = useReaderSettings();
 
@@ -191,6 +193,58 @@ const Settings = () => {
                 </button>
               );
             })}
+          </div>
+        </Section>
+
+        <Section
+          title="Brand & website identity"
+          description="Changes the logo in the navbar and the browser tab title on this device."
+        >
+          <div className="flex flex-wrap items-center gap-4 rounded-lg border border-slate-200 bg-slate-50 p-4 dark:border-slate-700 dark:bg-slate-950">
+            <img
+              src={brand.logoUrl}
+              alt={brand.name + " logo preview"}
+              className="h-12 max-w-[220px] object-contain"
+              onError={(event) => {
+                event.currentTarget.onerror = null;
+                event.currentTarget.src = "/eatcode-icon.svg";
+              }}
+            />
+            <div className="min-w-0">
+              <p className="text-sm font-semibold text-slate-900 dark:text-white">{brand.name}</p>
+              <p className="text-xs text-slate-500 dark:text-slate-400">Live logo preview</p>
+            </div>
+          </div>
+
+          <div className="mt-4 grid gap-3">
+            {[
+              { key: "name", label: "Brand name", placeholder: "EatCode" },
+              { key: "logoUrl", label: "Navbar logo URL or public path", placeholder: "/eatcode-logo.svg" },
+              { key: "faviconUrl", label: "Browser tab icon URL or public path", placeholder: "/eatcode-icon.svg" },
+              { key: "pageTitle", label: "Browser tab title", placeholder: "EatCode | Learn Data Structures, Algorithms & Coding" },
+              { key: "description", label: "Website description", placeholder: "Short description for search and link previews" },
+            ].map((field) => (
+              <label key={field.key} className="block">
+                <span className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-200">{field.label}</span>
+                <input
+                  type="text"
+                  value={brand[field.key] || ""}
+                  placeholder={field.placeholder}
+                  onChange={(event) => updateBrand(field.key, event.target.value)}
+                  className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-900 outline-none transition focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/15 dark:border-slate-700 dark:bg-slate-950 dark:text-white"
+                />
+              </label>
+            ))}
+          </div>
+          <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
+            <p className="text-xs text-slate-500 dark:text-slate-400">Use an image URL or a file placed in client/public. Changes apply immediately and are saved in this browser.</p>
+            <button
+              type="button"
+              onClick={resetBrand}
+              className="text-sm font-semibold text-emerald-700 hover:underline dark:text-emerald-400"
+            >
+              Reset branding
+            </button>
           </div>
         </Section>
 
