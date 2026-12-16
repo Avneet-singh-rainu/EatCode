@@ -455,8 +455,8 @@ const TrackDocs = ({ groups = [], initialId = null, trackTitle = "", topicCount 
 
   const sidebar = (
     <div className="flex h-full min-h-0 flex-col pt-[4rem] text-sm lg:pt-0">
-      <div className="shrink-0 px-5 pb-4 pt-5">
-        <div className="mb-5 flex items-center justify-between">
+      <div className="shrink-0 px-5 pb-4 pt-3">
+        <div className="mb-3 flex items-center justify-between">
           <Link to="/topics" className="inline-flex items-center gap-2 text-xs font-medium text-slate-500 transition hover:text-emerald-700 dark:text-slate-400 dark:hover:text-emerald-400"><span aria-hidden="true">←</span> All tracks</Link>
           <div className="flex items-center gap-1">
             <button type="button" aria-label="Keyboard shortcuts" title="Keyboard shortcuts (?)" onClick={() => setShowHelp(true)} className="flex h-7 w-7 items-center justify-center rounded-lg text-xs text-slate-400 transition hover:bg-slate-100 hover:text-slate-700 dark:text-slate-500 dark:hover:bg-slate-800 dark:hover:text-slate-200">?</button>
@@ -480,7 +480,7 @@ const TrackDocs = ({ groups = [], initialId = null, trackTitle = "", topicCount 
       <div className="mx-5 h-px shrink-0 bg-slate-100 dark:bg-slate-800"/>
       <nav
         ref={navRef}
-        className="ec-reader-sidebar-scroll min-h-0 flex-1 overflow-y-auto overscroll-contain px-3 py-4"
+        className="ec-reader-sidebar-scroll min-h-0 flex-1 overflow-y-auto overscroll-contain px-3 pb-8 pt-4"
         aria-label="Guide topics"
       >
         {visibleGroups.length === 0 ? (
