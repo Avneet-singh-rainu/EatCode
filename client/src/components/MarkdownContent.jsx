@@ -789,90 +789,103 @@ function NoteCard({ note }) {
     <section
       data-note-ui="true"
       data-note-card="true"
-      className="ec-note-card group relative my-3 rounded-lg border border-slate-200/80 bg-slate-50/70 px-4 py-3 transition-colors dark:border-slate-700/70 dark:bg-slate-900/35"
+      className="ec-note-card group relative my-5 overflow-hidden rounded-xl border border-amber-200/90 bg-amber-50/90 shadow-sm dark:border-amber-900/70 dark:bg-amber-950/25"
     >
-      <div className="flex items-center justify-between gap-3">
-        <div className="flex min-w-0 items-center gap-2">
-          <span
-            aria-hidden="true"
-            className="grid h-6 w-6 shrink-0 place-items-center rounded-md bg-slate-200/70 text-xs text-slate-600 dark:bg-slate-700/70 dark:text-slate-300"
-          >
-            ✎
-          </span>
-          <div className="min-w-0">
-            <p className="truncate text-xs font-semibold text-slate-700 dark:text-slate-200">
-              {noteTitleFor(draft || note.md) || "Untitled note"}
-            </p>
-            <p className="text-[10px] text-slate-400 dark:text-slate-500">
-              {editing ? "Editing" : openedLabel ? `Opened ${openedLabel}` : "Personal note"}
-            </p>
-          </div>
-        </div>
-        {!editing && (
-          <div className="flex shrink-0 items-center gap-0.5 opacity-70 transition-opacity group-hover:opacity-100 focus-within:opacity-100">
-            <button
-              type="button"
-              onClick={() => setEditing(true)}
-              title="Edit note"
-              aria-label="Edit note"
-              className="grid h-7 w-7 place-items-center rounded-md text-slate-500 transition hover:bg-white hover:text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-100"
+      <div className="absolute inset-y-0 left-0 w-1 bg-amber-400 dark:bg-amber-500" />
+      <div className="px-4 py-3 sm:px-5">
+        <div className="flex items-center justify-between gap-3">
+          <div className="flex min-w-0 items-center gap-2.5">
+            <span
+              aria-hidden="true"
+              className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-amber-200/70 text-amber-800 dark:bg-amber-900/60 dark:text-amber-200"
             >
-              <span aria-hidden="true">✎</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => deleteNote(note.id)}
-              title="Delete note"
-              aria-label="Delete note"
-              className="grid h-7 w-7 place-items-center rounded-md text-slate-400 transition hover:bg-rose-50 hover:text-rose-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-400 dark:hover:bg-rose-950/40 dark:hover:text-rose-300"
-            >
-              <span aria-hidden="true">×</span>
-            </button>
+              <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M8 4h8l4 4v12H4V4h4Z" />
+                <path d="M8 4v5h8V4M8 14h8M8 17h5" />
+              </svg>
+            </span>
+            <div className="min-w-0">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="text-[10px] font-bold uppercase tracking-[0.13em] text-amber-800 dark:text-amber-300">
+                  My note
+                </span>
+                <span className="rounded-full border border-amber-300/80 bg-amber-100/80 px-1.5 py-0.5 text-[9px] font-medium text-amber-800 dark:border-amber-800 dark:bg-amber-900/50 dark:text-amber-200">
+                  Personal annotation
+                </span>
+              </div>
+              <p className="mt-0.5 truncate text-[13px] font-semibold text-amber-950 dark:text-amber-100">
+                {noteTitleFor(draft || note.md) || "Untitled note"}
+              </p>
+            </div>
           </div>
-        )}
-      </div>
-
-      <div className="mt-2 pl-8">
-        {editing ? (
-          <>
-            <NoteEditor
-              initialMarkdown={draft || note.md || ""}
-              onChange={setDraft}
-              onSave={save}
-              onCancel={cancel}
-            />
-            <div className="mt-2 flex items-center justify-end gap-2">
+          {!editing && (
+            <div className="flex shrink-0 items-center gap-1">
               <button
                 type="button"
-                onClick={cancel}
-                className="rounded-md px-2.5 py-1.5 text-xs font-medium text-slate-500 transition hover:bg-slate-200/70 hover:text-slate-800 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-100"
+                onClick={() => setEditing(true)}
+                title="Edit note"
+                aria-label="Edit note"
+                className="grid h-8 w-8 place-items-center rounded-lg text-amber-800 transition hover:bg-amber-200/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 dark:text-amber-200 dark:hover:bg-amber-900/70"
               >
-                Cancel
+                <span aria-hidden="true">✎</span>
               </button>
               <button
                 type="button"
-                onClick={() => save()}
-                disabled={!draft.trim()}
-                className="rounded-md bg-slate-800 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-slate-700 active:scale-[.98] disabled:cursor-not-allowed disabled:opacity-40 dark:bg-slate-200 dark:text-slate-900 dark:hover:bg-white"
+                onClick={() => deleteNote(note.id)}
+                title="Delete note"
+                aria-label="Delete note"
+                className="grid h-8 w-8 place-items-center rounded-lg text-amber-700/70 transition hover:bg-rose-100 hover:text-rose-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-400 dark:text-amber-300/70 dark:hover:bg-rose-950/50 dark:hover:text-rose-300"
               >
-                Save
+                <span aria-hidden="true">×</span>
               </button>
             </div>
-          </>
-        ) : (
-          <NoteBody fontSize={fontSize || note.fontSize}>
-            {draft || note.md}
-          </NoteBody>
+          )}
+        </div>
+
+        <div className="mt-3 border-t border-amber-200/80 pt-3 pl-0 sm:pl-[42px] dark:border-amber-900/60">
+          {editing ? (
+            <>
+              <NoteEditor
+                initialMarkdown={draft || note.md || ""}
+                onChange={setDraft}
+                onSave={save}
+                onCancel={cancel}
+              />
+              <div className="mt-3 flex items-center justify-end gap-2">
+                <button
+                  type="button"
+                  onClick={cancel}
+                  className="rounded-lg px-3 py-2 text-xs font-medium text-amber-900/70 transition hover:bg-amber-200/70 dark:text-amber-200/70 dark:hover:bg-amber-900/50"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="button"
+                  onClick={() => save()}
+                  disabled={!draft.trim()}
+                  className="rounded-lg bg-amber-800 px-3.5 py-2 text-xs font-semibold text-white shadow-sm transition hover:bg-amber-900 active:scale-[.98] disabled:cursor-not-allowed disabled:opacity-40 dark:bg-amber-200 dark:text-amber-950 dark:hover:bg-amber-100"
+                >
+                  Save note
+                </button>
+              </div>
+            </>
+          ) : (
+            <div className="text-[0.96em] leading-7 text-amber-950 dark:text-amber-100">
+              <NoteBody fontSize={fontSize || note.fontSize}>
+                {draft || note.md}
+              </NoteBody>
+            </div>
+          )}
+        </div>
+
+        {editing && (
+          <div className="mt-3 flex items-center gap-1.5 border-t border-amber-200/80 pt-2 text-[10px] text-amber-700/70 dark:border-amber-900/60 dark:text-amber-300/70">
+            <span className={status === "saving" ? "text-amber-800 dark:text-amber-200" : ""}>
+              {statusText}
+            </span>
+          </div>
         )}
       </div>
-
-      {editing && (
-        <div className="mt-2 flex items-center gap-1.5 border-t border-slate-200/70 pt-2 pl-8 text-[10px] text-slate-400 dark:border-slate-700/70 dark:text-slate-500">
-          <span className={status === "saving" ? "text-amber-600 dark:text-amber-400" : ""}>
-            {statusText}
-          </span>
-        </div>
-      )}
     </section>
   );
 }
