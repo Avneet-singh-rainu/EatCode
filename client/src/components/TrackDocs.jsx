@@ -309,14 +309,24 @@ const TrackDocs = ({ groups = [], initialId = null, trackTitle = "", topicCount 
     window.scrollTo(0, 0);
   };
 
-  // Keep the current guide visible when the menu opens or a shortcut moves to
-  // the next one.
+  // Keep the active guide visible by scrolling only the sidebar list.
+  // scrollIntoView() can also scroll outer ancestors (including the document),
+  // which makes opening an article unexpectedly jump the whole page.
   useEffect(() => {
-    if (!selectedKey) return;
-    const node = navRef.current?.querySelector(
-      `[data-guide-id="${selectedKey}"]`
-    );
-    node?.scrollIntoView({ block: "nearest" });
+    const nav = navRef.current;
+    if (!nav || !selectedKey) return;
+
+    const node = nav.querySelector(`[data-guide-id="${selectedKey}"]`);
+    if (!node) return;
+
+    const navRect = nav.getBoundingClientRect();
+    const nodeRect = node.getBoundingClientRect();
+
+    if (nodeRect.top < navRect.top) {
+      nav.scrollTop -= navRect.top - nodeRect.top;
+    } else if (nodeRect.bottom > navRect.bottom) {
+      nav.scrollTop += nodeRect.bottom - navRect.bottom;
+    }
   }, [selectedKey, openGroups, query]);
 
   // Keyboard reading: J/K navigate, D ticks, B bookmarks, / searches, ? opens
