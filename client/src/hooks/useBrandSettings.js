@@ -6,7 +6,7 @@ const EVENT_NAME = "eatcode:brand-settings";
 
 const DEFAULT_BRAND = {
   name: SITE.name || "EatCode",
-  logoUrl: "/eatcode-logo.svg",
+  logoUrl: "/eatcode-icon.svg",
   faviconUrl: "/eatcode-icon.svg",
   pageTitle: "EatCode | Learn Data Structures, Algorithms & Coding",
   description:
