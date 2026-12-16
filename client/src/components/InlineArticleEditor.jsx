@@ -121,8 +121,8 @@ const InlineArticleEditor = ({ article, onSave, onCancel }) => {
 
   const save = async () => {
     if (!id || saving) return;
-    if (!form.track || !form.name || !topics.includes(form.name)) {
-      toast("Choose a valid track and topic from the dropdowns.");
+    if (!form.track?.trim() || !form.name?.trim()) {
+      toast("Enter a track and topic.");
       return;
     }
     if (!form.title.trim()) {
