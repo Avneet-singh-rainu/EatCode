@@ -817,7 +817,6 @@ function NoteCard({ note }) {
             ? "block"
             : "hidden"
         }`}
-        onMouseEnter={markOpened}
       >
         <div className="absolute -top-1.5 left-3 h-3 w-3 rotate-45 border-l border-t border-amber-300/90 bg-amber-50 dark:border-amber-800 dark:bg-amber-950" />
         <div className="relative max-h-[min(420px,70vh)] overflow-y-auto rounded-xl p-3.5">
