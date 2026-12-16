@@ -4,6 +4,7 @@ import {markdownToHtml} from "../utils/markdownToHtml";
 import {Link,useNavigate,useParams,useSearchParams} from "react-router-dom";
 import {useSelector} from "react-redux";
 import TipTapEditor from "../components/TipTapEditor";
+import CreatableCombobox from "../components/CreatableCombobox";
 import api from "../utils/authApi";
 import {API_BASE} from "../utils/apiBase";
 import {fetchTopicById,invalidateTopicCache} from "../utils/api";
@@ -31,9 +32,9 @@ export default function AdminContentForm(){
   <header className="ec-content-header"><Link to="/admin" className="ec-content-back">← Back to content library</Link><span className="ec-admin-eyebrow">CONTENT STUDIO</span><h1>{id?"Edit content":"Create something useful"}<span>.</span></h1><p>Choose a matching track and topic, then build the learning material.</p></header>
   {error&&<div className="ec-content-error" role="alert">{error}</div>}
   <form id="ec-content-form" className="ec-content-form" onSubmit={save}>
-   <section className="ec-content-section"><div className="ec-content-section-heading"><span>01</span><div><h2>Placement</h2><p>Select from the existing library to prevent naming mismatches.</p></div></div><div className="ec-content-grid">
-    <label className={label}>Learning track{optionsLoading?<div className="ec-form-select-skeleton" role="status" aria-label="Loading learning tracks"><span/></div>:<select className={field} required value={form.track} disabled={!tracks.length} onChange={e=>setForm(p=>({...p,track:e.target.value,name:""}))}><option value="">Select a track</option>{tracks.map(x=><option key={x} value={x}>{x}</option>)}</select>}</label>
-    <label className={label}>Topic{topicsLoading?<div className="ec-form-select-skeleton" role="status" aria-label="Loading topics"><span/></div>:<select className={field} required value={selectedTopic} disabled={!form.track||!topics.length} onChange={set("name")}><option value="">{!form.track?"Select a track first":topics.length?"Select a topic":"No topics available"}</option>{topics.map(x=><option key={x} value={x}>{x}</option>)}</select>}</label>
+   <section className="ec-content-section"><div className="ec-content-section-heading"><span>01</span><div><h2>Placement</h2><p>Choose an existing destination or create a new track and topic as you go.</p></div></div><div className="ec-content-grid">
+    <label className={label}>Learning track{optionsLoading?<div className="ec-form-select-skeleton" role="status" aria-label="Loading learning tracks"><span/></div>:<CreatableCombobox label="Learning track" value={form.track} options={tracks} placeholder="Search or create a track…" onChange={value=>{setForm(p=>({...p,track:value,name:""}));if(value&&!tracks.some(x=>x.toLocaleLowerCase()===value.toLocaleLowerCase()))setTracks(p=>[...p,value]);}} />}</label>
+    <label className={label}>Topic{topicsLoading?<div className="ec-form-select-skeleton" role="status" aria-label="Loading topics"><span/></div>:<CreatableCombobox label="Topic" value={form.name} options={topics} placeholder={form.track?"Search or create a topic…":"Select a track first"} disabled={!form.track} onChange={value=>{setForm(p=>({...p,name:value}));if(value&&!topics.some(x=>x.toLocaleLowerCase()===value.toLocaleLowerCase()))setTopics(p=>[...p,value]);}} />}</label>
     <label className={label}>Content type<select className={field} value={form.kind} onChange={set("kind")}><option value="article">Article / Guide</option><option value="problem">Coding problem</option></select></label>
     <label className={label}>Difficulty<select className={field} value={form.difficulty} onChange={set("difficulty")}><option>Easy</option><option>Medium</option><option>Hard</option></select></label>
    </div></section>
