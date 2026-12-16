@@ -794,3 +794,23 @@ eondb currently ~15 MB (15,327,232 bytes) per prior DB query; remaining Neon quo
 - Added server/scripts/transfer-postgres-to-postgres.js and npm run transfer:pg.
 - Updated .env examples for localhost defaults and documented Neon only as a production/one-off transfer example.
 
+
+
+## 2026-12-16 - Dynamic EatCode branding
+
+- Added a cohesive SVG brand mark: code brackets + an open book in charcoal and teal, with a full EatCode wordmark and a compact icon for the navbar/favicon. SVG keeps assets crisp and lightweight.
+- Added a Brand & website identity section in Settings. The brand name, navbar logo URL/public path, favicon URL/public path, browser tab title and website description can be changed live and reset to defaults.
+- Branding preferences persist in localStorage, sync across open tabs, update the navbar immediately, and update document.title, favicon, meta description and Open Graph site name. No backend/database storage or paid service is required; settings are browser/device-local.
+- Set the new SVG icon as the default navbar logo and favicon. The full horizontal logo is also available at /eatcode-logo.svg.
+- Verification: source changes committed to feat/dynamic-branding-settings. Build/browser verification has not been run remotely; test locally before merging.
+
+### Files changed
+
+- client/public/eatcode-logo.svg - new horizontal wordmark
+- client/public/eatcode-icon.svg - new compact icon/favicon
+- client/src/hooks/useBrandSettings.js - new local brand settings hook and document metadata updates
+- client/src/components/Navbar.jsx - live logo/name rendering
+- client/src/pages/Settings.jsx - Brand & website identity controls
+- client/src/config/site.js - SVG defaults
+- client/index.html - SVG favicon default
+- SUMMARY.md, CODE_SUMMARY.md - change log
