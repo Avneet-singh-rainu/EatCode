@@ -791,7 +791,6 @@ function NoteCard({ note }) {
       data-note-ui="true"
       data-note-card="true"
       className="ec-note-card group relative my-2 inline-flex align-middle"
-      onMouseEnter={markOpened}
     >
       <button
         type="button"
@@ -816,7 +815,7 @@ function NoteCard({ note }) {
         className={`absolute left-0 top-full z-40 mt-2 w-[min(340px,calc(100vw-32px))] origin-top-left rounded-xl border border-amber-300/90 bg-amber-50 text-amber-950 shadow-[0_14px_40px_rgba(120,75,10,0.22)] transition duration-150 dark:border-amber-800 dark:bg-amber-950 dark:text-amber-100 ${
           expanded || editing
             ? "block"
-            : "hidden group-hover:block group-focus-within:block"
+            : "hidden"
         }`}
         onMouseEnter={markOpened}
       >
