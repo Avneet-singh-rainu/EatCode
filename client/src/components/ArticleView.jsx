@@ -550,18 +550,6 @@ const ArticleView = ({ data: initialData, bookmarked, onToggleBookmark }) => {
           ref={cardRef}
           className="ec-article-surface relative mx-auto w-full px-5 py-7 sm:px-8 sm:py-10 lg:px-10"
         >
-      {hasProgress && (
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 top-0 z-30 h-0.5 overflow-hidden rounded-t-lg bg-slate-100 print:hidden dark:bg-slate-800"
-        >
-          <div
-            className="h-full bg-emerald-500/80 transition-[width] duration-500"
-            style={{ width: `${percent}%` }}
-          />
-        </div>
-      )}
-
       <header className="ec-article-header mb-8">
         <h1 className="ec-article-title break-words text-3xl font-bold sm:text-4xl">
           {data.title}
