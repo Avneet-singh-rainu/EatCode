@@ -786,71 +786,66 @@ function NoteCard({ note }) {
     : null;
 
   return (
-    <div
+    <article
       data-note-ui="true"
       data-note-card="true"
-      className="ec-note-card font-ios overflow-hidden rounded-[24px] border border-[1px] shadow-lg transition-all duration-200"
+      className="ec-note-card font-ios overflow-hidden rounded-2xl border shadow-sm transition-shadow duration-200 hover:shadow-md"
       style={{
-        borderColor: color.border,
-        backgroundColor: color.bg,
+        borderColor: "var(--ec-border, #e5e7eb)",
+        borderLeft: `3px solid ${color.dot}`,
+        background: "var(--ec-surface, #ffffff)",
       }}
     >
-      <div
-        className="flex items-center justify-between gap-2 px-3 pt-2 pb-1"
+      <header
+        className="flex items-center justify-between gap-3 border-b px-4 py-3"
+        style={{ borderColor: "var(--ec-border, #e5e7eb)" }}
         onClick={markOpened}
       >
-        <div className="flex items-center gap-1.5">
+        <div className="flex min-w-0 items-center gap-2.5">
           <span
             aria-hidden="true"
-            className="flex h-6 w-6 items-center justify-center rounded-[8px] text-[12px] shadow-sm"
+            className="grid h-8 w-8 shrink-0 place-items-center rounded-xl text-sm"
             style={{
-              backgroundColor: color.dot,
-              color: color.key === "amber" ? "#ffffff" : "#111827",
+              color: color.dot,
+              backgroundColor: `color-mix(in srgb, ${color.dot} 12%, transparent)`,
             }}
           >
             ✎
           </span>
-          <span className="text-[14px] font-bold tracking-tight text-slate-900 dark:text-slate-900">
-            {noteTitleFor(draft || note.md) || "Note"}
-          </span>
+          <div className="min-w-0">
+            <p className="truncate text-[13px] font-semibold tracking-tight text-slate-800 dark:text-slate-100">
+              {noteTitleFor(draft || note.md) || "Untitled note"}
+            </p>
+            <p className="mt-0.5 text-[10px] font-medium text-slate-400 dark:text-slate-500">
+              {editing ? "Editing note" : "Personal note"}
+            </p>
+          </div>
         </div>
-        <div className="flex items-center gap-1">
-          {!editing && (
-            <>
-              <button
-                type="button"
-                onClick={() => setEditing(true)}
-                title="Edit note"
-                aria-label="Edit note"
-                className="flex h-7 w-7 items-center justify-center rounded-full bg-white/90 text-slate-600 shadow-sm transition hover:scale-105 active:scale-95 dark:bg-slate-800/90 dark:text-slate-300"
-              >
-                <span aria-hidden="true" className="text-[12px]">✎</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => deleteNote(note.id)}
-                title="Delete note"
-                aria-label="Delete note"
-                className="flex h-7 w-7 items-center justify-center rounded-full bg-white/90 text-rose-500 shadow-sm transition hover:bg-rose-50 hover:text-rose-600 active:scale-95 dark:bg-slate-800/90 dark:text-rose-400"
-              >
-                <span aria-hidden="true" className="text-[12px]">✕</span>
-              </button>
-            </>
-          )}
-          <button
-            type="button"
-            onClick={() => setEditing(true)}
-            title="Add note"
-            aria-label="Add note"
-            className="flex h-8 w-8 items-center justify-center rounded-full bg-[#7c3aed] text-white shadow-sm transition hover:bg-[#6d28d9] active:scale-95"
-            style={{ boxShadow: "0 4px 10px rgba(124, 58, 237, 0.35)" }}
-          >
-            <span aria-hidden="true" className="text-[14px] leading-none">+</span>
-          </button>
-        </div>
-      </div>
+        {!editing && (
+          <div className="flex shrink-0 items-center gap-1">
+            <button
+              type="button"
+              onClick={() => setEditing(true)}
+              title="Edit note"
+              aria-label="Edit note"
+              className="grid h-8 w-8 place-items-center rounded-lg text-slate-500 transition hover:bg-slate-100 hover:text-slate-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-100"
+            >
+              <span aria-hidden="true">✎</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => deleteNote(note.id)}
+              title="Delete note"
+              aria-label="Delete note"
+              className="grid h-8 w-8 place-items-center rounded-lg text-slate-400 transition hover:bg-rose-50 hover:text-rose-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-400 dark:hover:bg-rose-950/40 dark:hover:text-rose-300"
+            >
+              <span aria-hidden="true">×</span>
+            </button>
+          </div>
+        )}
+      </header>
 
-      <div className="px-3 pb-2 pt-1">
+      <div className="px-4 py-3 sm:px-5">
         {editing ? (
           <>
             <NoteEditor
@@ -859,11 +854,11 @@ function NoteCard({ note }) {
               onSave={save}
               onCancel={cancel}
             />
-            <div className="mt-1.5 flex items-center justify-end gap-1.5 px-1">
+            <div className="mt-3 flex items-center justify-end gap-2">
               <button
                 type="button"
                 onClick={cancel}
-                className="flex h-7 items-center rounded-full border border-transparent bg-transparent px-2 py-1 text-[11px] font-medium text-slate-500 transition hover:bg-slate-200 dark:text-slate-400 dark:hover:bg-slate-700"
+                className="rounded-lg px-3 py-2 text-xs font-medium text-slate-500 transition hover:bg-slate-100 hover:text-slate-800 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-100"
               >
                 Cancel
               </button>
@@ -871,9 +866,9 @@ function NoteCard({ note }) {
                 type="button"
                 onClick={() => save()}
                 disabled={!draft.trim()}
-                className="flex h-7 items-center justify-center rounded-full bg-[#7c3aed] px-2.5 py-1 text-[11px] font-semibold text-white shadow-sm transition hover:bg-[#6d28d9] active:scale-95 disabled:opacity-40"
+                className="rounded-lg bg-emerald-600 px-3.5 py-2 text-xs font-semibold text-white shadow-sm transition hover:bg-emerald-700 active:scale-[.98] disabled:cursor-not-allowed disabled:opacity-40"
               >
-                Save
+                Save note
               </button>
             </div>
           </>
@@ -884,22 +879,15 @@ function NoteCard({ note }) {
         )}
       </div>
 
-      <div
-        className="flex items-center gap-2 px-4 pb-3 pt-1"
+      <footer
+        className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 border-t px-4 py-2 text-[10px] text-slate-400 dark:text-slate-500"
+        style={{ borderColor: "var(--ec-border, #e5e7eb)" }}
         title={statusLabel}
       >
-        <span
-          className="flex items-center gap-1 text-[11px] font-medium text-slate-500 dark:text-slate-400"
-        >
-          <span aria-hidden="true">⌚</span>
-          {openedLabel ? `last opened ${openedLabel}` : "new note"}
-        </span>
-        <div className="ml-auto h-1 w-px bg-slate-300 dark:bg-slate-700" />
-        <span className="text-[11px] font-semibold text-slate-400 dark:text-slate-500 uppercase tracking-wider">
-          Tap to edit
-        </span>
-      </div>
-    </div>
+        <span>{openedLabel ? `Opened ${openedLabel}` : "Just added"}</span>
+        <span className="font-medium">{statusText}</span>
+      </footer>
+    </article>
   );
 }
 
