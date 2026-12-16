@@ -27,7 +27,6 @@ export default function AdminContentForm(){
  if(!me)return <div className="ec-admin-gate"><Link to="/login">Log in to continue →</Link></div>;
  if(me.role!=="admin")return <div className="ec-admin-gate">Admin access required.</div>;
  if(itemLoading)return <ContentFormSkeleton />;
- const selectedTopic=topics.includes(form.name)?form.name:"";
  return <main className="ec-content-page">
   <header className="ec-content-header"><Link to="/admin" className="ec-content-back">← Back to content library</Link><span className="ec-admin-eyebrow">CONTENT STUDIO</span><h1>{id?"Edit content":"Create something useful"}<span>.</span></h1><p>Choose a matching track and topic, then build the learning material.</p></header>
   {error&&<div className="ec-content-error" role="alert">{error}</div>}
