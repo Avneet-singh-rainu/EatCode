@@ -465,7 +465,7 @@ const TrackDocs = ({ groups = [], initialId = null, trackTitle = "", topicCount 
           </div>
         </div>
         <div className="flex items-center gap-2">
-          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-400"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className="h-5 w-5"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21.5z"/><path d="M4 5.5v16M8 7h8M8 11h8"/></svg></span>
+          <span className="ec-track-docs-icon flex h-9 w-9 shrink-0 items-center justify-center rounded-xl"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className="h-5 w-5"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21.5z"/><path d="M4 5.5v16M8 7h8M8 11h8"/></svg></span>
           <div className="min-w-0 flex-1"><h2 className="truncate text-[1.05rem] font-bold capitalize tracking-tight text-slate-900 dark:text-slate-100" title={trackTitle}>{trackTitle}</h2><p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">{topicCount} topics · {guideCount} guides</p></div>
         </div>
       </div>
