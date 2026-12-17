@@ -4615,3 +4615,31 @@ html[data-font-size="default"] .ec-reader-sidebar .ec-reader-sidebar-scroll {
 @media(prefers-reduced-motion:reduce) {
   .ec-mobile-account-sheet { animation: none; }
 }
+
+
+/* EatCode dark palette: charcoal surfaces with the blue/cyan brand accent. */
+html.dark {
+  color-scheme: dark;
+  --ec-bg: #1a1b1e;
+  --ec-surface: #222327;
+  --ec-surface-muted: #202126;
+  --ec-border: #34363d;
+  --ec-text: #e6e6e6;
+  --ec-text-muted: #a1a1aa;
+  --ec-accent: #258ff5;
+}
+html.dark body, html.dark #root { background-color: #1a1b1e; color: #e6e6e6; }
+.dark [class~="dark:bg-slate-950"] { background-color: #1a1b1e !important; }
+.dark [class~="dark:bg-slate-900"] { background-color: #222327 !important; }
+.dark [class~="dark:bg-slate-800"] { background-color: #2b2d32 !important; }
+.dark [class~="dark:border-slate-800"], .dark [class~="dark:border-slate-700"] { border-color: #34363d !important; }
+.dark [class*="dark:text-emerald-"] { color: #62b5ff !important; }
+.dark [class*="dark:bg-emerald-"] { background-color: rgba(37, 143, 245, .16) !important; }
+.dark [class*="dark:border-emerald-"] { border-color: #258ff5 !important; }
+.dark [class*="dark:ring-emerald-"] { --tw-ring-color: #258ff5 !important; }
+[class*="text-emerald-"] { color: #247fe0; }
+[class*="bg-emerald-600"] { background-color: #247fe0 !important; }
+[class*="border-emerald-500"] { border-color: #258ff5 !important; }
+[class*="ring-emerald-500"] { --tw-ring-color: #258ff5 !important; }
+.ec-navbar, .ec-nav-dropdown, .ec-mobile-account-sheet { --ec-accent: #258ff5; }
+.ec-nav-signup, .ec-mobile-sheet-auth-actions .ec-nav-signup { background: #247fe0 !important; border-color: #247fe0 !important; }
