@@ -760,7 +760,7 @@ const ArticleView = ({ data: initialData, bookmarked, onToggleBookmark }) => {
           type="button"
           onClick={scrollToProgress}
           title="Jump back to your reading mark"
-          className="fixed bottom-4 left-4 z-30 inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-white/95 px-3 py-2 text-xs font-semibold text-emerald-700 shadow-lg backdrop-blur transition hover:bg-emerald-50 dark:border-emerald-900 dark:bg-slate-900/95 dark:text-emerald-300 dark:hover:bg-emerald-950/60 print:hidden"
+          className="ec-resume-button fixed bottom-4 left-4 z-30 inline-flex items-center gap-1.5 rounded-full border px-3 py-2 text-xs font-semibold shadow-lg backdrop-blur transition print:hidden"
         >
           <span aria-hidden="true">↧</span>
           Resume · {percent}%
