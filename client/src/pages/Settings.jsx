@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from "react";
+import { useSelector } from "react-redux";
 import api from "../utils/authApi";
 import { API_BASE } from "../utils/apiBase";
 import { useTheme } from "../hooks/useTheme";
@@ -103,7 +104,37 @@ const Toggle = ({ label, description, checked, onChange }) => (
 
 const Settings = () => {
   const { theme, setTheme } = useTheme();
-  const { brand, updateBrand, resetBrand } = useBrandSettings();
+  const { brand, updateBrand, saveBrand, resetBrand } = useBrandSettings();
+  const { data: currentUser } = useSelector((state) => state.userSlice);
+  const isAdmin = currentUser?.role === "admin";
+  const [brandSaving, setBrandSaving] = useState(false);
+  const [brandMessage, setBrandMessage] = useState("");
+  const readBrandImage = (field) => (event) => {
+    const file = event.target.files?.[0];
+    if (!file) return;
+    const allowed = ["image/png", "image/jpeg", "image/webp", "image/avif", "image/svg+xml"];
+    if (!allowed.includes(file.type) || file.size > 512 * 1024) {
+      setBrandMessage("Choose a PNG, JPEG, WebP, AVIF or SVG file smaller than 512KB.");
+      event.target.value = "";
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = () => updateBrand(field, String(reader.result));
+    reader.onerror = () => setBrandMessage("Could not read the selected image.");
+    reader.readAsDataURL(file);
+  };
+  const handleSaveBrand = async () => {
+    setBrandSaving(true);
+    setBrandMessage("");
+    try {
+      await saveBrand();
+      setBrandMessage("Branding saved. All visitors will receive the updated identity.");
+    } catch (error) {
+      setBrandMessage(error.response?.data?.message || "Could not save branding.");
+    } finally {
+      setBrandSaving(false);
+    }
+  };
   const { size, setSize } = useAppFontSize();
   const { settings, setSetting, options, remoteReady } = useReaderSettings();
 
@@ -198,114 +229,50 @@ const Settings = () => {
 
         <Section
           title="Brand & website identity"
-          description="Changes the logo in the navbar and the browser tab title on this device."
+          description={isAdmin ? "Manage the shared logo and browser icon for every visitor. Changes are stored centrally, not in this browser." : "The site identity is managed centrally by an administrator."}
         >
           <div className="flex flex-wrap items-center gap-4 rounded-lg border border-slate-200 bg-slate-50 p-4 dark:border-slate-700 dark:bg-slate-950">
-            <img
-              src={brand.logoUrl}
-              alt={brand.name + " logo preview"}
-              className="h-12 max-w-[220px] object-contain"
-              onError={(event) => {
-                event.currentTarget.onerror = null;
-                event.currentTarget.src = "/eatcode-icon.svg";
-              }}
-            />
+            <img src={brand.logoUrl} alt={brand.name + " logo preview"} className="h-12 w-12 object-contain" onError={(event) => { event.currentTarget.onerror = null; event.currentTarget.src = "/eatcode-icon.svg"; }} />
             <div className="min-w-0">
               <p className="text-sm font-semibold text-slate-900 dark:text-white">{brand.name}</p>
-              <p className="text-xs text-slate-500 dark:text-slate-400">Live logo preview</p>
+              <p className="text-xs text-slate-500 dark:text-slate-400">Shared brand preview</p>
             </div>
           </div>
-
-          <div className="mt-4 grid gap-3">
-            {[
-              { key: "name", label: "Brand name", placeholder: "EatCode" },
-              { key: "logoUrl", label: "Navbar logo URL or public path", placeholder: "/eatcode-logo.svg" },
-              { key: "faviconUrl", label: "Browser tab icon URL or public path", placeholder: "/eatcode-icon.svg" },
-              { key: "pageTitle", label: "Browser tab title", placeholder: "EatCode | Learn Data Structures, Algorithms & Coding" },
-              { key: "description", label: "Website description", placeholder: "Short description for search and link previews" },
-            ].map((field) => (
-              <label key={field.key} className="block">
-                <span className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-200">{field.label}</span>
-                <input
-                  type="text"
-                  value={brand[field.key] || ""}
-                  placeholder={field.placeholder}
-                  onChange={(event) => updateBrand(field.key, event.target.value)}
-                  className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-900 outline-none transition focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/15 dark:border-slate-700 dark:bg-slate-950 dark:text-white"
-                />
-              </label>
-            ))}
-          </div>
-          <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
-            <p className="text-xs text-slate-500 dark:text-slate-400">Use an image URL or a file placed in client/public. Changes apply immediately and are saved in this browser.</p>
-            <button
-              type="button"
-              onClick={resetBrand}
-              className="text-sm font-semibold text-emerald-700 hover:underline dark:text-emerald-400"
-            >
-              Reset branding
-            </button>
-          </div>
-        </Section>
-
-        <Section
-          title="Text size"
-          description="Changes every screen in EatCode — menus, articles and code."
-        >
-          <div
-            role="radiogroup"
-            aria-label="Application text size"
-            className="grid grid-cols-2 gap-2 sm:grid-cols-4"
-          >
-            {APP_FONT_SIZES.map((option) => {
-              const active = size === option.key;
-              return (
-                <button
-                  key={option.key}
-                  type="button"
-                  role="radio"
-                  aria-checked={active}
-                  onClick={() => setSize(option.key)}
-                  className={`rounded-lg border px-3 py-3 text-center transition ${
-                    active
-                      ? "border-emerald-500 bg-emerald-50 ring-1 ring-emerald-500 dark:bg-emerald-950/40"
-                      : "border-slate-200 hover:border-slate-300 dark:border-slate-700 dark:hover:border-slate-600"
-                  }`}
-                >
-                  <span
-                    className="block font-semibold leading-none text-slate-900 dark:text-white"
-                    style={{ fontSize: `${option.px}px` }}
-                  >
-                    Aa
-                  </span>
-                  <span className="mt-2 block text-xs font-medium text-slate-700 dark:text-slate-200">
-                    {option.label}
-                  </span>
-                  <span className="mt-0.5 block text-[0.625rem] text-slate-400 dark:text-slate-500">
-                    {option.hint}
-                  </span>
-                </button>
-              );
-            })}
-          </div>
-
-          <div className="mt-3 flex items-center justify-between gap-3 text-xs text-slate-500 dark:text-slate-400">
-            <span>
-              Current:{" "}
-              <strong className="font-semibold text-slate-700 dark:text-slate-200">
-                {APP_FONT_SIZES.find((s) => s.key === size)?.label}
-              </strong>
-            </span>
-            {size !== DEFAULT_FONT_SIZE && (
-              <button
-                type="button"
-                onClick={() => setSize(DEFAULT_FONT_SIZE)}
-                className="font-semibold text-emerald-700 hover:underline dark:text-emerald-400"
-              >
-                Reset to default
-              </button>
-            )}
-          </div>
+          {isAdmin ? (
+            <>
+              <div className="mt-4 grid gap-3 sm:grid-cols-2">
+                <label className="block">
+                  <span className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-200">Navbar logo</span>
+                  <input type="file" accept="image/png,image/jpeg,image/webp,image/avif,image/svg+xml" onChange={readBrandImage("logoData")} className="block w-full text-sm text-slate-600 file:mr-3 file:rounded-lg file:border-0 file:bg-blue-50 file:px-3 file:py-2 file:font-semibold file:text-blue-700 dark:text-slate-300 dark:file:bg-blue-950 dark:file:text-blue-300" />
+                  <span className="mt-1 block text-xs text-slate-500 dark:text-slate-400">PNG, JPEG, WebP, AVIF or sanitized SVG · max 512KB</span>
+                </label>
+                <label className="block">
+                  <span className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-200">Favicon / browser icon</span>
+                  <input type="file" accept="image/png,image/jpeg,image/webp,image/avif,image/svg+xml" onChange={readBrandImage("faviconData")} className="block w-full text-sm text-slate-600 file:mr-3 file:rounded-lg file:border-0 file:bg-blue-50 file:px-3 file:py-2 file:font-semibold file:text-blue-700 dark:text-slate-300 dark:file:bg-blue-950 dark:file:text-blue-300" />
+                  <span className="mt-1 block text-xs text-slate-500 dark:text-slate-400">Use a square icon with a transparent background.</span>
+                </label>
+              </div>
+              <div className="mt-4 grid gap-3">
+                {[
+                  { key: "name", label: "Brand name", placeholder: "EatCode" },
+                  { key: "pageTitle", label: "Browser tab title", placeholder: "EatCode | Learn Data Structures, Algorithms & Coding" },
+                  { key: "description", label: "Website description", placeholder: "Short description for search and link previews" },
+                ].map((field) => (
+                  <label key={field.key} className="block">
+                    <span className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-200">{field.label}</span>
+                    <input type="text" value={brand[field.key] || ""} placeholder={field.placeholder} onChange={(event) => updateBrand(field.key, event.target.value)} className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-900 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/15 dark:border-slate-700 dark:bg-slate-950 dark:text-white" />
+                  </label>
+                ))}
+              </div>
+              <div className="mt-4 flex flex-wrap items-center gap-3">
+                <button type="button" disabled={brandSaving} onClick={handleSaveBrand} className="rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-60">{brandSaving ? "Saving..." : "Save shared branding"}</button>
+                <button type="button" onClick={resetBrand} className="text-sm font-semibold text-blue-700 hover:underline dark:text-blue-400">Reset draft</button>
+              </div>
+              {brandMessage && <p role="status" className="mt-3 text-sm text-slate-600 dark:text-slate-300">{brandMessage}</p>}
+            </>
+          ) : (
+            <p className="mt-3 text-sm text-slate-500 dark:text-slate-400">You can view the current brand identity here. Only administrators can upload or change it.</p>
+          )}
         </Section>
 
         <Section
