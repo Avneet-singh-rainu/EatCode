@@ -499,7 +499,7 @@ const TrackDocs = ({ groups = [], initialId = null, trackTitle = "", topicCount 
                   type="button"
                   onClick={() => toggleGroup(group.name)}
                   aria-expanded={expanded}
-                  className="flex w-full min-w-0 items-center justify-between gap-2 rounded-lg px-2.5 py-2.5 text-left text-[0.8125rem] font-semibold tracking-normal text-slate-700 transition hover:bg-slate-50 dark:text-slate-200 dark:hover:bg-slate-800/60"
+                  className="flex w-full min-w-0 items-center justify-between gap-2 rounded-lg px-2.5 py-2.5 text-left text-[0.8125rem] font-semibold tracking-normal text-slate-700 transition hover:bg-[#D9D7D1] dark:text-slate-200 dark:hover:bg-slate-800/60"
                 >
                   <span className="flex min-w-0 items-center gap-1.5">
                     <span
@@ -533,14 +533,14 @@ const TrackDocs = ({ groups = [], initialId = null, trackTitle = "", topicCount 
                           data-guide-id={id}
                           className={`group relative flex min-w-0 items-start rounded-lg transition-colors ${
                             active
-                              ? "bg-emerald-50/80 dark:bg-emerald-950/30"
-                              : "bg-transparent hover:bg-slate-50 dark:bg-transparent dark:hover:bg-slate-800/60"
+                              ? "bg-[#DCE8F2] dark:bg-emerald-950/30"
+                              : "bg-transparent hover:bg-[#D9D7D1] dark:bg-transparent dark:hover:bg-slate-800/60"
                           }`}
                         >
                           {active && (
                             <span
                               aria-hidden="true"
-                              className="absolute inset-y-1.5 left-0 w-[3px] rounded-full bg-emerald-500"
+                              className="absolute inset-y-1.5 left-0 w-[3px] rounded-full bg-[#247FE0]"
                             />
                           )}
                           <button
@@ -549,7 +549,7 @@ const TrackDocs = ({ groups = [], initialId = null, trackTitle = "", topicCount 
                             aria-current={active ? "page" : undefined}
                             className={`flex min-w-0 flex-1 items-start gap-2 rounded-lg px-2.5 py-2.5 text-left text-[0.8125rem] leading-snug ${
                               active
-                                ? "font-medium text-emerald-900 dark:text-emerald-200"
+                                ? "font-semibold text-[#174A75] dark:text-emerald-200"
                                 : "font-normal text-slate-700 dark:text-slate-200"
                             }`}
                           >
