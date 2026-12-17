@@ -6,7 +6,6 @@ import { useTheme } from "../hooks/useTheme";
 import { useBrandSettings } from "../hooks/useBrandSettings";
 import {
   APP_FONT_SIZES,
-  DEFAULT_FONT_SIZE,
   useAppFontSize,
 } from "../hooks/useAppFontSize";
 import {
@@ -226,6 +225,18 @@ const Settings = () => {
               );
             })}
           </div>
+        </Section>
+
+        <Section
+          title="Application text size"
+          description="Adjusts the text size across the EatCode interface, including navigation, settings, and learning pages."
+        >
+          <Choice
+            label="Text size"
+            value={size}
+            options={APP_FONT_SIZES}
+            onChange={setSize}
+          />
         </Section>
 
         <Section
