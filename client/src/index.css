@@ -4915,3 +4915,60 @@ html.dark .ec-mobile-sheet-close:focus-visible {
   background: #2b2d33 !important;
   color: #e6e6e6 !important;
 }
+
+
+/* Account dropdown: explicitly use the current EatCode surfaces rather than
+   the legacy navy/white menu palette. */
+html:not(.dark) .ec-nav-dropdown {
+  border-color: #d6d3cc !important;
+  background: #f8f7f3 !important;
+  color: #252629 !important;
+  box-shadow: 0 12px 32px rgba(37, 38, 41, 0.12) !important;
+}
+html.dark .ec-nav-dropdown {
+  border-color: #34363d !important;
+  background: #222327 !important;
+  color: #e6e6e6 !important;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.38) !important;
+}
+html:not(.dark) .ec-nav-dropdown .ec-nav-menu-item:hover,
+html:not(.dark) .ec-nav-dropdown .ec-nav-menu-item:focus-visible {
+  background: #e1dfd9 !important;
+  color: #252629 !important;
+}
+html.dark .ec-nav-dropdown .ec-nav-menu-item:hover,
+html.dark .ec-nav-dropdown .ec-nav-menu-item:focus-visible {
+  background: #2b2d33 !important;
+  color: #e6e6e6 !important;
+}
+
+/* Resume reading chip: neutral hover in both themes, with the blue brand
+   accent reserved for its small progress cue. */
+.ec-resume-button {
+  border-color: #d6d3cc !important;
+  background: rgba(248, 247, 243, 0.96) !important;
+  color: #252629 !important;
+  box-shadow: 0 8px 24px rgba(37, 38, 41, 0.12) !important;
+}
+.ec-resume-button:hover,
+.ec-resume-button:focus-visible {
+  border-color: #c8c5bd !important;
+  background: #e1dfd9 !important;
+  color: #252629 !important;
+}
+html.dark .ec-resume-button {
+  border-color: #34363d !important;
+  background: rgba(34, 35, 39, 0.96) !important;
+  color: #e6e6e6 !important;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.38) !important;
+}
+html.dark .ec-resume-button:hover,
+html.dark .ec-resume-button:focus-visible {
+  border-color: #454850 !important;
+  background: #2b2d33 !important;
+  color: #e6e6e6 !important;
+}
+.ec-resume-button:focus-visible {
+  outline: 2px solid var(--ec-focus);
+  outline-offset: 2px;
+}
