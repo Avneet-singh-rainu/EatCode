@@ -128,15 +128,12 @@ const Navbar = () => {
               <img
                 src={brand.logoUrl}
                 alt={brand.name + " logo"}
-                className="h-8 w-8 object-contain"
+                className="h-8 w-auto max-w-[140px] object-contain"
                 onError={(event) => {
                   event.currentTarget.onerror = null;
                   event.currentTarget.src = "/eatcode-icon.svg";
                 }}
               />
-              <span className="text-[15px] font-extrabold tracking-tight text-[var(--ec-text)]">
-                {brand.name}
-              </span>
             </Link>
 
             <nav aria-label="Main navigation" className="hidden items-center gap-1 md:flex">
