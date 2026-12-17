@@ -525,8 +525,8 @@ const TrackDocs = ({ groups = [], initialId = null, trackTitle = "", topicCount 
                       const saved = isBookmarked(id);
                       const done = completedIds.has(id);
                       const progress = progressById[id];
-                      const partial =
-                        progress && progress.percent > 0 && progress.percent < 100;
+                      const showProgress =
+                        progress && progress.percent > 0 && progress.percent <= 100;
                       return (
                         <div
                           key={id}
@@ -554,7 +554,7 @@ const TrackDocs = ({ groups = [], initialId = null, trackTitle = "", topicCount 
                             }`}
                           >
                             {group.items.length > 1 && (
-                              <span className="min-w-4 shrink-0 text-right text-[0.6875rem] font-medium tabular-nums text-slate-500 dark:text-slate-400">
+                              <span className="min-w-4 shrink-0 text-right text-[0.6875rem] font-medium tabular-nums text-slate-500 opacity-100 transition-opacity dark:text-slate-400 lg:opacity-0 lg:group-hover:opacity-100 lg:group-focus-within:opacity-100">
                                 {index + 1}.
                               </span>
                             )}
@@ -562,7 +562,7 @@ const TrackDocs = ({ groups = [], initialId = null, trackTitle = "", topicCount 
                               {item.title}
                             </span>
                           </button>
-                          {partial && (
+                          {showProgress && (
                             <span className="ml-1 shrink-0 self-center rounded-full bg-emerald-50 px-1.5 py-0.5 text-[0.625rem] font-semibold tabular-nums text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300">
                               {Math.round(progress.percent)}%
                             </span>
@@ -577,8 +577,8 @@ const TrackDocs = ({ groups = [], initialId = null, trackTitle = "", topicCount 
                             aria-pressed={done}
                             className={`shrink-0 self-center rounded-md p-1.5 text-[0.875rem] leading-none transition ${
                               done
-                                ? "text-emerald-600 opacity-100 hover:text-emerald-700 dark:text-emerald-400 dark:hover:text-emerald-300"
-                                : "text-slate-300 opacity-40 hover:text-emerald-600 focus:opacity-100 group-hover:opacity-100 dark:text-slate-600 dark:hover:text-emerald-400 lg:opacity-0 lg:group-hover:opacity-100"
+                                ? "text-emerald-600 opacity-100 hover:text-emerald-700 dark:text-emerald-400 dark:hover:text-emerald-300 lg:opacity-0 lg:group-hover:opacity-100 lg:group-focus-within:opacity-100"
+                                : "text-slate-300 opacity-100 hover:text-emerald-600 dark:text-slate-600 dark:hover:text-emerald-400 lg:opacity-0 lg:group-hover:opacity-100 lg:group-focus-within:opacity-100"
                             }`}
                           >
                             {done ? "✓" : "○"}
@@ -591,8 +591,8 @@ const TrackDocs = ({ groups = [], initialId = null, trackTitle = "", topicCount 
                             aria-pressed={saved}
                             className={`mr-1 shrink-0 self-center rounded-md p-1.5 text-[0.9375rem] leading-none transition ${
                               saved
-                                ? "text-amber-500 opacity-100 hover:text-amber-600"
-                                : "text-slate-300 opacity-40 hover:text-amber-500 focus:opacity-100 group-hover:opacity-100 dark:text-slate-600 dark:hover:text-amber-400 lg:opacity-0 lg:group-hover:opacity-100"
+                                ? "text-amber-500 opacity-100 hover:text-amber-600 lg:opacity-0 lg:group-hover:opacity-100 lg:group-focus-within:opacity-100"
+                                : "text-slate-300 opacity-100 hover:text-amber-500 dark:text-slate-600 dark:hover:text-amber-400 lg:opacity-0 lg:group-hover:opacity-100 lg:group-focus-within:opacity-100"
                             }`}
                           >
                             {saved ? "★" : "☆"}
