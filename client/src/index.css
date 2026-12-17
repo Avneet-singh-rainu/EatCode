@@ -4792,3 +4792,16 @@ html.dark .ec-article-toc-rail button:focus-visible {
   color: #e6e6e6 !important;
   box-shadow: none !important;
 }
+
+/* Explore page: neutral hover and selected states in both themes. */
+.ec-topics-filters button:hover,.ec-topics-filters button:focus-visible,.ec-topics-card:hover,.ec-topics-card:focus-visible,.ec-topics-empty button:hover,.ec-topics-empty button:focus-visible{background-color:var(--ec-surface-muted)!important}
+.ec-topics-filters button.active,.ec-topics-filters button[aria-pressed="true"]{background-color:var(--ec-surface-muted)!important;border-color:var(--ec-border-strong)!important;color:var(--ec-text)!important}
+.ec-topics-card:hover{border-color:var(--ec-border-strong)!important}
+html:not(.dark) .ec-topics-filters button:hover,html:not(.dark) .ec-topics-card:hover,html:not(.dark) .ec-topics-empty button:hover{background-color:#e1dfd9!important}
+html.dark .ec-topics-filters button:hover,html.dark .ec-topics-card:hover,html.dark .ec-topics-empty button:hover{background-color:#2b2d33!important}
+
+/* Navbar action controls need a visible neutral hover surface in dark and light modes. */
+html.dark .ec-navbar .ec-nav-icon-button:hover,html.dark .ec-navbar .ec-nav-search:hover,html.dark .ec-navbar .ec-nav-login:hover,html.dark .ec-navbar .ec-nav-menu-item:hover{background-color:#2b2d33!important;color:#e6e6e6!important}
+html:not(.dark) .ec-navbar .ec-nav-icon-button:hover,html:not(.dark) .ec-navbar .ec-nav-search:hover,html:not(.dark) .ec-navbar .ec-nav-login:hover,html:not(.dark) .ec-navbar .ec-nav-menu-item:hover{background-color:#e1dfd9!important;color:#252629!important}
+html.dark .ec-navbar .ec-nav-icon-button:focus-visible,html.dark .ec-navbar .ec-nav-search:focus-visible{background-color:#2b2d33!important;color:#e6e6e6!important;outline:2px solid #258ff5;outline-offset:2px}
+html:not(.dark) .ec-navbar .ec-nav-icon-button:focus-visible,html:not(.dark) .ec-navbar .ec-nav-search:focus-visible{background-color:#e1dfd9!important;color:#252629!important;outline:2px solid #247fe0;outline-offset:2px}
