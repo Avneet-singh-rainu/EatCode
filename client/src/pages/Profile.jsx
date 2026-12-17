@@ -1,6 +1,7 @@
 import React from "react";
 import { Link } from "react-router-dom";
 import UserDashboard from "../components/DashBoard";
+import "./Profile.css";
 
 function getStoredUser() {
   try {
@@ -14,13 +15,20 @@ function getStoredUser() {
 }
 
 function initials(name) {
-  return (name || "?")
-    .split(/[@\s._-]+/)
+  return (name || "EatCode")
+    .split(/[@\\s._-]+/)
     .filter(Boolean)
-    .map((w) => w[0])
+    .map((word) => word[0])
     .join("")
     .slice(0, 2)
     .toUpperCase();
+}
+
+function formatMemberSince(createdAt) {
+  if (!createdAt) return null;
+  const date = new Date(createdAt);
+  if (Number.isNaN(date.getTime())) return null;
+  return date.toLocaleDateString("en", { month: "long", year: "numeric" });
 }
 
 const Profile = () => {
@@ -28,55 +36,78 @@ const Profile = () => {
 
   if (!user) {
     return (
-      <div className="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-200 min-h-screen flex items-center justify-center px-4">
-        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-8 rounded-xl text-center max-w-sm w-full">
-          <h1 className="text-2xl font-bold mb-2">Profile</h1>
-          <p className="text-slate-500 dark:text-slate-400 mb-6">
-            Log in to see your profile and progress.
-          </p>
-          <Link
-            to="/login"
-            className="bg-emerald-600 hover:bg-emerald-500 text-white font-semibold py-2 px-6 rounded-lg"
-          >
-            Log in
-          </Link>
-        </div>
-      </div>
+      <main className="ec-profile-page ec-profile-logged-out">
+        <section className="ec-profile-login-card">
+          <div className="ec-profile-monogram" aria-hidden="true">E</div>
+          <span className="ec-profile-kicker">YOUR LEARNING SPACE</span>
+          <h1>Your progress starts here.</h1>
+          <p>Sign in to see your coding activity, saved problems and learning progress in one place.</p>
+          <div className="ec-profile-login-actions">
+            <Link to="/login" className="ec-profile-primary-action">Sign in <span aria-hidden="true">→</span></Link>
+            <Link to="/signup" className="ec-profile-secondary-action">Create account</Link>
+          </div>
+          <Link to="/topics" className="ec-profile-back-link">Explore learning paths</Link>
+        </section>
+      </main>
     );
   }
 
-  const memberSince = user.createdAt
-    ? new Date(user.createdAt).toLocaleDateString("default", {
-        month: "short",
-        year: "numeric",
-      })
-    : null;
+  const displayName = user.name || user.email?.split("@")[0] || "Coder";
+  const memberSince = formatMemberSince(user.createdAt);
 
   return (
-    <div className="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-200 min-h-screen px-4 py-6">
-      <div className="w-full space-y-5">
-        {/* Identity banner */}
-        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5 flex items-center gap-4">
-          <div className="w-14 h-14 rounded-full bg-emerald-600 flex items-center justify-center text-xl font-bold text-white shrink-0">
-            {initials(user.name)}
+    <main className="ec-profile-page">
+      <div className="ec-profile-shell">
+        <div className="ec-profile-page-heading">
+          <div>
+            <span className="ec-profile-kicker">YOUR SPACE</span>
+            <h1>Profile</h1>
+            <p>Your learning journey, all in one place.</p>
           </div>
-          <div className="min-w-0">
-            <h1 className="text-lg font-bold truncate">{user.name}</h1>
-            <p className="text-xs text-slate-500 dark:text-slate-400">
-              {memberSince ? `Member since ${memberSince}` : "EatCode member"}
-            </p>
-          </div>
-          <Link
-            to="/topics"
-            className="ml-auto shrink-0 bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-semibold py-2 px-4 rounded-lg"
-          >
-            Keep solving
+          <Link to="/settings" className="ec-profile-settings-link">
+            <span aria-hidden="true">⚙</span> Settings
           </Link>
         </div>
 
-        <UserDashboard />
+        <section className="ec-profile-hero" aria-label="Profile information">
+          <div className="ec-profile-hero-glow" aria-hidden="true" />
+          <div className="ec-profile-identity">
+            <div className="ec-profile-avatar">{initials(displayName)}</div>
+            <div className="ec-profile-identity-copy">
+              <span className="ec-profile-member-label">EATCODE MEMBER</span>
+              <h2>{displayName}</h2>
+              {user.email && <p className="ec-profile-email">{user.email}</p>}
+              <div className="ec-profile-meta">
+                <span><i aria-hidden="true" /> Active account</span>
+                {memberSince && <span>Joined {memberSince}</span>}
+              </div>
+            </div>
+          </div>
+          <div className="ec-profile-hero-actions">
+            <Link to="/topics" className="ec-profile-primary-action">Continue learning <span aria-hidden="true">→</span></Link>
+            <Link to="/settings" className="ec-profile-hero-secondary">Manage account</Link>
+          </div>
+        </section>
+
+        <section className="ec-profile-section-heading">
+          <div>
+            <span className="ec-profile-kicker">OVERVIEW</span>
+            <h2>Your progress</h2>
+            <p>A snapshot of your consistency, practice and saved work.</p>
+          </div>
+          <Link to="/topics" className="ec-profile-text-link">Explore topics <span aria-hidden="true">↗</span></Link>
+        </section>
+
+        <div className="ec-profile-dashboard">
+          <UserDashboard />
+        </div>
+
+        <footer className="ec-profile-footer">
+          <span>Small steps. Strong fundamentals. Better code.</span>
+          <Link to="/topics">Find your next challenge <span aria-hidden="true">→</span></Link>
+        </footer>
       </div>
-    </div>
+    </main>
   );
 };
 
