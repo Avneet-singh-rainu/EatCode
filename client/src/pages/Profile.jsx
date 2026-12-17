@@ -16,7 +16,7 @@ function getStoredUser() {
 
 function initials(name) {
   return (name || "EatCode")
-    .split(/[@\\s._-]+/)
+    .split(/[@\s._-]+/)
     .filter(Boolean)
     .map((word) => word[0])
     .join("")
