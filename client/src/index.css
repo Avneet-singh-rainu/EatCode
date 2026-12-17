@@ -4831,3 +4831,19 @@ html.dark .ec-home-track-card .ec-track-mark {
   background: #2b2d33 !important;
   color: #e6e6e6 !important;
 }
+
+
+/* Keep the navbar avatar and TrackDocs book icon on the same neutral surface
+   as the track markers in both themes. */
+.ec-nav-avatar,
+.ec-track-docs-icon {
+  background: #e5e3de !important;
+  color: #252629 !important;
+  box-shadow: inset 0 0 0 1px #d6d3cc !important;
+}
+html.dark .ec-nav-avatar,
+html.dark .ec-track-docs-icon {
+  background: #2b2d33 !important;
+  color: #e6e6e6 !important;
+  box-shadow: inset 0 0 0 1px #34363d !important;
+}
