@@ -4726,3 +4726,16 @@ html:not(.dark) .ec-reader-sidebar {
   font-family: "Montserrat", system-ui, sans-serif;
   letter-spacing: -0.01em;
 }
+
+
+/* Neutral selected states for the main navigation (no green wash or blue text). */
+.ec-navbar .ec-nav-link-active,
+.ec-navbar .ec-nav-link-active:hover {
+  color: var(--ec-text) !important;
+  background: var(--ec-surface-muted) !important;
+}
+.ec-mobile-bottom-nav .ec-mobile-tab.is-active,
+.ec-mobile-bottom-nav .ec-mobile-tab.is-active:hover {
+  color: var(--ec-text) !important;
+  background: var(--ec-surface-muted) !important;
+}
