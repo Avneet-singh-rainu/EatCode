@@ -4643,3 +4643,46 @@ html.dark body, html.dark #root { background-color: #1a1b1e; color: #e6e6e6; }
 [class*="ring-emerald-500"] { --tw-ring-color: #258ff5 !important; }
 .ec-navbar, .ec-nav-dropdown, .ec-mobile-account-sheet { --ec-accent: #258ff5; }
 .ec-nav-signup, .ec-mobile-sheet-auth-actions .ec-nav-signup { background: #247fe0 !important; border-color: #247fe0 !important; }
+
+
+/* Warm editorial light theme paired with the charcoal dark theme. */
+html:not(.dark) {
+  color-scheme: light;
+  --ec-bg: #eeede9;
+  --ec-surface: #f8f7f3;
+  --ec-surface-muted: #e5e3de;
+  --ec-border: #d6d3cc;
+  --ec-text: #252629;
+  --ec-text-muted: #68686b;
+  --ec-accent: #247fe0;
+}
+html:not(.dark) body,
+html:not(.dark) #root {
+  background-color: #eeede9;
+  color: #252629;
+}
+html:not(.dark) .bg-slate-50 { background-color: #eeede9 !important; }
+html:not(.dark) .bg-white { background-color: #f8f7f3 !important; }
+html:not(.dark) .bg-slate-100 { background-color: #e5e3de !important; }
+html:not(.dark) .border-slate-100,
+html:not(.dark) .border-slate-200,
+html:not(.dark) .border-slate-300 {
+  border-color: #d6d3cc !important;
+}
+html:not(.dark) .text-slate-900,
+html:not(.dark) .text-slate-800 {
+  color: #252629;
+}
+html:not(.dark) .text-slate-600,
+html:not(.dark) .text-slate-500 {
+  color: #68686b;
+}
+html:not(.dark) .hover\\:bg-slate-50:hover,
+html:not(.dark) .hover\\:bg-slate-100:hover {
+  background-color: #e1dfd9 !important;
+}
+html:not(.dark) .ec-navbar,
+html:not(.dark) .ec-nav-dropdown,
+html:not(.dark) .ec-mobile-account-sheet {
+  --ec-accent: #247fe0;
+}
