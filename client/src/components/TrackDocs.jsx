@@ -565,7 +565,7 @@ const TrackDocs = ({ groups = [], initialId = null, trackTitle = "", topicCount 
                             </span>
                           </button>
                           {hasProgress && (
-                            <span className={`ml-1 shrink-0 self-center rounded-full bg-emerald-50 px-1.5 py-0.5 text-[0.625rem] font-semibold tabular-nums text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300 ${revealOnHover}`}>
+                            <span className={`ml-1 shrink-0 self-center rounded-full bg-slate-200 px-1.5 py-0.5 text-[0.625rem] font-semibold tabular-nums text-slate-700 dark:bg-slate-700 dark:text-slate-200 ${revealOnHover}`}>
                               {Math.round(progress.percent)}%
                             </span>
                           )}
@@ -579,8 +579,8 @@ const TrackDocs = ({ groups = [], initialId = null, trackTitle = "", topicCount 
                             aria-pressed={done}
                             className={`shrink-0 self-center rounded-md p-1.5 text-[0.875rem] leading-none transition ${
                               done
-                                ? "text-emerald-600 hover:text-emerald-700 dark:text-emerald-400 dark:hover:text-emerald-300"
-                                : "text-slate-300 hover:text-emerald-600 dark:text-slate-600 dark:hover:text-emerald-400"
+                                ? "text-slate-600 hover:text-[#247fe0] dark:text-slate-300 dark:hover:text-[#62b5ff]"
+                                : "text-slate-400 hover:text-[#247fe0] dark:text-slate-500 dark:hover:text-[#62b5ff]"
                             } ${revealOnHover}`}
                           >
                             {done ? "✓" : "○"}
