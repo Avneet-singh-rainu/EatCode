@@ -4686,3 +4686,28 @@ html:not(.dark) .ec-nav-dropdown,
 html:not(.dark) .ec-mobile-account-sheet {
   --ec-accent: #247fe0;
 }
+
+
+/* Final reader palette overrides: remove the legacy navy/white reader canvases. */
+html.dark .ec-reader-layout,
+html.dark .ec-reader-main,
+html.dark .ec-article-surface {
+  background: #1a1b1e !important;
+  background-color: #1a1b1e !important;
+}
+html.dark .ec-reader-sidebar {
+  background: #222327 !important;
+  background-color: #222327 !important;
+  border-right-color: #34363d !important;
+}
+html:not(.dark) .ec-reader-layout,
+html:not(.dark) .ec-reader-main,
+html:not(.dark) .ec-article-surface {
+  background: #eeede9 !important;
+  background-color: #eeede9 !important;
+}
+html:not(.dark) .ec-reader-sidebar {
+  background: #e5e3de !important;
+  background-color: #e5e3de !important;
+  border-right-color: #d6d3cc !important;
+}
