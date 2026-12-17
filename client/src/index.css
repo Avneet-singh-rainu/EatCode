@@ -4739,3 +4739,56 @@ html:not(.dark) .ec-reader-sidebar {
   color: var(--ec-text) !important;
   background: var(--ec-surface-muted) !important;
 }
+
+
+/* Reader navigation: hard-stop legacy teal/emerald hover and focus treatments
+   in both themes. Keep these scoped to navigation so article highlight colours
+   remain available to authors. */
+.ec-reader-sidebar nav[aria-label="Guide topics"] button:hover,
+.ec-reader-sidebar nav[aria-label="Guide topics"] button:focus-visible,
+.ec-reader-sidebar nav[aria-label="Guide topics"] [data-guide-id]:hover,
+.ec-reader-sidebar nav[aria-label="Guide topics"] [data-guide-id]:focus-within {
+  background-color: #d9d7d1 !important;
+  color: #252629 !important;
+}
+html.dark .ec-reader-sidebar nav[aria-label="Guide topics"] button:hover,
+html.dark .ec-reader-sidebar nav[aria-label="Guide topics"] button:focus-visible,
+html.dark .ec-reader-sidebar nav[aria-label="Guide topics"] [data-guide-id]:hover,
+html.dark .ec-reader-sidebar nav[aria-label="Guide topics"] [data-guide-id]:focus-within {
+  background-color: #2b2d33 !important;
+  color: #e6e6e6 !important;
+}
+.ec-reader-sidebar nav[aria-label="Guide topics"] button:hover *,
+.ec-reader-sidebar nav[aria-label="Guide topics"] button:focus-visible * {
+  color: inherit;
+}
+.ec-reader-sidebar nav[aria-label="Guide topics"] [data-guide-id] button[aria-pressed] {
+  background: transparent !important;
+}
+.ec-reader-sidebar nav[aria-label="Guide topics"] [data-guide-id] button[aria-pressed]:hover {
+  background: transparent !important;
+  color: #247fe0 !important;
+}
+html.dark .ec-reader-sidebar nav[aria-label="Guide topics"] [data-guide-id] button[aria-pressed]:hover {
+  color: #62b5ff !important;
+}
+
+/* Both the compact and right-rail article TOCs use the same neutral hover. */
+.ec-article-toc button:hover,
+.ec-article-toc button:focus-visible,
+.ec-article-toc-rail button:hover,
+.ec-article-toc-rail button:focus-visible {
+  background: #d9d7d1 !important;
+  border-color: #d6d3cc !important;
+  color: #252629 !important;
+  box-shadow: none !important;
+}
+html.dark .ec-article-toc button:hover,
+html.dark .ec-article-toc button:focus-visible,
+html.dark .ec-article-toc-rail button:hover,
+html.dark .ec-article-toc-rail button:focus-visible {
+  background: #2b2d33 !important;
+  border-color: #34363d !important;
+  color: #e6e6e6 !important;
+  box-shadow: none !important;
+}
