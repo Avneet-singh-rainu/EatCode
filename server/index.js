@@ -8,6 +8,7 @@ const userRoutes = require("./routes/userRoutes");
 const visitRoutes = require("./routes/visitRoutes");
 const annotationRoutes = require("./routes/annotationRoutes");
 const uploadRoutes = require("./routes/uploadRoutes");
+const brandRoutes = require("./routes/brandRoutes");
 
 const app = express();
 
@@ -54,6 +55,7 @@ app.use("/user", userRoutes);
 app.use("/api/visits", visitRoutes);
 app.use("/api/annotations", annotationRoutes);
 app.use("/api/upload", uploadRoutes);
+app.use("/api/brand", brandRoutes);
 app.use(
   "/uploads",
   express.static(path.join(__dirname, "uploads"), {
