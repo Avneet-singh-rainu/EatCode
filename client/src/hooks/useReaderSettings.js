@@ -50,6 +50,24 @@ export const READING_FONTS = [
     hint: "Technical clarity",
     font: '"IBM Plex Sans", system-ui, sans-serif',
   },
+  {
+    key: "roboto",
+    label: "Roboto",
+    hint: "Neutral and familiar",
+    font: '"Roboto", Arial, sans-serif',
+  },
+  {
+    key: "poppins",
+    label: "Poppins",
+    hint: "Geometric and rounded",
+    font: '"Poppins", system-ui, sans-serif',
+  },
+  {
+    key: "montserrat",
+    label: "Montserrat",
+    hint: "Clean geometric style",
+    font: '"Montserrat", system-ui, sans-serif',
+  },
 ];
 
 export const READING_WIDTHS = [
