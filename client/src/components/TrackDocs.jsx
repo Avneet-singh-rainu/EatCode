@@ -459,8 +459,8 @@ const TrackDocs = ({ groups = [], initialId = null, trackTitle = "", topicCount 
         <div className="mb-3 flex items-center justify-between">
           <Link to="/topics" className="inline-flex items-center gap-2 text-xs font-medium text-slate-500 transition hover:text-emerald-700 dark:text-slate-400 dark:hover:text-emerald-400"><span aria-hidden="true">←</span> All tracks</Link>
           <div className="flex items-center gap-1">
-            <button type="button" aria-label="Keyboard shortcuts" title="Keyboard shortcuts (?)" onClick={() => setShowHelp(true)} className="flex h-7 w-7 items-center justify-center rounded-lg text-xs text-slate-400 transition hover:bg-slate-100 hover:text-slate-700 dark:text-slate-500 dark:hover:bg-slate-800 dark:hover:text-slate-200">?</button>
-            <button type="button" aria-label="Close topics" onClick={() => setMobileOpen(false)} className="flex h-7 w-7 items-center justify-center rounded-lg text-xs text-slate-400 transition hover:bg-slate-100 hover:text-slate-700 dark:text-slate-500 dark:hover:bg-slate-800 dark:hover:text-slate-200 lg:hidden">✕</button>
+            <button type="button" aria-label="Keyboard shortcuts" title="Keyboard shortcuts (?)" onClick={() => setShowHelp(true)} className="ec-track-docs-control flex h-7 w-7 items-center justify-center rounded-lg text-xs text-slate-400 transition">?</button>
+            <button type="button" aria-label="Close topics" onClick={() => setMobileOpen(false)} className="ec-track-docs-control flex h-7 w-7 items-center justify-center rounded-lg text-xs text-slate-400 transition lg:hidden">✕</button>
             <button type="button" aria-label="Collapse topics sidebar" title="Collapse sidebar" onClick={() => setCollapsed(true)} className="hidden h-7 w-7 items-center justify-center rounded-lg text-xs text-slate-400 transition hover:bg-slate-100 hover:text-slate-700 dark:text-slate-500 dark:hover:bg-slate-800 dark:hover:text-slate-200 lg:flex">«</button>
           </div>
         </div>
