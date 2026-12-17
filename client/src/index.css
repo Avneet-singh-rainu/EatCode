@@ -4818,3 +4818,16 @@ html.dark .ec-topics-page .ec-topics-track-mark {
   background: #2b2d33 !important;
   color: #e6e6e6 !important;
 }
+
+
+/* Homepage track initials: use the same neutral treatment as Explore. */
+.ec-home-track-card .ec-track-mark {
+  border-color: #d6d3cc !important;
+  background: #e5e3de !important;
+  color: #252629 !important;
+}
+html.dark .ec-home-track-card .ec-track-mark {
+  border-color: #34363d !important;
+  background: #2b2d33 !important;
+  color: #e6e6e6 !important;
+}
