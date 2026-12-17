@@ -84,3 +84,13 @@ model Annotation {
   @@unique([userId, topicId, kind])
   @@index([userId])
 }
+
+model SiteBrandSettings {
+  id          String   @id @default("global")
+  name        String   @default("EatCode")
+  logoData    String?  @db.Text
+  faviconData String?  @db.Text
+  pageTitle   String   @default("EatCode | Learn Data Structures, Algorithms & Coding")
+  description String   @default("Learn data structures, algorithms and programming through structured guides, explanations and coding practice.")
+  updatedAt   DateTime @updatedAt
+}
