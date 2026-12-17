@@ -106,7 +106,8 @@ const Settings = () => {
   const { theme, setTheme } = useTheme();
   const { brand, updateBrand, saveBrand, resetBrand } = useBrandSettings();
   const { data: currentUser } = useSelector((state) => state.userSlice);
-  const isAdmin = currentUser?.role === "admin";
+  const activeUser = Array.isArray(currentUser) ? currentUser[0] : currentUser;
+  const isAdmin = activeUser?.role === "admin";
   const [brandSaving, setBrandSaving] = useState(false);
   const [brandMessage, setBrandMessage] = useState("");
   const readBrandImage = (field) => (event) => {
