@@ -535,14 +535,14 @@ const TrackDocs = ({ groups = [], initialId = null, trackTitle = "", topicCount 
                           data-guide-id={id}
                           className={`group relative flex min-w-0 items-start rounded-lg transition-colors ${
                             active
-                              ? "bg-emerald-50/80 dark:bg-emerald-950/30"
-                              : "bg-transparent hover:bg-slate-50 dark:bg-transparent dark:hover:bg-slate-800/60"
+                              ? "bg-[#dce8f2] dark:bg-[#263747]"
+                              : "bg-transparent hover:bg-[#d9d7d1] dark:bg-transparent dark:hover:bg-[#2b2d33]"
                           }`}
                         >
                           {active && (
                             <span
                               aria-hidden="true"
-                              className="absolute inset-y-1.5 left-0 w-[3px] rounded-full bg-emerald-500"
+                              className="absolute inset-y-1.5 left-0 w-[3px] rounded-full bg-[#247fe0]"
                             />
                           )}
                           <button
@@ -551,7 +551,7 @@ const TrackDocs = ({ groups = [], initialId = null, trackTitle = "", topicCount 
                             aria-current={active ? "page" : undefined}
                             className={`flex min-w-0 flex-1 items-start gap-2 rounded-lg px-2.5 py-2.5 text-left text-[0.8125rem] leading-snug ${
                               active
-                                ? "font-medium text-emerald-900 dark:text-emerald-200"
+                                ? "font-medium text-[#174a75] dark:text-[#d6e8f7]"
                                 : "font-normal text-slate-700 dark:text-slate-200"
                             }`}
                           >
