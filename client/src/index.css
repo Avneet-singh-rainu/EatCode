@@ -4847,3 +4847,71 @@ html.dark .ec-track-docs-icon {
   color: #e6e6e6 !important;
   box-shadow: inset 0 0 0 1px #34363d !important;
 }
+
+
+/* Complete the blue accent token set so legacy components do not fall back
+   to the original green accent through hover, soft-fill, or focus variables. */
+html:not(.dark) {
+  --ec-surface-raised: #f8f7f3;
+  --ec-border-strong: #c8c5bd;
+  --ec-text-secondary: #4f5054;
+  --ec-accent: #247fe0;
+  --ec-accent-hover: #1f6fc4;
+  --ec-accent-soft: rgba(36, 127, 224, 0.10);
+  --ec-accent-contrast: #ffffff;
+  --ec-focus: rgba(36, 127, 224, 0.34);
+}
+html.dark {
+  --ec-surface-raised: #292a2f;
+  --ec-surface-muted: #202126;
+  --ec-border-strong: #454850;
+  --ec-text-secondary: #c1c1c7;
+  --ec-accent: #258ff5;
+  --ec-accent-hover: #62b5ff;
+  --ec-accent-soft: rgba(37, 143, 245, 0.16);
+  --ec-accent-contrast: #ffffff;
+  --ec-focus: rgba(37, 143, 245, 0.40);
+}
+
+/* Keyboard shortcut and close controls in the TrackDocs header. */
+.ec-track-docs-control {
+  border: 1px solid transparent;
+  background: transparent !important;
+  color: var(--ec-text-muted) !important;
+}
+.ec-track-docs-control:hover,
+.ec-track-docs-control:focus-visible {
+  border-color: var(--ec-border) !important;
+  background: #e1dfd9 !important;
+  color: var(--ec-text) !important;
+}
+html.dark .ec-track-docs-control:hover,
+html.dark .ec-track-docs-control:focus-visible {
+  border-color: #34363d !important;
+  background: #2b2d33 !important;
+  color: #e6e6e6 !important;
+}
+
+/* Mobile navbar collapse/account trigger: match the neutral navigation controls. */
+.ec-mobile-account-button {
+  border-color: var(--ec-border) !important;
+  background: var(--ec-surface-muted) !important;
+  color: var(--ec-text) !important;
+  box-shadow: none !important;
+}
+.ec-mobile-account-button:hover,
+.ec-mobile-account-button:focus-visible,
+.ec-mobile-sheet-close:hover,
+.ec-mobile-sheet-close:focus-visible {
+  border-color: var(--ec-border-strong) !important;
+  background: #e1dfd9 !important;
+  color: #252629 !important;
+}
+html.dark .ec-mobile-account-button:hover,
+html.dark .ec-mobile-account-button:focus-visible,
+html.dark .ec-mobile-sheet-close:hover,
+html.dark .ec-mobile-sheet-close:focus-visible {
+  border-color: #454850 !important;
+  background: #2b2d33 !important;
+  color: #e6e6e6 !important;
+}
