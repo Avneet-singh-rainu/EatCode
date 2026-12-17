@@ -4831,3 +4831,57 @@ html.dark .ec-home-track-card .ec-track-mark {
   background: #2b2d33 !important;
   color: #e6e6e6 !important;
 }
+
+
+/* Keep the account avatar and reader sidebar controls on one neutral surface. */
+.ec-navbar .ec-nav-avatar {
+  border: 1px solid var(--ec-border) !important;
+  background: var(--ec-surface-muted) !important;
+  color: var(--ec-text) !important;
+  box-shadow: none;
+}
+
+.ec-reader-track-icon {
+  display: inline-flex;
+  width: 2.25rem;
+  height: 2.25rem;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--ec-border);
+  border-radius: .75rem;
+  color: var(--ec-text);
+  background: var(--ec-surface-muted);
+}
+
+.ec-reader-back-link {
+  display: inline-flex;
+  min-height: 1.8rem;
+  align-items: center;
+  gap: .45rem;
+  padding: .25rem .6rem;
+  border: 1px solid var(--ec-border);
+  border-radius: .65rem;
+  color: var(--ec-text-secondary);
+  background: var(--ec-surface-muted);
+  font-size: .72rem;
+  font-weight: 700;
+  text-decoration: none;
+  transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease;
+}
+
+.ec-reader-back-link:hover {
+  border-color: var(--ec-border-strong);
+  color: var(--ec-text);
+  background: var(--ec-surface);
+}
+
+.ec-reader-back-link:focus-visible,
+.ec-reader-track-icon:focus-visible {
+  outline: 2px solid var(--ec-focus);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ec-reader-back-link { transition: none; }
+}
