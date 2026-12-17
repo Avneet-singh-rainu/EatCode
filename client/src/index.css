@@ -4726,3 +4726,46 @@ html:not(.dark) .ec-reader-sidebar {
   font-family: "Montserrat", system-ui, sans-serif;
   letter-spacing: -0.01em;
 }
+
+
+/* Light reader navigation: clearer separation and a visible hover/active state. */
+html:not(.dark) .ec-reader-sidebar {
+  background: #e5e3de !important;
+  color: #252629;
+  border-right: 1px solid #d0cdc5;
+}
+html:not(.dark) .ec-reader-sidebar .ec-reader-sidebar-scroll {
+  background: transparent;
+}
+html:not(.dark) .ec-reader-sidebar nav[aria-label="Guide topics"] > section > button:hover {
+  background-color: #d9d7d1 !important;
+  color: #252629 !important;
+}
+html:not(.dark) .ec-reader-sidebar [data-guide-id]:hover {
+  background-color: #d9d7d1 !important;
+}
+html:not(.dark) .ec-reader-sidebar [data-guide-id] button[aria-current="page"] {
+  color: #174a75 !important;
+  font-weight: 650;
+}
+html:not(.dark) .ec-reader-sidebar [data-guide-id]:has(button[aria-current="page"]) {
+  background-color: #dce8f2 !important;
+  box-shadow: inset 3px 0 0 #247fe0;
+}
+html:not(.dark) .ec-reader-sidebar .bg-slate-100 {
+  background-color: #d8d6d0 !important;
+}
+html:not(.dark) .ec-reader-sidebar .text-slate-700 {
+  color: #343539 !important;
+}
+html:not(.dark) .ec-reader-sidebar .text-slate-500 {
+  color: #68686b !important;
+}
+html:not(.dark) .ec-reader-sidebar input {
+  background-color: #f1f0ec !important;
+  border: 1px solid #d0cdc5 !important;
+}
+html:not(.dark) .ec-reader-sidebar input:focus {
+  border-color: #247fe0 !important;
+  box-shadow: 0 0 0 2px rgba(36, 127, 224, 0.14);
+}
