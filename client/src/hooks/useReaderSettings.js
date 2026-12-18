@@ -68,6 +68,12 @@ export const READING_FONTS = [
     hint: "Clean geometric style",
     font: '"Montserrat", system-ui, sans-serif',
   },
+  {
+    key: "delius",
+    label: "Delius",
+    hint: "Casual handwritten style",
+    font: '"Delius", cursive',
+  },
 ];
 
 export const READING_WIDTHS = [
