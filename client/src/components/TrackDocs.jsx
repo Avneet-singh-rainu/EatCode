@@ -455,7 +455,7 @@ const TrackDocs = ({ groups = [], initialId = null, trackTitle = "", topicCount 
 
   const sidebar = (
     <div className="flex h-full min-h-0 flex-col pt-[4rem] text-[0.8125rem] lg:pt-0">
-      <div className="shrink-0 px-5 pb-4 pt-3">
+      <div className="shrink-0 px-4 pb-3 pt-2">
         <div className="mb-3 flex items-center justify-between">
           <Link to="/topics" className="ec-reader-back-link"><span aria-hidden="true">←</span> All tracks</Link>
           <div className="flex items-center gap-1">
@@ -465,8 +465,8 @@ const TrackDocs = ({ groups = [], initialId = null, trackTitle = "", topicCount 
           </div>
         </div>
         <div className="flex items-center gap-2">
-          <span className="ec-reader-track-icon"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className="h-5 w-5"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21.5z"/><path d="M4 5.5v16M8 7h8M8 11h8"/></svg></span>
-          <div className="min-w-0 flex-1"><h2 className="truncate text-[0.95rem] font-bold capitalize tracking-tight text-slate-900 dark:text-slate-100" title={trackTitle}>{trackTitle}</h2><p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">{topicCount} topics · {guideCount} guides</p></div>
+          <span className="ec-reader-track-icon"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className="h-4 w-4"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21.5z"/><path d="M4 5.5v16M8 7h8M8 11h8"/></svg></span>
+          <div className="min-w-0 flex-1"><h2 className="truncate text-[0.82rem] font-bold capitalize tracking-tight text-slate-900 dark:text-slate-100" title={trackTitle}>{trackTitle}</h2><p className="mt-0.5 text-[0.6875rem] text-slate-500 dark:text-slate-400">{topicCount} topics · {guideCount} guides</p></div>
         </div>
       </div>
       <div className="shrink-0 px-5 pb-4">
