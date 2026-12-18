@@ -11,7 +11,6 @@ const DRAW_COLORS = [
   { label: "Orange", value: "#ea580c" },
   { label: "Purple", value: "#7c3aed" },
   { label: "Pink", value: "#db2777" },
-  { label: "Teal", value: "#0d9488" },
   { label: "Amber", value: "#d97706" },
 ];
 
