@@ -5053,3 +5053,10 @@ html[data-reading-size="xlarge"] { --ec-reading-scale: 1.25; }
 .markdown-body mark.hl-blue { background-color: #93c5fd; }
 .markdown-body mark.hl-pink { background-color: #f9a8d4; }
 .markdown-body mark.hl-orange { background-color: #fdba74; }
+
+
+/* Itim is an optional article-only handwritten typeface (SIL Open Font License 1.1). */
+[data-reading-font="itim"] .reader-surface .font-reading {
+  font-family: "Itim", cursive;
+  letter-spacing: 0;
+}
