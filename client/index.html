@@ -36,6 +36,11 @@
       href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=Poppins:wght@400;500;600;700&family=Roboto:wght@400;500;700&display=swap"
       rel="stylesheet"
     />
+    <!-- Additional rounded reader fonts; all are free under the SIL Open Font License 1.1. -->
+    <link
+      href="https://fonts.googleapis.com/css2?family=Comic+Neue:wght@400;700&family=Nunito:wght@400;500;600;700&family=Quicksand:wght@400;500;600;700&family=Varela+Round&display=swap"
+      rel="stylesheet"
+    />
     <!-- Extra reader typefaces (all free/OFL): crisp UI sans, wide and calm,
          humanist, and technical options. -->
     <link
@@ -81,6 +86,7 @@
         // Reader appearance preferences (Settings → Reading / Behaviour).
         var readerAttrs = {
           "eatcode-reading-font": "data-reading-font",
+          "eatcode-reading-size": "data-reading-size",
           "eatcode-reading-width": "data-reading-width",
           "eatcode-line-spacing": "data-line-spacing",
           "eatcode-text-align": "data-text-align",
@@ -98,6 +104,10 @@
             );
           }
         }
+        document.documentElement.setAttribute(
+          "data-reading-size",
+          localStorage.getItem("eatcode-reading-size") || "default"
+        );
       } catch (e) {}
     </script>
   </head>
