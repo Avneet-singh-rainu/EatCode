@@ -35,11 +35,11 @@ const DROP_TAGS = [
 
 // App colour syntax round-trip: ==yellow:text== / ++red:text++.
 const MARK_HEX = {
-  yellow: "#fde68a",
-  green: "#bbf7d0",
-  blue: "#bfdbfe",
-  pink: "#fbcfe8",
-  orange: "#fed7aa",
+  yellow: "#fde047",
+  green: "#86efac",
+  blue: "#93c5fd",
+  pink: "#f9a8d4",
+  orange: "#fdba74",
   red: "#fecaca",
   emerald: "#a7f3d0",
   purple: "#ddd6fe",
