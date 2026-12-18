@@ -16,8 +16,8 @@ import {
   useReaderSettings,
 } from "../hooks/useReaderSettings";
 
-const Section = ({ title, description, children }) => (
-  <section className="ec-settings-section rounded-lg border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
+const Section = ({ title, description, children, hidden = false }) => (
+  <section hidden={hidden} className="ec-settings-section rounded-xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900 sm:p-5">
     <h2 className="text-base font-semibold text-slate-900 dark:text-white">
       {title}
     </h2>
@@ -148,6 +148,7 @@ const Settings = () => {
     }
   });
   const [widthReset, setWidthReset] = useState(false);
+  const [activeTab, setActiveTab] = useState("appearance");
   useEffect(() => {
     if (!remoteReady || !sessionStorage.getItem("token")) return;
     api.put(`${API_BASE}/user/settings`, {
@@ -176,16 +177,40 @@ const Settings = () => {
   };
 
   return (
-    <div className="ec-settings-page mx-auto max-w-3xl px-4 py-10 sm:px-6">
+    <div className="ec-settings-page mx-auto max-w-4xl px-4 py-8 sm:px-6">
       <h1 className="text-2xl font-bold text-slate-900 dark:text-white">
         Settings
       </h1>
       <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
-        Appearance preferences are saved on this device. Code block defaults sync to your account when signed in. Code block defaults sync to your account when signed in.
+        Personalise the interface and your reading experience. Most preferences are saved on this device.
       </p>
 
-      <div className="mt-6 space-y-4">
+      <div className="mt-5 flex flex-wrap gap-2 border-b border-slate-200 pb-3 dark:border-slate-800" role="tablist" aria-label="Settings categories">
+        {[
+          { key: "appearance", label: "Appearance" },
+          { key: "reading", label: "Reading" },
+          { key: "behaviour", label: "Behaviour" },
+          { key: "sidebar", label: "Sidebar" },
+          { key: "branding", label: "Branding" },
+        ].map((tab) => (
+          <button
+            key={tab.key}
+            type="button"
+            role="tab"
+            aria-selected={activeTab === tab.key}
+            onClick={() => setActiveTab(tab.key)}
+            className={`rounded-lg px-3.5 py-2 text-sm font-semibold transition ${activeTab === tab.key
+              ? "bg-blue-600 text-white shadow-sm"
+              : "text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800"}`}
+          >
+            {tab.label}
+          </button>
+        ))}
+      </div>
+
+      <div className="mt-4 space-y-4">
         <Section
+          hidden={activeTab !== "appearance"}
           title="Theme"
           description="Light is the default; dark is easier at night."
         >
@@ -228,6 +253,7 @@ const Settings = () => {
         </Section>
 
         <Section
+          hidden={activeTab !== "appearance"}
           title="Application text size"
           description="Adjusts the text size across the EatCode interface, including navigation, settings, and learning pages."
         >
@@ -240,6 +266,7 @@ const Settings = () => {
         </Section>
 
         <Section
+          hidden={activeTab !== "branding"}
           title="Brand & website identity"
           description={isAdmin ? "Manage the shared logo and browser icon for every visitor. Changes are stored centrally, not in this browser." : "The site identity is managed centrally by an administrator."}
         >
@@ -288,6 +315,7 @@ const Settings = () => {
         </Section>
 
         <Section
+          hidden={activeTab !== "reading"}
           title="Reading"
           description="How article copy is set. Applies to guides, never to problem statements."
         >
@@ -297,6 +325,13 @@ const Settings = () => {
               value={settings.readingFont}
               options={options.readingFont}
               onChange={(value) => setSetting("readingFont", value)}
+              renderHint={false}
+            />
+            <Choice
+              label="Article text size"
+              value={settings.readingSize}
+              options={options.readingSize}
+              onChange={(value) => setSetting("readingSize", value)}
               renderHint={false}
             />
             <Choice
@@ -350,7 +385,7 @@ const Settings = () => {
           </div>
         </Section>
 
-        <Section title="Behaviour" description="Small conveniences while reading.">
+        <Section hidden={activeTab !== "behaviour"} title="Behaviour" description="Small conveniences while reading.">
           <div className="divide-y divide-slate-200 dark:divide-slate-800">
             <Toggle
               label="Mark as done when I reach the end"
@@ -396,6 +431,7 @@ const Settings = () => {
         </Section>
 
         <Section
+          hidden={activeTab !== "sidebar"}
           title="Guide sidebar"
           description="Defaults for the collapsible sidebar on guide pages."
         >
