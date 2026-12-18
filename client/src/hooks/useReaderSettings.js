@@ -74,6 +74,37 @@ export const READING_FONTS = [
     hint: "Casual handwritten style",
     font: '"Delius", cursive',
   },
+  {
+    key: "nunito",
+    label: "Nunito",
+    hint: "Soft, rounded and easy to read",
+    font: '"Nunito", system-ui, sans-serif',
+  },
+  {
+    key: "comic-neue",
+    label: "Comic Neue",
+    hint: "Rounded handwritten character",
+    font: '"Comic Neue", cursive',
+  },
+  {
+    key: "quicksand",
+    label: "Quicksand",
+    hint: "Geometric rounded letters",
+    font: '"Quicksand", system-ui, sans-serif',
+  },
+  {
+    key: "varela-round",
+    label: "Varela Round",
+    hint: "Clean with softly rounded forms",
+    font: '"Varela Round", system-ui, sans-serif',
+  },
+];
+
+export const READING_SIZES = [
+  { key: "small", label: "Small", hint: "Compact article text" },
+  { key: "default", label: "Default", hint: "Balanced reading size" },
+  { key: "large", label: "Large", hint: "More comfortable reading" },
+  { key: "xlarge", label: "Extra large", hint: "Maximum article readability" },
 ];
 
 export const READING_WIDTHS = [
@@ -105,6 +136,11 @@ const FIELDS = {
     key: "eatcode-reading-font",
     attr: "data-reading-font",
     fallback: "merriweather",
+  },
+  readingSize: {
+    key: "eatcode-reading-size",
+    attr: "data-reading-size",
+    fallback: "default",
   },
   readingWidth: {
     key: "eatcode-reading-width",
@@ -176,6 +212,7 @@ const fromStored = (field, stored) => {
   if (meta.boolean) return stored === "on";
   const valid = {
     readingFont: READING_FONTS,
+    readingSize: READING_SIZES,
     readingWidth: READING_WIDTHS,
     lineSpacing: LINE_SPACINGS,
     textAlign: TEXT_ALIGNS,
@@ -301,6 +338,7 @@ export function useReaderSettings() {
   const options = useMemo(
     () => ({
       readingFont: READING_FONTS,
+      readingSize: READING_SIZES,
       readingWidth: READING_WIDTHS,
       lineSpacing: LINE_SPACINGS,
       textAlign: TEXT_ALIGNS,
