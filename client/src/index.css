@@ -4994,3 +4994,62 @@ html.dark .ec-reader-sidebar nav[aria-label="Guide topics"] [data-guide-id][data
 html.dark .ec-reader-sidebar nav[aria-label="Guide topics"] [data-guide-id][data-active="true"] > button:first-of-type {
   color: #dceaff !important;
 }
+
+
+/* Rounded reader fonts (SIL Open Font License 1.1). */
+[data-reading-font="nunito"] .reader-surface .font-reading {
+  font-family: "Nunito", system-ui, sans-serif;
+  letter-spacing: 0;
+}
+[data-reading-font="comic-neue"] .reader-surface .font-reading {
+  font-family: "Comic Neue", cursive;
+  letter-spacing: 0;
+}
+[data-reading-font="quicksand"] .reader-surface .font-reading {
+  font-family: "Quicksand", system-ui, sans-serif;
+  letter-spacing: 0;
+}
+[data-reading-font="varela-round"] .reader-surface .font-reading {
+  font-family: "Varela Round", system-ui, sans-serif;
+  letter-spacing: 0;
+}
+
+/* Article-only text scale. Rem units preserve the separate app-wide size setting. */
+html[data-reading-size="small"] { --ec-reading-scale: .9; }
+html[data-reading-size="default"] { --ec-reading-scale: 1; }
+html[data-reading-size="large"] { --ec-reading-scale: 1.125; }
+html[data-reading-size="xlarge"] { --ec-reading-scale: 1.25; }
+.reader-surface .markdown-body :where(p, li, blockquote, td, th) {
+  font-size: calc(1rem * var(--ec-reading-scale, 1)) !important;
+}
+.reader-surface .markdown-body h1 { font-size: calc(1.875rem * var(--ec-reading-scale, 1)) !important; }
+.reader-surface .markdown-body h2 { font-size: calc(1.5rem * var(--ec-reading-scale, 1)) !important; }
+.reader-surface .markdown-body h3 { font-size: calc(1.25rem * var(--ec-reading-scale, 1)) !important; }
+.reader-surface .markdown-body h4 { font-size: calc(1.125rem * var(--ec-reading-scale, 1)) !important; }
+.reader-surface .markdown-body h5 { font-size: calc(1rem * var(--ec-reading-scale, 1)) !important; }
+.reader-surface .markdown-body h6 { font-size: calc(.875rem * var(--ec-reading-scale, 1)) !important; }
+
+/* Bold marks inherit the colour set on a surrounding text-style span. */
+.reader-surface .markdown-body strong,
+.tiptap-editor .ProseMirror strong {
+  color: inherit;
+}
+
+/* Smaller track identity block in the guide sidebar. */
+.ec-reader-track-icon {
+  width: 1.9rem;
+  height: 1.9rem;
+  border-radius: .65rem;
+}
+
+/* Bright, restrained highlight palette for new article content and annotations. */
+::highlight(hl-yellow) { background-color: #fde047; }
+::highlight(hl-green) { background-color: #86efac; }
+::highlight(hl-blue) { background-color: #93c5fd; }
+::highlight(hl-pink) { background-color: #f9a8d4; }
+::highlight(hl-orange) { background-color: #fdba74; }
+.markdown-body mark.hl-yellow { background-color: #fde047; }
+.markdown-body mark.hl-green { background-color: #86efac; }
+.markdown-body mark.hl-blue { background-color: #93c5fd; }
+.markdown-body mark.hl-pink { background-color: #f9a8d4; }
+.markdown-body mark.hl-orange { background-color: #fdba74; }
