@@ -19,7 +19,6 @@ const COLORS = new Set([
   "red",
   "emerald",
   "purple",
-  "teal",
   "indigo",
   "lime",
   "rose",
@@ -35,7 +34,9 @@ const splitText = (value) => {
   TOKEN.lastIndex = 0;
   while ((match = TOKEN.exec(value))) {
     const [whole, delimiter, named, body] = match;
-    const color = named?.toLowerCase();
+    const requestedColor = named?.toLowerCase();
+    // Older articles may still use teal syntax; render it with the blue palette.
+    const color = requestedColor === "teal" ? "blue" : requestedColor;
     const known = color && COLORS.has(color);
 
     if (match.index > cursor) {
