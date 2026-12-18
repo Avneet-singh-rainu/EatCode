@@ -4938,3 +4938,60 @@ html.dark .ec-resume-button:focus-visible {
   outline: 2px solid var(--ec-focus);
   outline-offset: 2px;
 }
+
+
+/* Delius is an optional article-only typeface; code and interface fonts stay unchanged. */
+[data-reading-font="delius"] .reader-surface .font-reading {
+  font-family: "Delius", cursive;
+  letter-spacing: 0;
+}
+
+/* Reader sidebar: a quiet, slightly tinted surface with a clear blue active guide. */
+html:not(.dark) .ec-reader-sidebar {
+  background: #f4f3ef !important;
+  background-color: #f4f3ef !important;
+  border-right: 1px solid #dedcd5 !important;
+}
+html.dark .ec-reader-sidebar {
+  background: #202126 !important;
+  background-color: #202126 !important;
+  border-right: 1px solid #303239 !important;
+}
+.ec-reader-sidebar nav[aria-label="Guide topics"] > section > button:hover,
+.ec-reader-sidebar nav[aria-label="Guide topics"] > section > button:focus-visible {
+  background-color: #e9edf3 !important;
+  color: #252629 !important;
+}
+html.dark .ec-reader-sidebar nav[aria-label="Guide topics"] > section > button:hover,
+html.dark .ec-reader-sidebar nav[aria-label="Guide topics"] > section > button:focus-visible {
+  background-color: #2a2d34 !important;
+  color: #e6e6e6 !important;
+}
+.ec-reader-sidebar nav[aria-label="Guide topics"] [data-guide-id]:not([data-active="true"]):hover,
+.ec-reader-sidebar nav[aria-label="Guide topics"] [data-guide-id]:not([data-active="true"]):focus-within {
+  background-color: #e9edf3 !important;
+  color: #252629 !important;
+}
+html.dark .ec-reader-sidebar nav[aria-label="Guide topics"] [data-guide-id]:not([data-active="true"]):hover,
+html.dark .ec-reader-sidebar nav[aria-label="Guide topics"] [data-guide-id]:not([data-active="true"]):focus-within {
+  background-color: #2a2d34 !important;
+  color: #e6e6e6 !important;
+}
+.ec-reader-sidebar nav[aria-label="Guide topics"] [data-guide-id][data-active="true"],
+.ec-reader-sidebar nav[aria-label="Guide topics"] [data-guide-id][data-active="true"]:hover,
+.ec-reader-sidebar nav[aria-label="Guide topics"] [data-guide-id][data-active="true"]:focus-within {
+  background-color: #dceafa !important;
+  color: #1e4f83 !important;
+}
+html.dark .ec-reader-sidebar nav[aria-label="Guide topics"] [data-guide-id][data-active="true"],
+html.dark .ec-reader-sidebar nav[aria-label="Guide topics"] [data-guide-id][data-active="true"]:hover,
+html.dark .ec-reader-sidebar nav[aria-label="Guide topics"] [data-guide-id][data-active="true"]:focus-within {
+  background-color: #26364a !important;
+  color: #dceaff !important;
+}
+.ec-reader-sidebar nav[aria-label="Guide topics"] [data-guide-id][data-active="true"] > button:first-of-type {
+  color: #1e4f83 !important;
+}
+html.dark .ec-reader-sidebar nav[aria-label="Guide topics"] [data-guide-id][data-active="true"] > button:first-of-type {
+  color: #dceaff !important;
+}
