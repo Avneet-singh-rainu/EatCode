@@ -75,6 +75,12 @@ export const READING_FONTS = [
     font: '"Delius", cursive',
   },
   {
+    key: "itim",
+    label: "Itim",
+    hint: "Soft, playful handwritten style",
+    font: '"Itim", cursive',
+  },
+  {
     key: "nunito",
     label: "Nunito",
     hint: "Soft, rounded and easy to read",
