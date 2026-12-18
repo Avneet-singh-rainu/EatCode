@@ -10,11 +10,11 @@ import remarkColorText from "./remarkColorText.js";
 // stored format on save; untouched Markdown articles keep rendering as
 // Markdown on the reader side.
 const MARK_HEX = {
-  yellow: "#fde68a",
-  green: "#bbf7d0",
-  blue: "#bfdbfe",
-  pink: "#fbcfe8",
-  orange: "#fed7aa",
+  yellow: "#fde047",
+  green: "#86efac",
+  blue: "#93c5fd",
+  pink: "#f9a8d4",
+  orange: "#fdba74",
   red: "#fecaca",
   emerald: "#a7f3d0",
   purple: "#ddd6fe",
