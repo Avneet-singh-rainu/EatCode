@@ -421,12 +421,13 @@ const NOTE_COLORS = [
   { key: "amber", bg: "#fffbeb", border: "#fcd34d", dot: "#d97706" },
   { key: "blue", bg: "#eff6ff", border: "#bfdbfe", dot: "#2563eb" },
   { key: "purple", bg: "#faf5ff", border: "#ddd6fe", dot: "#7c3aed" },
-  { key: "teal", bg: "#f0fdfa", border: "#99f6e4", dot: "#14b8a6" },
 ];
 
 const noteColorFor = (note) => {
   if (note.color) {
-    const found = NOTE_COLORS.find((c) => c.key === note.color);
+    // Keep older saved teal notes visible using the replacement blue color.
+    const colorKey = note.color === "teal" ? "blue" : note.color;
+    const found = NOTE_COLORS.find((c) => c.key === colorKey);
     if (found) return found;
   }
   // Stable colour from the note id so it doesn't jump around on reload.
