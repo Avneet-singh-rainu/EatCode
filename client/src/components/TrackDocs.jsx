@@ -533,10 +533,11 @@ const TrackDocs = ({ groups = [], initialId = null, trackTitle = "", topicCount 
                         <div
                           key={id}
                           data-guide-id={id}
+                          data-active={active ? "true" : undefined}
                           className={`group relative flex min-w-0 items-start rounded-lg transition-colors ${
                             active
-                              ? "bg-[#d9d7d1] dark:bg-[#2b2d33]"
-                              : "bg-transparent hover:bg-[#d9d7d1] dark:bg-transparent dark:hover:bg-[#2b2d33]"
+                              ? "bg-[#dceafa] dark:bg-[#26364a]"
+                              : "bg-transparent hover:bg-[#e9edf3] dark:bg-transparent dark:hover:bg-[#2a2d34]"
                           }`}
                         >
                           {active && (
