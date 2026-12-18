@@ -5032,7 +5032,7 @@ html[data-reading-size="xlarge"] { --ec-reading-scale: 1.25; }
 /* Bold marks inherit the colour set on a surrounding text-style span. */
 .reader-surface .markdown-body strong,
 .tiptap-editor .ProseMirror strong {
-  color: inherit;
+  color: inherit !important;
 }
 
 /* Smaller track identity block in the guide sidebar. */
