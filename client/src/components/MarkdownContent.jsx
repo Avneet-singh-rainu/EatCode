@@ -28,17 +28,19 @@ import {
 } from "../utils/textPosition";
 
 export const HIGHLIGHT_COLORS = [
-  { key: "yellow", label: "Yellow", swatch: "#fde68a" },
-  { key: "green", label: "Green", swatch: "#bbf7d0" },
-  { key: "blue", label: "Blue", swatch: "#bfdbfe" },
-  { key: "pink", label: "Pink", swatch: "#fbcfe8" },
-  { key: "orange", label: "Orange", swatch: "#fed7aa" },
+  { key: "yellow", label: "Yellow", swatch: "#fde047" },
+  { key: "green", label: "Green", swatch: "#86efac" },
+  { key: "blue", label: "Blue", swatch: "#93c5fd" },
+  { key: "pink", label: "Pink", swatch: "#f9a8d4" },
+  { key: "orange", label: "Orange", swatch: "#fdba74" },
+  // Keep legacy colours available for existing saved annotations.
   { key: "purple", label: "Purple", swatch: "#ddd6fe" },
   { key: "teal", label: "Teal", swatch: "#99f6e4" },
   { key: "red", label: "Red", swatch: "#fecaca" },
 ];
 
-const PALETTE_WIDTH = 444;
+const HIGHLIGHT_PALETTE = HIGHLIGHT_COLORS.slice(0, 5);
+const PALETTE_WIDTH = 300;
 
 const headingSlug = (text) =>
   (text || "")
@@ -598,7 +600,7 @@ const NOTE_MARKDOWN_COMPONENTS = {
     <p className="my-1 break-words whitespace-normal">{children}</p>
   ),
   strong: ({ children }) => (
-    <strong className="font-semibold text-slate-900 dark:text-slate-50">
+    <strong className="font-semibold">
       {children}
     </strong>
   ),
@@ -1982,7 +1984,7 @@ const MarkdownContent = ({
           className="font-ios fixed z-[60] flex flex-wrap items-center justify-center gap-1.5 overflow-visible rounded-2xl border border-black/[0.06] bg-white/90 p-2 shadow-[0_12px_40px_rgba(0,0,0,0.16)] backdrop-blur-xl backdrop-saturate-150 dark:border-white/10 dark:bg-slate-800/90 dark:shadow-[0_12px_40px_rgba(0,0,0,0.5)]"
         >
           <div className="flex shrink-0 items-center gap-[3px]">
-            {HIGHLIGHT_COLORS.map((color) => (
+            {HIGHLIGHT_PALETTE.map((color) => (
               <button
                 key={color.key}
                 type="button"
