@@ -38,17 +38,11 @@ const INK_COLORS = [
 ];
 
 const MARK_COLORS = [
-  { key: "yellow", swatch: "#fde68a" },
-  { key: "green", swatch: "#bbf7d0" },
-  { key: "blue", swatch: "#bfdbfe" },
-  { key: "pink", swatch: "#fbcfe8" },
-  { key: "orange", swatch: "#fed7aa" },
-  { key: "red", swatch: "#fecaca" },
-  { key: "emerald", swatch: "#a7f3d0" },
-  { key: "purple", swatch: "#ddd6fe" },
-  { key: "indigo", swatch: "#c7d2fe" },
-  { key: "lime", swatch: "#d9f99d" },
-  { key: "rose", swatch: "#fecdd3" },
+  { key: "yellow", swatch: "#fde047" },
+  { key: "green", swatch: "#86efac" },
+  { key: "blue", swatch: "#93c5fd" },
+  { key: "pink", swatch: "#f9a8d4" },
+  { key: "orange", swatch: "#fdba74" },
 ];
 
 // Shrink raster uploads before they join the article: full-size screenshots make
