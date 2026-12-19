@@ -57,7 +57,7 @@ function serialize(row) {
 router.get("/", async (_req, res) => {
   try {
     const row = await prisma.siteBrandSettings.findUnique({ where: { id: "global" } });
-    res.set("Cache-Control", "public, max-age=30, stale-while-revalidate=60");
+    res.set("Cache-Control", "no-store");
     return res.json({ brand: serialize(row) });
   } catch (error) {
     console.error("Brand settings read failed:", error.message);
