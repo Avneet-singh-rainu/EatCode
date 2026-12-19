@@ -131,7 +131,7 @@ const Navbar = () => {
                 className="h-8 w-auto max-w-[140px] object-contain"
                 onError={(event) => {
                   event.currentTarget.onerror = null;
-                  event.currentTarget.src = "/eatcode-icon.svg";
+                  event.currentTarget.src = "/eatcode-icon.svg?v=2";
                 }}
               />
             </Link>
