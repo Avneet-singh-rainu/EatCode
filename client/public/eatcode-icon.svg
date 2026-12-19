@@ -1,1 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none"><defs><linearGradient id="blue" x1="18" y1="14" x2="108" y2="112" gradientUnits="userSpaceOnUse"><stop stop-color="#45D9F5"/><stop offset=".48" stop-color="#168BFA"/><stop offset="1" stop-color="#5146F5"/></linearGradient></defs><path d="M43 18 17 39v12l26 21" stroke="url(#blue)" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/><path d="m85 18 26 21v12L85 72" stroke="url(#blue)" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/><path d="m70 12-17 68" stroke="url(#blue)" stroke-width="10" stroke-linecap="round"/><path d="M12 82c21 0 40 9 52 25 12-16 31-25 52-25" stroke="url(#blue)" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/><path d="M12 96c21 0 40 7 52 19 12-12 31-19 52-19" stroke="url(#blue)" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" opacity=".9"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+<g fill="none" stroke="#1746B8" stroke-width="43" stroke-linecap="round" stroke-linejoin="round">
+<path d="M150 178 L239 126 Q256 116 273 126 L333 160"/>
+<path d="M150 178 L150 274 Q150 294 169 304 L237 339 Q256 349 275 339 L365 291"/>
+<path d="M202 254 L313 201"/>
+</g></svg>
