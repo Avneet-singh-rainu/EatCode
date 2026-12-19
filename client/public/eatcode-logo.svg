@@ -1,1 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 128" fill="none"><defs><linearGradient id="blue" x1="18" y1="14" x2="108" y2="112" gradientUnits="userSpaceOnUse"><stop stop-color="#45D9F5"/><stop offset=".48" stop-color="#168BFA"/><stop offset="1" stop-color="#5146F5"/></linearGradient></defs><g><path d="M43 18 17 39v12l26 21" stroke="url(#blue)" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/><path d="m85 18 26 21v12L85 72" stroke="url(#blue)" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/><path d="m70 12-17 68" stroke="url(#blue)" stroke-width="10" stroke-linecap="round"/><path d="M12 82c21 0 40 9 52 25 12-16 31-25 52-25" stroke="url(#blue)" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/><path d="M12 96c21 0 40 7 52 19 12-12 31-19 52-19" stroke="url(#blue)" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" opacity=".9"/></g><text x="145" y="82" fill="#258ff5" font-family="Inter,Arial,sans-serif" font-size="54" font-weight="800" letter-spacing="-2">EatCode</text></svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="370" viewBox="0 0 900 370">
+<g fill="none" stroke="#1746B8" stroke-width="30" stroke-linecap="round" stroke-linejoin="round">
+<path d="M330 92 L424 42 Q437 35 450 43 L514 78"/>
+<path d="M330 92 L330 151 Q330 165 343 172 L418 211 Q432 218 446 210 L533 165"/>
+<path d="M387 143 L490 94"/>
+</g>
+<text x="450" y="345" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="104" font-weight="700" letter-spacing="-5" fill="#1746B8">EatCode</text>
+</svg>
