@@ -108,6 +108,17 @@ const Home = () => {
           </div>
 
           <motion.div className="ec-home-hero-art" aria-label="Interactive code preview. Choose a language to change the example." initial={shouldReduceMotion ? false : { opacity: 0, scale: 0.92, rotate: -2 }} animate={{ opacity: 1, scale: 1, rotate: 0 }} transition={{ duration: 0.9, delay: 0.12, ease: [0.22, 1, 0.36, 1] }}>
+            <svg className="ec-home-hero-network" viewBox="0 0 520 360" fill="none" aria-hidden="true">
+              <path className="ec-home-network-path" d="M42 178 132 72l112 82 104-104 118 100M42 178l102 118 100-142 108 102 114-108M132 72l12 224M244 154l104-104M244 154l100 102" stroke="currentColor" strokeWidth="1.2" strokeDasharray="4 8" />
+              <circle cx="42" cy="178" r="7" fill="var(--ec-accent)" />
+              <circle cx="132" cy="72" r="5" fill="var(--ec-surface)" stroke="var(--ec-accent)" strokeWidth="2" />
+              <circle cx="244" cy="154" r="8" fill="var(--ec-surface)" stroke="var(--ec-accent)" strokeWidth="2" />
+              <circle cx="348" cy="50" r="5" fill="var(--ec-surface)" stroke="var(--ec-accent)" strokeWidth="2" />
+              <circle cx="466" cy="150" r="7" fill="var(--ec-accent)" />
+              <circle cx="144" cy="296" r="5" fill="var(--ec-surface)" stroke="var(--ec-accent)" strokeWidth="2" />
+              <circle cx="344" cy="256" r="6" fill="var(--ec-surface)" stroke="var(--ec-accent)" strokeWidth="2" />
+              <circle className="ec-home-network-pulse" cx="244" cy="154" r="19" stroke="var(--ec-accent)" strokeOpacity=".45" />
+            </svg>
             <div className="ec-home-art-orbit ec-home-art-orbit-one" />
             <div className="ec-home-art-orbit ec-home-art-orbit-two" />
             <div className="ec-home-code-window">
