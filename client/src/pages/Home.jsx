@@ -83,20 +83,19 @@ const Home = () => {
           <div className="ec-home-hero-copy">
             <span className="ec-home-kicker">
               <span className="ec-home-kicker-dot" />
-              A better way to learn
+              THE DEVELOPER LEARNING PLATFORM
             </span>
             <h1>
-              Build your skills.
+              Think deeper.
               <br />
-              <span>One problem at a time.</span>
+              <span>Code with confidence.</span>
             </h1>
             <p className="ec-home-intro">
-              Practical programming, data structures and algorithms — explained
-              clearly, then learned by doing.
+              A focused space to understand programming, master data structures and algorithms, and turn knowledge into problem-solving skills.
             </p>
             <div className="ec-home-actions">
               <Link to="/topics" className="ec-home-primary-action">
-                Explore learning paths <span aria-hidden="true">→</span>
+                Explore the platform <span aria-hidden="true">→</span>
               </Link>
               {!uid && (
                 <Link to="/signup" className="ec-home-secondary-action">
@@ -134,7 +133,7 @@ const Home = () => {
         <section className={`ec-home-stats${uid ? " has-progress" : ""}`} aria-label="Learning library statistics">
           <div className="ec-home-stat">
             <span className="ec-home-stat-value">{loading ? <span className="ec-home-stat-skeleton" aria-hidden="true" /> : topics.length}</span>
-            <span className="ec-home-stat-label">Problems & articles</span>
+            <span className="ec-home-stat-label">Learning resources</span>
           </div>
           <div className="ec-home-stat">
             <span className="ec-home-stat-value">{loading ? <span className="ec-home-stat-skeleton" aria-hidden="true" /> : topicCount}</span>
@@ -150,6 +149,13 @@ const Home = () => {
               <span className="ec-home-stat-label">Completed</span>
             </div>
           )}
+        </section>
+
+        <section className="ec-home-tech-strip" aria-label="Technologies covered">
+          <span>BUILD SKILLS ACROSS</span>
+          <div className="ec-home-tech-list">
+            <b>Java</b><i /> <b>Python</b><i /> <b>JavaScript</b><i /> <b>C++</b><i /> <b>SQL</b><i /> <b>Data Structures</b>
+          </div>
         </section>
 
         {!loading && upNext && (
@@ -198,8 +204,8 @@ const Home = () => {
         <section className="ec-home-benefits" aria-labelledby="ec-home-benefits-title">
           <div className="ec-home-benefits-heading">
             <span className="ec-home-section-kicker">A simple learning loop</span>
-            <h2 id="ec-home-benefits-title">Learn it. Solve it. Make progress.</h2>
-            <p>Everything you need to turn a concept into a skill, one step at a time.</p>
+            <h2 id="ec-home-benefits-title">From first principles to real problem-solving.</h2>
+            <p>A connected learning experience built around how developers actually grow.</p>
           </div>
           <div className="ec-home-benefit-grid">
             <article className="ec-home-benefit-card">
@@ -275,7 +281,7 @@ const Home = () => {
         <section className="ec-home-experience" aria-labelledby="ec-home-experience-title">
           <div className="ec-home-experience-heading">
             <span className="ec-home-section-kicker">Learn with intention</span>
-            <h2 id="ec-home-experience-title">A place to understand, practice and remember.</h2>
+            <h2 id="ec-home-experience-title">Build understanding that lasts.</h2>
             <p>Move beyond collecting bookmarks. Build understanding through a repeatable learning routine.</p>
           </div>
           <div className="ec-home-experience-grid">
@@ -300,7 +306,7 @@ const Home = () => {
         <section className="ec-home-study" aria-labelledby="ec-home-study-title">
           <div className="ec-home-study-copy">
             <span className="ec-home-section-kicker">Small steps add up</span>
-            <h2 id="ec-home-study-title">Make consistency your advantage.</h2>
+            <h2 id="ec-home-study-title">Make every session count.</h2>
             <p>You do not need to master everything in one sitting. Choose one topic, give it your attention and return tomorrow for the next step.</p>
             <Link to="/topics" className="ec-home-primary-action">Find your next topic <span aria-hidden="true">→</span></Link>
           </div>
