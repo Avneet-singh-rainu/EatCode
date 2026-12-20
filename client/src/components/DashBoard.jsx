@@ -93,7 +93,7 @@ const UserDashboard = () => {
 
   const topicById = useMemo(() => {
     const m = new Map();
-    for (const t of topicsData) m.set(t._id || t.id, t);
+    for (const t of topicsData) m.set(String(t._id || t.id), t);
     return m;
   }, [topicsData]);
 
@@ -136,22 +136,22 @@ const UserDashboard = () => {
       const d = t.difficulty;
       if (!split[d]) continue;
       split[d].total++;
-      if (completedIds.has(t._id || t.id)) split[d].solved++;
+      if (completedIds.has(String(t._id || t.id))) split[d].solved++;
     }
     return split;
   }, [problemTopics, completedIds]);
 
   const recent = useMemo(() => {
     return [...completed]
-      .filter((item) => topicById.has(item.questionId))
+      .filter((item) => topicById.has(String(item.questionId)))
       .sort((a, b) => new Date(b.completedAt || 0) - new Date(a.completedAt || 0))
       .slice(0, 5)
-      .map((item) => ({ ...item, topic: topicById.get(item.questionId) }));
+      .map((item) => ({ ...item, topic: topicById.get(String(item.questionId)) }));
   }, [completed, topicById]);
 
   const saved = useMemo(() => {
     return (userData?.bookmarks || [])
-      .map((id) => topicById.get(id))
+      .map((id) => topicById.get(String(id)))
       .filter(Boolean)
       .slice(0, 5);
   }, [userData, topicById]);
