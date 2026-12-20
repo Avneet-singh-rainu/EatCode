@@ -5745,3 +5745,250 @@ html[data-reading-size="xlarge"] { --ec-reading-scale: 1.25; }
     transition-duration: 0.01ms !important;
   }
 }
+
+
+/* Editorial homepage layout: replace repeated floating cards with structured rows. */
+.ec-home-benefit-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0;
+  border-top: 1px solid var(--ec-border);
+  border-bottom: 1px solid var(--ec-border);
+}
+
+.ec-home-benefit-card {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-content: start;
+  column-gap: 1.1rem;
+  min-height: 0;
+  padding: 2rem 1.75rem 2.15rem 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent !important;
+  box-shadow: none !important;
+  transform: none !important;
+}
+
+.ec-home-benefit-card + .ec-home-benefit-card {
+  padding-left: 1.75rem;
+  border-left: 1px solid var(--ec-border);
+}
+
+.ec-home-benefit-number {
+  grid-column: 1 / -1;
+  margin-bottom: 1.8rem;
+  color: var(--ec-accent);
+  font-family: "JetBrains Mono", monospace;
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+}
+
+.ec-home-benefit-icon {
+  grid-column: 1;
+  grid-row: 2 / span 2;
+  display: grid;
+  width: 2.65rem;
+  height: 2.65rem;
+  place-items: center;
+  border: 1px solid var(--ec-border);
+  border-radius: 0.8rem;
+  background: var(--ec-surface-raised);
+  color: var(--ec-accent);
+}
+
+.ec-home-benefit-card h3 {
+  grid-column: 2;
+  margin: 0 0 0.45rem;
+  font-size: 1rem;
+  letter-spacing: -0.025em;
+}
+
+.ec-home-benefit-card p {
+  grid-column: 2;
+  max-width: 18rem;
+  margin: 0;
+  font-size: 0.82rem;
+  line-height: 1.75;
+}
+
+.ec-home-track-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0;
+  border-top: 1px solid var(--ec-border);
+}
+
+.ec-home-track-card {
+  display: grid;
+  grid-template-columns: minmax(3rem, 0.12fr) minmax(0, 1fr) auto auto;
+  align-items: center;
+  column-gap: 1.25rem;
+  min-height: 6.25rem;
+  padding: 1rem 0.25rem;
+  border: 0;
+  border-bottom: 1px solid var(--ec-border);
+  border-radius: 0;
+  background: transparent !important;
+  box-shadow: none !important;
+  transform: none !important;
+}
+
+.ec-home-track-card::after {
+  content: none;
+}
+
+.ec-home-track-card:hover {
+  padding-right: 0.75rem;
+  padding-left: 0.75rem;
+  border-color: var(--ec-border);
+  background: var(--ec-surface-raised) !important;
+}
+
+.ec-home-track-card-top {
+  display: contents;
+}
+
+.ec-home-track-card .ec-track-mark {
+  grid-column: 1;
+  grid-row: 1;
+  width: 2.8rem;
+  height: 2.8rem;
+  border-radius: 0.8rem;
+}
+
+.ec-home-track-card h3 {
+  grid-column: 2;
+  grid-row: 1;
+  margin: 0;
+  font-size: 1.02rem;
+  font-weight: 680;
+}
+
+.ec-home-track-card p {
+  grid-column: 3;
+  grid-row: 1;
+  margin: 0;
+  white-space: nowrap;
+  font-size: 0.78rem;
+}
+
+.ec-home-track-arrow {
+  grid-column: 4;
+  grid-row: 1;
+  display: grid;
+  width: 2.25rem;
+  height: 2.25rem;
+  place-items: center;
+  border: 1px solid var(--ec-border);
+  border-radius: 50%;
+  color: var(--ec-text-secondary);
+  transition: color 160ms ease, background 160ms ease, border-color 160ms ease, transform 160ms ease;
+}
+
+.ec-home-track-card:hover .ec-home-track-arrow {
+  border-color: var(--ec-accent);
+  background: var(--ec-accent);
+  color: white;
+  transform: translate(2px, -2px);
+}
+
+.ec-home-experience-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 2rem;
+  counter-reset: none;
+}
+
+.ec-home-experience-card {
+  min-height: 0;
+  padding: 1.35rem 0 0;
+  border: 0;
+  border-top: 1px solid var(--ec-border);
+  border-radius: 0;
+  background: transparent !important;
+  box-shadow: none !important;
+  transform: none !important;
+}
+
+.ec-home-experience-card::after {
+  content: none;
+}
+
+.ec-home-experience-index {
+  color: var(--ec-accent);
+  font-family: "JetBrains Mono", monospace;
+  font-size: 0.7rem;
+  letter-spacing: 0.08em;
+}
+
+.ec-home-experience-card h3 {
+  margin-top: 2.1rem;
+  font-size: 1.12rem;
+  letter-spacing: -0.035em;
+}
+
+.ec-home-experience-card p {
+  margin-top: 0.7rem;
+  font-size: 0.84rem;
+  line-height: 1.8;
+}
+
+.ec-home-study {
+  border: 1px solid var(--ec-border);
+  border-radius: 1.25rem;
+  box-shadow: none;
+}
+
+@media (max-width: 760px) {
+  .ec-home-benefit-grid,
+  .ec-home-experience-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .ec-home-benefit-card,
+  .ec-home-benefit-card + .ec-home-benefit-card {
+    padding: 1.35rem 0;
+    border-left: 0;
+    border-bottom: 1px solid var(--ec-border);
+  }
+
+  .ec-home-benefit-number {
+    margin-bottom: 1rem;
+  }
+
+  .ec-home-track-card {
+    grid-template-columns: 2.8rem minmax(0, 1fr) auto;
+    column-gap: 0.85rem;
+  }
+
+  .ec-home-track-card p {
+    grid-column: 2;
+    grid-row: 2;
+    margin-top: 0.3rem;
+  }
+
+  .ec-home-track-arrow {
+    grid-column: 3;
+    grid-row: 1 / span 2;
+  }
+
+  .ec-home-experience-grid {
+    gap: 1.25rem;
+  }
+
+  .ec-home-experience-card {
+    padding-top: 1rem;
+  }
+
+  .ec-home-experience-card h3 {
+    margin-top: 1rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ec-home-track-arrow {
+    transition-duration: 0.01ms !important;
+  }
+}
