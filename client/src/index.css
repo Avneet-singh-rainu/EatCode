@@ -7372,3 +7372,75 @@ html[data-reading-size="xlarge"] { --ec-reading-scale: 1.25; }
     margin-top: 2.5rem;
   }
 }
+
+
+/* Final learning-step layout correction: compact label rhythm and a stable card row. */
+.ec-home-page .ec-home-experience-grid {
+  align-items: stretch;
+  grid-auto-rows: 1fr;
+  column-gap: clamp(1.5rem, 3vw, 2.75rem);
+  row-gap: 1rem;
+  margin-top: 1.75rem;
+}
+
+.ec-home-page .ec-home-experience-card,
+.ec-home-page .ec-home-experience-card:hover,
+.ec-home-page .ec-home-experience-card:focus-within {
+  display: flex;
+  flex-direction: column;
+  align-self: stretch;
+  min-height: 11rem;
+  height: 100%;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 1.15rem 1rem;
+  border: 0;
+  border-radius: .75rem;
+  background: transparent;
+  box-shadow: none;
+  transform: none;
+  transition: none;
+}
+
+.ec-home-page .ec-home-experience-index {
+  display: block;
+  margin: 0 0 .8rem;
+  line-height: 1.2;
+}
+
+.ec-home-page .ec-home-experience-card h3 {
+  margin: 0 0 .55rem;
+}
+
+.ec-home-page .ec-home-experience-card p {
+  margin: 0;
+}
+
+.ec-home-page .ec-home-study {
+  margin-top: 2rem;
+}
+
+.ec-home-page .ec-home-faq {
+  margin-top: 2.75rem;
+}
+
+@media (max-width: 680px) {
+  .ec-home-page .ec-home-experience-grid {
+    grid-auto-rows: auto;
+    row-gap: .5rem;
+    margin-top: 1.25rem;
+  }
+
+  .ec-home-page .ec-home-experience-card,
+  .ec-home-page .ec-home-experience-card:hover,
+  .ec-home-page .ec-home-experience-card:focus-within {
+    min-height: 0;
+    height: auto;
+    padding: 1rem .75rem;
+  }
+
+  .ec-home-page .ec-home-study,
+  .ec-home-page .ec-home-faq {
+    margin-top: 2rem;
+  }
+}
