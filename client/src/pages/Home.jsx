@@ -98,40 +98,6 @@ const Home = () => {
           </div>
 
           <div className="ec-home-hero-art" aria-hidden="true">
-            <svg className="ec-home-hero-visual" viewBox="0 0 620 500" fill="none">
-              <defs>
-                <linearGradient id="ecHeroLine" x1="80" y1="60" x2="520" y2="430" gradientUnits="userSpaceOnUse">
-                  <stop stopColor="#F59E0B" />
-                  <stop offset=".52" stopColor="#EF6B42" />
-                  <stop offset="1" stopColor="#8B5CF6" />
-                </linearGradient>
-                <radialGradient id="ecHeroGlow">
-                  <stop stopColor="#3B82F6" stopOpacity=".24" />
-                  <stop offset="1" stopColor="#3B82F6" stopOpacity="0" />
-                </radialGradient>
-              </defs>
-              <circle cx="330" cy="245" r="220" fill="url(#ecHeroGlow)" />
-              <path d="M70 350C145 350 145 155 230 155S315 345 390 345 470 130 550 130" stroke="url(#ecHeroLine)" strokeWidth="2" strokeDasharray="5 9" opacity=".65" />
-              <path d="M70 390H550M90 90V410" stroke="currentColor" strokeOpacity=".12" strokeDasharray="3 8" />
-              {[ [145,350], [230,155], [390,345], [550,130] ].map(([cx, cy], index) => (
-                <g key={index}>
-                  <circle cx={cx} cy={cy} r="13" fill="url(#ecHeroLine)" opacity=".16" />
-                  <circle cx={cx} cy={cy} r="4" fill="url(#ecHeroLine)" />
-                </g>
-              ))}
-              <g className="ec-home-visual-node" transform="translate(390 55)">
-                <rect width="142" height="58" rx="12" fill="var(--ec-surface)" stroke="currentColor" strokeOpacity=".12" />
-                <circle cx="22" cy="29" r="7" fill="#22C55E" fillOpacity=".18" />
-                <path d="m19 29 2 2 4-5" stroke="#22C55E" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
-                <text x="38" y="25" fill="currentColor" fontSize="10" fontWeight="700">TESTS PASSED</text>
-                <text x="38" y="39" fill="currentColor" opacity=".55" fontSize="9">All cases accepted</text>
-              </g>
-              <g className="ec-home-visual-node ec-home-visual-node-two" transform="translate(25 105)">
-                <rect width="116" height="54" rx="11" fill="var(--ec-surface)" stroke="currentColor" strokeOpacity=".12" />
-                <text x="14" y="22" fill="currentColor" opacity=".55" fontSize="9">TIME COMPLEXITY</text>
-                <text x="14" y="40" fill="#F59E0B" fontSize="15" fontWeight="700">O(log n)</text>
-              </g>
-            </svg>
             <div className="ec-home-art-orbit ec-home-art-orbit-one" />
             <div className="ec-home-art-orbit ec-home-art-orbit-two" />
             <div className="ec-home-code-window">
@@ -237,26 +203,17 @@ const Home = () => {
           <div className="ec-home-benefit-grid">
             <article className="ec-home-benefit-card">
               <span className="ec-home-benefit-number">01 / LEARN</span>
-              <span className="ec-home-benefit-icon" aria-hidden="true">
-                <svg viewBox="0 0 32 32" fill="none"><path d="M7 6.5A3.5 3.5 0 0 1 10.5 3H26v22H10.5A3.5 3.5 0 0 0 7 28.5v-22Z" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round"/><path d="M7 7h15M12 10.5h9M12 14.5h7M7 25a3.5 3.5 0 0 1 3.5-3.5H26" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"/></svg>
-              </span>
-              <h3>Understand the fundamentals</h3>
+<h3>Understand the fundamentals</h3>
               <p>Explore focused articles that make complex programming concepts easier to understand.</p>
             </article>
             <article className="ec-home-benefit-card">
               <span className="ec-home-benefit-number">02 / SOLVE</span>
-              <span className="ec-home-benefit-icon" aria-hidden="true">
-                <svg viewBox="0 0 32 32" fill="none"><rect x="3.5" y="5" width="25" height="22" rx="4" stroke="currentColor" strokeWidth="1.8"/><path d="m10 13 3 3-3 3M16 20h6" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"/><path d="M4 10h24" stroke="currentColor" strokeWidth="1.8"/></svg>
-              </span>
-              <h3>Put knowledge to work</h3>
+<h3>Put knowledge to work</h3>
               <p>Apply what you know to programming challenges that test and strengthen your understanding.</p>
             </article>
             <article className="ec-home-benefit-card">
               <span className="ec-home-benefit-number">03 / GROW</span>
-              <span className="ec-home-benefit-icon" aria-hidden="true">
-                <svg viewBox="0 0 32 32" fill="none"><path d="M5 25V7M5 25h23" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"/><path d="m9 20 5-6 4 3 8-9" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/><path d="M21 8h5v5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/></svg>
-              </span>
-              <h3>Build lasting progress</h3>
+<h3>Build lasting progress</h3>
               <p>See what you have completed, find what to learn next, and pick up where you left off.</p>
             </article>
           </div>
