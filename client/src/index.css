@@ -8265,3 +8265,74 @@ html[data-reading-size="xlarge"] { --ec-reading-scale: 1.25; }
 @media (prefers-reduced-motion: reduce) {
   .ec-explore-row, .ec-explore-row-arrow { transition: none; }
 }
+
+
+/* Explore loading state: skeleton rows mirror the catalogue instead of the retired card grid. */
+.ec-explore-list-skeleton {
+  border-top: 1px solid var(--ec-border);
+}
+.ec-explore-skeleton-row {
+  display: grid;
+  grid-template-columns: 2.5rem minmax(14rem, 1.5fr) minmax(13rem, 1fr);
+  align-items: center;
+  gap: 1.25rem;
+  min-height: 6.15rem;
+  border-bottom: 1px solid var(--ec-border);
+  padding: .9rem .8rem;
+}
+.ec-explore-skeleton-index,
+.ec-explore-skeleton-main i,
+.ec-explore-skeleton-metrics i {
+  display: block;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--ec-text-muted) 16%, var(--ec-surface));
+  animation: ec-explore-skeleton-pulse 1.35s ease-in-out infinite;
+}
+.ec-explore-skeleton-index {
+  width: 1.25rem;
+  height: .65rem;
+}
+.ec-explore-skeleton-main {
+  display: grid;
+  gap: .65rem;
+}
+.ec-explore-skeleton-main i:first-child {
+  width: min(13rem, 70%);
+  height: .9rem;
+}
+.ec-explore-skeleton-main i:last-child {
+  width: min(21rem, 95%);
+  height: .55rem;
+  opacity: .7;
+}
+.ec-explore-skeleton-metrics {
+  display: flex;
+  gap: .75rem;
+}
+.ec-explore-skeleton-metrics i {
+  width: 3.8rem;
+  height: .65rem;
+  opacity: .75;
+}
+@keyframes ec-explore-skeleton-pulse {
+  0%, 100% { opacity: .48; }
+  50% { opacity: 1; }
+}
+@media (max-width: 680px) {
+  .ec-explore-skeleton-row {
+    grid-template-columns: 1.8rem minmax(0, 1fr);
+    min-height: 5.5rem;
+    gap: .65rem;
+    padding: .85rem .35rem;
+  }
+  .ec-explore-skeleton-metrics {
+    grid-column: 2;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ec-explore-skeleton-index,
+  .ec-explore-skeleton-main i,
+  .ec-explore-skeleton-metrics i {
+    animation: none;
+  }
+}
