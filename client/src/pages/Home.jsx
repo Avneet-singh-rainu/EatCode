@@ -287,13 +287,39 @@ const Home = () => {
             <span className="ec-home-section-kicker">Learn with intention</span>
             <h2 id="ec-home-experience-title">Build understanding that lasts.</h2>
             <p>Move beyond collecting bookmarks. Build understanding through a repeatable learning routine.</p>
-            <svg className="ec-home-experience-art" viewBox="0 0 260 76" fill="none" aria-hidden="true">
-              <path className="ec-home-experience-art-line" d="M5 52C43 52 42 18 82 18S121 58 160 58 207 25 255 25" stroke="currentColor" strokeWidth="1.5" strokeDasharray="4 6" />
-              <circle cx="82" cy="18" r="5" fill="var(--ec-accent)" />
-              <circle cx="160" cy="58" r="5" fill="var(--ec-accent)" />
-              <circle cx="255" cy="25" r="5" fill="var(--ec-accent)" />
-              <circle className="ec-home-experience-art-pulse" cx="82" cy="18" r="11" stroke="var(--ec-accent)" />
+
+          </div>
+          <div className="ec-home-learning-visual" aria-label="An animated illustration of the learning cycle: read, apply, and revisit">
+            <svg className="ec-home-learning-visual-canvas" viewBox="0 0 1000 270" fill="none" aria-hidden="true">
+              <defs>
+                <linearGradient id="ec-learning-flow" x1="90" y1="135" x2="910" y2="135" gradientUnits="userSpaceOnUse">
+                  <stop stopColor="var(--ec-accent)" stopOpacity=".12" />
+                  <stop offset=".5" stopColor="var(--ec-accent)" />
+                  <stop offset="1" stopColor="var(--ec-accent)" stopOpacity=".12" />
+                </linearGradient>
+                <radialGradient id="ec-learning-glow">
+                  <stop stopColor="var(--ec-accent)" stopOpacity=".24" />
+                  <stop offset="1" stopColor="var(--ec-accent)" stopOpacity="0" />
+                </radialGradient>
+              </defs>
+              <ellipse cx="500" cy="135" rx="390" ry="92" stroke="var(--ec-accent)" strokeOpacity=".12" strokeDasharray="3 10" />
+              <path className="ec-home-learning-flow" d="M105 145C205 25 330 25 500 135S795 245 895 125" stroke="url(#ec-learning-flow)" strokeWidth="3" strokeLinecap="round" />
+              <path className="ec-home-learning-flow ec-home-learning-flow-secondary" d="M105 145C205 265 330 245 500 135S795 25 895 125" stroke="var(--ec-accent)" strokeOpacity=".25" strokeWidth="1.5" strokeDasharray="5 9" />
+              <circle cx="500" cy="135" r="100" fill="url(#ec-learning-glow)" />
+              <circle className="ec-home-learning-orbit" cx="500" cy="135" r="70" stroke="var(--ec-accent)" strokeOpacity=".2" strokeDasharray="2 8" />
+              <circle className="ec-home-learning-orbit-dot" cx="500" cy="65" r="5" fill="var(--ec-accent)" />
+              <circle className="ec-home-learning-particle" cx="300" cy="73" r="4" fill="var(--ec-accent)" />
+              <circle className="ec-home-learning-particle ec-home-learning-particle-two" cx="710" cy="204" r="3" fill="var(--ec-accent)" />
+              <circle className="ec-home-learning-particle ec-home-learning-particle-three" cx="825" cy="72" r="3" fill="var(--ec-accent)" />
+              <circle cx="105" cy="145" r="17" fill="var(--ec-surface)" stroke="var(--ec-accent)" strokeWidth="2" />
+              <circle cx="500" cy="135" r="22" fill="var(--ec-surface)" stroke="var(--ec-accent)" strokeWidth="2" />
+              <circle cx="895" cy="125" r="17" fill="var(--ec-surface)" stroke="var(--ec-accent)" strokeWidth="2" />
+              <path d="m97 145 6 6 11-13M490 135l7 7 14-16M887 125l6 6 11-13" stroke="var(--ec-accent)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
             </svg>
+            <div className="ec-home-learning-node ec-home-learning-node-read"><span>01</span><strong>Read</strong><small>Build the mental model</small></div>
+            <div className="ec-home-learning-node ec-home-learning-node-apply"><span>02</span><strong>Apply</strong><small>Turn ideas into skills</small></div>
+            <div className="ec-home-learning-node ec-home-learning-node-revisit"><span>03</span><strong>Revisit</strong><small>Make knowledge stick</small></div>
+            <div className="ec-home-learning-core"><span className="ec-home-learning-core-mark">∿</span><strong>Learn. Practice. Grow.</strong><small>Progress is a cycle.</small></div>
           </div>
           <div className="ec-home-experience-grid">
             <article className="ec-home-experience-card">
