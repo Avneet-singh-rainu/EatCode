@@ -7006,3 +7006,32 @@ html[data-reading-size="xlarge"] { --ec-reading-scale: 1.25; }
 .ec-home-page .ec-home-learning-core small {
   text-align: center;
 }
+
+
+/* Make the centre label an opaque foreground layer above the SVG check paths. */
+.ec-home-page .ec-home-learning-visual-canvas {
+  z-index: 0;
+  pointer-events: none;
+}
+
+.ec-home-page .ec-home-learning-core {
+  z-index: 5;
+  isolation: isolate;
+  padding: 1.15rem 1.4rem;
+  background: var(--ec-surface);
+  opacity: 1;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  box-shadow:
+    0 0 0 8px color-mix(in srgb, var(--ec-surface) 72%, transparent),
+    0 14px 36px color-mix(in srgb, #000 16%, transparent);
+}
+
+.ec-home-page .ec-home-learning-core strong,
+.ec-home-page .ec-home-learning-core small {
+  position: relative;
+  z-index: 1;
+  opacity: 1;
+  mix-blend-mode: normal;
+  text-shadow: none;
+}
