@@ -5513,3 +5513,187 @@ html[data-reading-size="xlarge"] { --ec-reading-scale: 1.25; }
 .dark .ec-navbar-brand-logo-default {
   filter: brightness(0) invert(1);
 }
+
+
+/* Homepage spacing and visual rhythm refinement. */
+.ec-home-page .ec-home-benefits {
+  margin-block: clamp(4.5rem, 8vw, 7rem);
+  padding: 0;
+}
+
+.ec-home-page .ec-home-benefits-heading {
+  gap: 1.1rem;
+  margin-bottom: clamp(2.5rem, 5vw, 4rem);
+}
+
+.ec-home-page .ec-home-benefits-heading h2 {
+  line-height: 1.08;
+}
+
+.ec-home-page .ec-home-benefit-grid {
+  gap: clamp(1.25rem, 2.5vw, 2rem);
+}
+
+.ec-home-page .ec-home-benefit-card,
+.ec-home-page .ec-home-benefit-card + .ec-home-benefit-card,
+.ec-home-page .ec-home-benefit-card:hover,
+.ec-home-page .ec-home-benefit-card + .ec-home-benefit-card:hover {
+  padding: clamp(1.4rem, 2.4vw, 2rem);
+  border: 0;
+  border-radius: 1.1rem;
+  background: var(--ec-surface-muted);
+  box-shadow: none;
+  transition: background-color 180ms ease, transform 180ms ease;
+}
+
+.ec-home-page .ec-home-benefit-card:hover,
+.ec-home-page .ec-home-benefit-card + .ec-home-benefit-card:hover {
+  background: var(--ec-surface);
+  transform: translateY(-3px);
+}
+
+.ec-home-page .ec-home-benefit-number {
+  margin-bottom: 1.5rem;
+  font-size: 0.68rem;
+}
+
+.ec-home-page .ec-home-benefit-card h3 {
+  max-width: 18rem;
+  margin-bottom: 0.8rem;
+  font-size: clamp(1.1rem, 1.6vw, 1.3rem);
+  line-height: 1.3;
+}
+
+.ec-home-page .ec-home-benefit-card p {
+  max-width: 25rem;
+  font-size: 0.9rem;
+  line-height: 1.8;
+}
+
+.ec-home-page .ec-home-paths {
+  margin-top: clamp(4.5rem, 8vw, 7rem);
+  padding: 0;
+  border: 0;
+}
+
+.ec-home-page .ec-home-section-header {
+  align-items: flex-end;
+  gap: 2rem;
+  margin-bottom: clamp(1.75rem, 3vw, 2.5rem);
+}
+
+.ec-home-page .ec-home-section-header h2 {
+  margin-top: 0.8rem;
+  font-size: clamp(2rem, 4vw, 3rem);
+  line-height: 1.08;
+}
+
+.ec-home-page .ec-home-section-header p {
+  max-width: 38rem;
+  margin-top: 0.8rem;
+  font-size: 0.95rem;
+  line-height: 1.7;
+}
+
+.ec-home-page .ec-home-view-all {
+  padding: 0.8rem 0;
+  font-size: 0.88rem;
+}
+
+.ec-home-page .ec-home-track-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(1rem, 2vw, 1.5rem);
+}
+
+.ec-home-page .ec-home-track-card {
+  display: flex;
+  min-height: 12rem;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 1.5rem;
+  border: 0;
+  border-radius: 1.1rem;
+  background: var(--ec-surface-muted);
+  box-shadow: none;
+  transition: background-color 180ms ease, transform 180ms ease;
+}
+
+.ec-home-page .ec-home-track-card:hover {
+  border: 0;
+  background: var(--ec-surface);
+  box-shadow: none;
+  transform: translateY(-3px);
+}
+
+.ec-home-page .ec-home-track-card-top {
+  margin-bottom: 1.8rem;
+}
+
+.ec-home-page .ec-home-track-card .ec-track-mark {
+  width: 2.8rem;
+  height: 2.8rem;
+  border: 0 !important;
+  border-radius: 0.85rem;
+  background: var(--ec-accent-soft) !important;
+  color: var(--ec-accent) !important;
+}
+
+.ec-home-page .ec-home-track-card h3 {
+  margin: 0 0 0.55rem;
+  font-size: 1.2rem;
+  letter-spacing: -0.035em;
+}
+
+.ec-home-page .ec-home-track-card p {
+  gap: 0.5rem;
+  font-size: 0.78rem;
+}
+
+.ec-home-page .ec-home-track-arrow {
+  font-size: 1.25rem;
+}
+
+.ec-home-page .ec-home-experience {
+  margin-top: clamp(4.5rem, 8vw, 7rem);
+}
+
+@media (max-width: 900px) {
+  .ec-home-page .ec-home-track-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 680px) {
+  .ec-home-page .ec-home-benefits {
+    margin-block: 3.5rem;
+  }
+
+  .ec-home-page .ec-home-benefit-grid {
+    grid-template-columns: 1fr;
+    gap: 1rem;
+  }
+
+  .ec-home-page .ec-home-benefit-card,
+  .ec-home-page .ec-home-benefit-card + .ec-home-benefit-card {
+    padding: 1.4rem;
+  }
+
+  .ec-home-page .ec-home-paths {
+    margin-top: 3.5rem;
+  }
+
+  .ec-home-page .ec-home-section-header {
+    align-items: flex-start;
+    gap: 1rem;
+  }
+
+  .ec-home-page .ec-home-track-grid {
+    grid-template-columns: 1fr;
+    gap: 0.9rem;
+  }
+
+  .ec-home-page .ec-home-track-card {
+    min-height: 10.5rem;
+    padding: 1.35rem;
+  }
+}
