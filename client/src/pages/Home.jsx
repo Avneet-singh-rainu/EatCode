@@ -1,5 +1,7 @@
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import { motion, useReducedMotion } from "framer-motion";
+import { gsap } from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { Link, useNavigate } from "react-router-dom";
 import { fetchTopicSummaries, fetchTracks } from "../utils/api";
 import fetchUserByid from "../utils/fetchUserById";
@@ -32,6 +34,7 @@ const Home = () => {
   const [completedIds, setCompletedIds] = useState(new Set());
   const [loading, setLoading] = useState(true);
   const [demoLanguage, setDemoLanguage] = useState("Java");
+  const homeRef = useRef(null);
   const shouldReduceMotion = useReducedMotion();
   const navigate = useNavigate();
   const stored = getStoredUser();
@@ -57,6 +60,86 @@ const Home = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [uid]);
 
+  useEffect(() => {
+    if (!homeRef.current || shouldReduceMotion) return undefined;
+
+    gsap.registerPlugin(ScrollTrigger);
+    const ctx = gsap.context(() => {
+      const revealGroups = [
+        [".ec-home-stats .ec-home-stat", ".ec-home-stats"],
+        [".ec-home-benefits-heading > *", ".ec-home-benefits"],
+        [".ec-home-benefit-card", ".ec-home-benefit-grid"],
+        [".ec-home-paths-heading > *", ".ec-home-paths"],
+        [".ec-home-track-link", ".ec-home-track-grid"],
+        [".ec-home-experience-heading > *", ".ec-home-experience"],
+        [".ec-home-learning-node", ".ec-home-learning-visual"],
+        [".ec-home-study-copy > *", ".ec-home-study"],
+        [".ec-home-study-list > div", ".ec-home-study-list"],
+        [".ec-home-faq-heading > *", ".ec-home-faq"],
+        [".ec-home-faq-list details", ".ec-home-faq-list"],
+      ];
+
+      revealGroups.forEach(([items, trigger]) => {
+        const elements = gsap.utils.toArray(items);
+        if (!elements.length) return;
+
+        gsap.fromTo(
+          elements,
+          { autoAlpha: 0, y: 42 },
+          {
+            autoAlpha: 1,
+            y: 0,
+            ease: "none",
+            stagger: 0.12,
+            scrollTrigger: {
+              trigger,
+              start: "top 82%",
+              end: "top 38%",
+              scrub: 0.7,
+              invalidateOnRefresh: true,
+            },
+          }
+        );
+      });
+
+      const heroArt = homeRef.current.querySelector(".ec-home-hero-art");
+      if (heroArt) {
+        gsap.to(heroArt, {
+          yPercent: 16,
+          rotate: 2,
+          ease: "none",
+          scrollTrigger: {
+            trigger: ".ec-home-hero",
+            start: "top top",
+            end: "bottom top",
+            scrub: 0.8,
+          },
+        });
+      }
+
+      const learningVisual = homeRef.current.querySelector(".ec-home-learning-visual-canvas");
+      if (learningVisual) {
+        gsap.fromTo(
+          learningVisual,
+          { scale: 0.9, rotate: -2 },
+          {
+            scale: 1.04,
+            rotate: 1,
+            ease: "none",
+            scrollTrigger: {
+              trigger: ".ec-home-learning-visual",
+              start: "top bottom",
+              end: "bottom top",
+              scrub: 1,
+            },
+          }
+        );
+      }
+    }, homeRef);
+
+    return () => ctx.revert();
+  }, [shouldReduceMotion]);
+
   const topicCount = useMemo(() => {
     return new Set(topics.map((t) => (t.name || "Misc").trim())).size;
   }, [topics]);
@@ -79,7 +162,7 @@ const Home = () => {
   };
 
   return (
-    <main className="ec-home-page">
+    <main ref={homeRef} className="ec-home-page">
       <div className="ec-home-container">
         <motion.section className="ec-home-hero" initial={shouldReduceMotion ? false : { opacity: 0, y: 18 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}>
           <div className="ec-home-hero-copy">
