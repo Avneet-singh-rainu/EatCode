@@ -5509,6 +5509,10 @@ html[data-reading-size="xlarge"] { --ec-reading-scale: 1.25; }
   }
 }
 
+/* Keep the default EatCode mark visible against the dark navbar. */
+.dark .ec-navbar-brand-logo-default {
+  filter: brightness(0) invert(1);
+}
 
 
 /* Homepage spacing and visual rhythm refinement. */
@@ -8354,6 +8358,7 @@ html[data-reading-size="xlarge"] { --ec-reading-scale: 1.25; }
 
 
 /* Hero preview tabs sit inside the always-dark code panel, in either theme. */
+/* Keep the hero language tabs visually integrated with the dark code panel. */
 .ec-home-page .ec-home-code-language-tabs {
   background: #171a23;
 }
