@@ -8338,3 +8338,16 @@ html[data-reading-size="xlarge"] { --ec-reading-scale: 1.25; }
 .dark .ec-navbar-brand-logo-default {
   filter: brightness(0) saturate(100%) invert(65%) sepia(48%) saturate(2500%) hue-rotate(185deg) brightness(105%) contrast(105%);
 }
+
+
+/* Keep the hero language tabs visually integrated with the dark code window. */
+.dark .ec-home-page .ec-home-code-language-tabs {
+  background: #202430;
+}
+.dark .ec-home-page .ec-home-code-language-tabs button {
+  color: #aeb6c6;
+}
+.dark .ec-home-page .ec-home-code-language-tabs button:hover,
+.dark .ec-home-page .ec-home-code-language-tabs button.active {
+  color: var(--ec-accent);
+}
