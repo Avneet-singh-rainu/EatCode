@@ -191,36 +191,31 @@ const Topics = () => {
               <button type="button" onClick={() => { setQuery(""); setFilter("all"); }}>Clear filters</button>
             </div>
           ) : (
-            <div className="ec-topics-grid">
+            <div className="ec-explore-list" role="list">
               {filteredTracks.map((track, index) => (
-                <Link key={track.slug || track.name} to={"/topics/" + track.slug} className="ec-topics-card">
-                  <div className="ec-topics-card-top">
-                    <span className="ec-topics-track-mark">{getInitials(track.name)}</span>
-                    <span className="ec-topics-card-index">{String(index + 1).padStart(2, "0")}</span>
-                    <span className="ec-topics-card-arrow" aria-hidden="true">↗</span>
-                  </div>
-                  <h3>{track.name}</h3>
-                  <p className="ec-topics-card-summary">
-                    {track.problems > 0 && track.articles > 0 ? "Learn the concepts and reinforce them with practice." : track.articles > 0 ? "Build understanding with structured guides and explanations." : "Strengthen your problem-solving skills through practice."}
-                  </p>
-                  <div className="ec-topics-card-meta">
-                    <span>{track.topics} topics</span><span>{track.problems} problems</span>
-                    {track.articles > 0 && <span>{track.articles} guides</span>}
-                  </div>
+                <Link key={track.slug || track.name} to={"/topics/" + track.slug} className="ec-explore-row" role="listitem">
+                  <span className="ec-explore-row-index">{String(index + 1).padStart(2, "0")}</span>
+                  <span className="ec-explore-row-main">
+                    <strong>{track.name}</strong>
+                    <span>{track.problems > 0 && track.articles > 0 ? "Concepts, guides and hands-on problem solving" : track.articles > 0 ? "Structured guides and explanations" : "Build problem-solving skills through practice"}</span>
+                  </span>
+                  <span className="ec-explore-row-metrics">
+                    <span><strong>{track.topics}</strong> topics</span>
+                    <span><strong>{track.problems}</strong> problems</span>
+                    {track.articles > 0 && <span><strong>{track.articles}</strong> guides</span>}
+                  </span>
                   {(track.easy + track.medium + track.hard) > 0 && (
-                    <div className="ec-topics-difficulty" aria-label={"Difficulty: " + track.easy + " easy, " + track.medium + " medium, " + track.hard + " hard"}>
-                      <span className="easy">Easy <b>{track.easy}</b></span>
-                      <span className="medium">Medium <b>{track.medium}</b></span>
-                      <span className="hard">Hard <b>{track.hard}</b></span>
-                    </div>
+                    <span className="ec-explore-row-difficulty" aria-label={track.easy + " easy, " + track.medium + " medium, " + track.hard + " hard"}>
+                      <i className="easy">{track.easy}E</i><i className="medium">{track.medium}M</i><i className="hard">{track.hard}H</i>
+                    </span>
                   )}
                   {uid && track.problems > 0 && (
-                    <div className="ec-topics-progress">
-                      <div><span>Your progress</span><strong>{track.progress}%</strong></div>
-                      <div className="ec-topics-progress-track"><span style={{ width: track.progress + "%" }} /></div>
-                    </div>
+                    <span className="ec-explore-row-progress" aria-label={track.progress + "% completed"}>
+                      <span><i style={{ width: track.progress + "%" }} /></span>
+                      <strong>{track.progress}%</strong>
+                    </span>
                   )}
-                  <div className="ec-topics-card-footer"><span>Explore path</span><span aria-hidden="true">→</span></div>
+                  <span className="ec-explore-row-arrow" aria-hidden="true">↗</span>
                 </Link>
               ))}
             </div>
