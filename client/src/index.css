@@ -1,4 +1,4 @@
-@tailwind base;
+﻿@tailwind base;
 @tailwind components;
 @tailwind utilities;
 
@@ -206,7 +206,7 @@ body {
   line-height: 1.55;
 }
 
-/* iOS-style minimal scrollbars — thin, subtle, auto-hiding */
+/* iOS-style minimal scrollbars â€” thin, subtle, auto-hiding */
 * {
   scrollbar-width: thin;
   scrollbar-color: rgba(0, 0, 0, 0.2) transparent;
@@ -274,7 +274,7 @@ body {
 }
 
 /* ---------------------------------------------------------------------------
-   Reader appearance preferences (Settings → Reading / Behaviour)
+   Reader appearance preferences (Settings â†’ Reading / Behaviour)
    Values live as attributes on <html>; ArticleView marks its body with
    .reader-surface so the measure never narrows the problem panel in CodeEditor.
    --------------------------------------------------------------------------- */
@@ -633,7 +633,7 @@ body {
 .dark .markdown-body .ink-rose { color: #fb7185; }
 
 /* ------------------------------------------------------------------ */
-/* New notes UI — colourful pastel cards (sticky-note style)           */
+/* New notes UI â€” colourful pastel cards (sticky-note style)           */
 /* ------------------------------------------------------------------ */
 
 [data-note-card] {
@@ -672,7 +672,7 @@ body {
   font-feature-settings: "liga" 0;
 }
 
-/* Colour swatches — applied inline via style, mirrored here for dark mode */
+/* Colour swatches â€” applied inline via style, mirrored here for dark mode */
 .note-dot-mint { --note-dot: #10b981; }
 .note-dot-pink { --note-dot: #db2777; }
 .note-dot-amber { --note-dot: #d97706; }
@@ -2044,7 +2044,7 @@ body {
   color: var(--ec-text-muted);
 }
 .ec-article-tags span + span::before {
-  content: "·";
+  content: "Â·";
   margin-right: 0.5rem;
   color: var(--ec-border-strong);
 }
@@ -5062,7 +5062,7 @@ html[data-reading-size="xlarge"] { --ec-reading-scale: 1.25; }
 }
 
 
-/* EatCode homepage — JetBrains-inspired editorial product experience. */
+/* EatCode homepage â€” JetBrains-inspired editorial product experience. */
 .ec-home-page {
   background: var(--ec-bg);
   overflow: hidden;
@@ -5407,4 +5407,71 @@ html[data-reading-size="xlarge"] { --ec-reading-scale: 1.25; }
   .ec-home-track-card:nth-child(even):hover { padding-left: .5rem; }
   .ec-home-faq { grid-template-columns: 1fr; gap: 1.5rem; }
   .ec-home-study { padding: 1.5rem; }
+}
+
+/* Learning loop: open editorial layout without card borders or dividers. */
+.ec-home-page .ec-home-benefits-heading {
+  max-width: 54rem;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+  margin-bottom: clamp(2rem, 4vw, 3rem);
+}
+
+.ec-home-page .ec-home-benefits-heading .ec-home-section-kicker {
+  grid-column: auto;
+  margin: 0;
+}
+
+.ec-home-page .ec-home-benefits-heading h2 { max-width: 49rem; }
+.ec-home-page .ec-home-benefits-heading p { max-width: 42rem; }
+
+.ec-home-page .ec-home-benefit-grid {
+  overflow: visible;
+  gap: clamp(1.75rem, 4vw, 4rem);
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+
+.ec-home-page .ec-home-benefit-card,
+.ec-home-page .ec-home-benefit-card + .ec-home-benefit-card {
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  background: transparent !important;
+  box-shadow: none;
+}
+
+.ec-home-page .ec-home-benefit-card:hover,
+.ec-home-page .ec-home-benefit-card + .ec-home-benefit-card:hover {
+  background: transparent !important;
+}
+
+.ec-home-page .ec-home-benefit-number {
+  display: block;
+  margin: 0 0 1.4rem;
+  color: var(--ec-jb-blue);
+  font-size: 0.7rem;
+  letter-spacing: 0.09em;
+}
+
+.ec-home-page .ec-home-benefit-number::after { content: none; }
+.ec-home-page .ec-home-benefit-icon { display: none; }
+.ec-home-page .ec-home-benefit-card h3 {
+  margin: 0 0 0.65rem;
+  font-size: clamp(1.05rem, 1.5vw, 1.2rem);
+}
+.ec-home-page .ec-home-benefit-card p {
+  max-width: 22rem;
+  line-height: 1.75;
+}
+
+@media (max-width: 760px) {
+  .ec-home-page .ec-home-benefit-grid { gap: 1.75rem; }
+  .ec-home-page .ec-home-benefit-card,
+  .ec-home-page .ec-home-benefit-card + .ec-home-benefit-card {
+    padding: 0;
+    border: 0;
+  }
+  .ec-home-page .ec-home-benefit-number { margin-bottom: 0.8rem; }
 }
