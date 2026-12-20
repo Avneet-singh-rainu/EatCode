@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { fetchTopicSummaries, fetchTracks } from "../utils/api";
 import fetchUserByid from "../utils/fetchUserById";
@@ -27,6 +27,8 @@ const Topics = () => {
   const [loading, setLoading] = useState(true);
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState("all");
+  const [sort, setSort] = useState("default");
+  const searchRef = useRef(null);
   const stored = getStoredUser();
   const uid = stored?._id || stored?.id;
 
@@ -55,6 +57,24 @@ const Topics = () => {
     load();
     return () => { active = false; };
   }, [uid]);
+
+  useEffect(() => {
+    const handleSearchShortcut = (event) => {
+      const target = event.target;
+      const isTyping = target instanceof HTMLElement &&
+        (target.isContentEditable || ["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName));
+      if (event.key === "/" && !isTyping && !event.metaKey && !event.ctrlKey && !event.altKey) {
+        event.preventDefault();
+        searchRef.current?.focus();
+      }
+      if (event.key === "Escape" && document.activeElement === searchRef.current) {
+        setQuery("");
+        searchRef.current?.blur();
+      }
+    };
+    window.addEventListener("keydown", handleSearchShortcut);
+    return () => window.removeEventListener("keydown", handleSearchShortcut);
+  }, []);
 
   const trackCards = useMemo(() => tracks.map((track) => {
     const name = track.track || "Untitled track";
@@ -85,9 +105,16 @@ const Topics = () => {
       if (normalized && !track.name.toLowerCase().includes(normalized)) return false;
       if (filter === "practice" && track.problems === 0) return false;
       if (filter === "guides" && track.articles === 0) return false;
+      if (filter === "progress" && (!uid || track.progress <= 0 || track.progress >= 100)) return false;
       return true;
+    }).sort((a, b) => {
+      if (sort === "name") return a.name.localeCompare(b.name);
+      if (sort === "problems") return b.problems - a.problems;
+      if (sort === "guides") return b.articles - a.articles;
+      if (sort === "progress") return b.progress - a.progress;
+      return 0;
     });
-  }, [trackCards, query, filter]);
+  }, [trackCards, query, filter, sort, uid]);
 
   const totalProblems = trackCards.reduce((sum, track) => sum + track.problems, 0);
   const totalArticles = trackCards.reduce((sum, track) => sum + track.articles, 0);
@@ -126,18 +153,30 @@ const Topics = () => {
             </div>
             <label className="ec-topics-search">
               <span className="ec-topics-search-icon" aria-hidden="true">⌕</span>
-              <input type="search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search learning paths" aria-label="Search learning paths" />
+              <input ref={searchRef} type="search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search learning paths" aria-label="Search learning paths" />
               <kbd>/</kbd>
             </label>
           </div>
 
           <div className="ec-topics-toolbar">
             <div className="ec-topics-filters" role="group" aria-label="Filter learning paths">
-              {[{ key: "all", label: "All paths" }, { key: "practice", label: "Problem solving" }, { key: "guides", label: "Guides" }].map((item) => (
+              {[{ key: "all", label: "All paths" }, { key: "practice", label: "Problem solving" }, { key: "guides", label: "Guides" }, ...(uid ? [{ key: "progress", label: "In progress" }] : [])].map((item) => (
                 <button key={item.key} type="button" className={filter === item.key ? "active" : ""} aria-pressed={filter === item.key} onClick={() => setFilter(item.key)}>{item.label}</button>
               ))}
             </div>
-            <span className="ec-topics-result-count">{loading ? <span className="ec-inline-count-skeleton" aria-label="Loading path count" /> : filteredTracks.length + (filteredTracks.length === 1 ? " path" : " paths")}</span>
+            <div className="ec-topics-toolbar-actions">
+              <label className="ec-topics-sort">
+                <span>Sort</span>
+                <select value={sort} onChange={(event) => setSort(event.target.value)} aria-label="Sort learning paths">
+                  <option value="default">Recommended</option>
+                  <option value="name">Name: A–Z</option>
+                  <option value="problems">Most problems</option>
+                  <option value="guides">Most guides</option>
+                  {uid && <option value="progress">Most progress</option>}
+                </select>
+              </label>
+              <span className="ec-topics-result-count">{loading ? <span className="ec-inline-count-skeleton" aria-label="Loading path count" /> : filteredTracks.length + (filteredTracks.length === 1 ? " path" : " paths")}</span>
+            </div>
           </div>
 
           {loading ? (
@@ -152,48 +191,37 @@ const Topics = () => {
               <button type="button" onClick={() => { setQuery(""); setFilter("all"); }}>Clear filters</button>
             </div>
           ) : (
-            <div className="ec-topics-grid">
+            <div className="ec-explore-list" role="list">
               {filteredTracks.map((track, index) => (
-                <Link key={track.slug || track.name} to={"/topics/" + track.slug} className="ec-topics-card">
-                  <div className="ec-topics-card-top">
-                    <span className="ec-topics-track-mark">{getInitials(track.name)}</span>
-                    <span className="ec-topics-card-index">{String(index + 1).padStart(2, "0")}</span>
-                    <span className="ec-topics-card-arrow" aria-hidden="true">↗</span>
-                  </div>
-                  <h3>{track.name}</h3>
-                  <p className="ec-topics-card-summary">
-                    {track.problems > 0 && track.articles > 0 ? "Learn the concepts and reinforce them with practice." : track.articles > 0 ? "Build understanding with structured guides and explanations." : "Strengthen your problem-solving skills through practice."}
-                  </p>
-                  <div className="ec-topics-card-meta">
-                    <span>{track.topics} topics</span><span>{track.problems} problems</span>
-                    {track.articles > 0 && <span>{track.articles} guides</span>}
-                  </div>
+                <Link key={track.slug || track.name} to={"/topics/" + track.slug} className="ec-explore-row" role="listitem">
+                  <span className="ec-explore-row-index">{String(index + 1).padStart(2, "0")}</span>
+                  <span className="ec-explore-row-main">
+                    <strong>{track.name}</strong>
+                    <span>{track.problems > 0 && track.articles > 0 ? "Concepts, guides and hands-on problem solving" : track.articles > 0 ? "Structured guides and explanations" : "Build problem-solving skills through practice"}</span>
+                  </span>
+                  <span className="ec-explore-row-metrics">
+                    <span><strong>{track.topics}</strong> topics</span>
+                    <span><strong>{track.problems}</strong> problems</span>
+                    {track.articles > 0 && <span><strong>{track.articles}</strong> guides</span>}
+                  </span>
                   {(track.easy + track.medium + track.hard) > 0 && (
-                    <div className="ec-topics-difficulty" aria-label={"Difficulty: " + track.easy + " easy, " + track.medium + " medium, " + track.hard + " hard"}>
-                      <span className="easy">Easy <b>{track.easy}</b></span>
-                      <span className="medium">Medium <b>{track.medium}</b></span>
-                      <span className="hard">Hard <b>{track.hard}</b></span>
-                    </div>
+                    <span className="ec-explore-row-difficulty" aria-label={track.easy + " easy, " + track.medium + " medium, " + track.hard + " hard"}>
+                      <i className="easy">{track.easy}E</i><i className="medium">{track.medium}M</i><i className="hard">{track.hard}H</i>
+                    </span>
                   )}
                   {uid && track.problems > 0 && (
-                    <div className="ec-topics-progress">
-                      <div><span>Your progress</span><strong>{track.progress}%</strong></div>
-                      <div className="ec-topics-progress-track"><span style={{ width: track.progress + "%" }} /></div>
-                    </div>
+                    <span className="ec-explore-row-progress" aria-label={track.progress + "% completed"}>
+                      <span><i style={{ width: track.progress + "%" }} /></span>
+                      <strong>{track.progress}%</strong>
+                    </span>
                   )}
-                  <div className="ec-topics-card-footer"><span>Explore path</span><span aria-hidden="true">→</span></div>
                 </Link>
               ))}
             </div>
           )}
         </section>
 
-        {uid && !loading && totalProblems > 0 && (
-          <section className="ec-topics-progress-note">
-            <span className="ec-topics-progress-note-icon" aria-hidden="true">✓</span>
-            <div><strong>{totalCompleted} problems completed</strong><p>Your progress is saved to your account. Keep the momentum going.</p></div>
-          </section>
-        )}
+
       </div>
     </main>
   );

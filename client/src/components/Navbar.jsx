@@ -128,7 +128,7 @@ const Navbar = () => {
               <img
                 src={brand.logoUrl}
                 alt={brand.name + " logo"}
-                className="h-8 w-auto max-w-[140px] object-contain"
+                className={`h-8 w-auto max-w-[156px] object-contain ec-navbar-brand-logo${!brand.logoData ? " ec-navbar-brand-logo-default" : ""}`}
                 onError={(event) => {
                   event.currentTarget.onerror = null;
                   event.currentTarget.src = "/eatcode-icon.svg?v=2";

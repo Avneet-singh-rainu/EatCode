@@ -6,6 +6,7 @@ import fetchUserByid from "../utils/fetchUserById";
 import { fetchTopicSummaries, API_THIS_MONTH_QUESTIONS } from "../utils/api";
 import { useTheme } from "../hooks/useTheme";
 import { DashboardSkeleton } from "./LoadingSkeletons";
+import { topicSlug, trackSlug } from "../utils/slug";
 
 ChartJS.register(...registerables);
 
@@ -66,9 +67,21 @@ const UserDashboard = () => {
           fetchTopicSummaries(),
           API_THIS_MONTH_QUESTIONS(uid).catch(() => null),
         ]);
-        if (u) setUserData(u);
-        if (Array.isArray(topics)) setTopicsData(topics);
-        if (perMonth?.solvedPerDay) setSolvedPerDay(perMonth.solvedPerDay);
+        if (u) setUserData({
+          ...u,
+          completed: Array.isArray(u.completed)
+            ? u.completed.filter((item) => item && item.questionId != null)
+            : [],
+          bookmarks: Array.isArray(u.bookmarks)
+            ? u.bookmarks.filter((id) => id != null)
+            : [],
+        });
+        if (Array.isArray(topics)) {
+          setTopicsData(topics.filter((topic) => topic && typeof topic === "object" && (topic._id || topic.id)));
+        }
+        if (Array.isArray(perMonth?.solvedPerDay)) {
+          setSolvedPerDay(perMonth.solvedPerDay.map((count) => Number(count) || 0));
+        }
       } catch (e) {
         console.error("Dashboard load failed:", e);
       } finally {
@@ -80,21 +93,33 @@ const UserDashboard = () => {
 
   const topicById = useMemo(() => {
     const m = new Map();
-    for (const t of topicsData) m.set(t._id || t.id, t);
+    for (const t of topicsData) m.set(String(t._id || t.id), t);
     return m;
   }, [topicsData]);
 
-  const completed = userData?.completed || [];
+  const completed = Array.isArray(userData?.completed) ? userData.completed : [];
+  const problemTopics = useMemo(
+    () => topicsData.filter((topic) => topic.kind !== "article"),
+    [topicsData]
+  );
+  const problemIds = useMemo(
+    () => new Set(problemTopics.map((topic) => String(topic._id || topic.id))),
+    [problemTopics]
+  );
   const completedIds = useMemo(
-    () => new Set(completed.map((c) => c.questionId)),
-    [completed]
+    () => new Set(completed
+      .map((item) => String(item.questionId))
+      .filter((id) => problemIds.has(id))),
+    [completed, problemIds]
   );
   const solved = completedIds.size;
-  const total = topicsData.length;
+  const total = problemIds.size;
   const rate = total > 0 ? Math.round((solved / total) * 100) : 0;
 
   const streak = useMemo(() => {
-    const days = new Set(completed.map((c) => dayKey(c.completedAt)));
+    const days = new Set(completed
+      .filter((item) => item.completedAt && !Number.isNaN(new Date(item.completedAt).getTime()))
+      .map((item) => dayKey(item.completedAt)));
     let s = 0;
     const d = new Date();
     if (!days.has(dayKey(d))) d.setDate(d.getDate() - 1);
@@ -107,36 +132,37 @@ const UserDashboard = () => {
 
   const diffSplit = useMemo(() => {
     const split = { Easy: { solved: 0, total: 0 }, Medium: { solved: 0, total: 0 }, Hard: { solved: 0, total: 0 } };
-    for (const t of topicsData) {
+    for (const t of problemTopics) {
       const d = t.difficulty;
       if (!split[d]) continue;
       split[d].total++;
-      if (completedIds.has(t._id || t.id)) split[d].solved++;
+      if (completedIds.has(String(t._id || t.id))) split[d].solved++;
     }
     return split;
-  }, [topicsData, completedIds]);
+  }, [problemTopics, completedIds]);
 
   const recent = useMemo(() => {
     return [...completed]
-      .sort((a, b) => new Date(b.completedAt) - new Date(a.completedAt))
+      .filter((item) => topicById.has(String(item.questionId)))
+      .sort((a, b) => new Date(b.completedAt || 0) - new Date(a.completedAt || 0))
       .slice(0, 5)
-      .map((c) => ({ ...c, topic: topicById.get(c.questionId) }));
+      .map((item) => ({ ...item, topic: topicById.get(String(item.questionId)) }));
   }, [completed, topicById]);
 
   const saved = useMemo(() => {
     return (userData?.bookmarks || [])
-      .map((id) => topicById.get(id))
+      .map((id) => topicById.get(String(id)))
       .filter(Boolean)
       .slice(0, 5);
   }, [userData, topicById]);
 
   const upNext = useMemo(
-    () => topicsData.find((t) => !completedIds.has(t._id || t.id)) || null,
-    [topicsData, completedIds]
+    () => problemTopics.find((topic) => !completedIds.has(String(topic._id || topic.id))) || null,
+    [problemTopics, completedIds]
   );
 
   const monthName = new Date().toLocaleString("default", { month: "long" });
-  const thisMonth = solvedPerDay.reduce((a, b) => a + (b || 0), 0);
+  const thisMonth = solvedPerDay.reduce((sum, count) => sum + (Number(count) || 0), 0);
   const firstName = (userData?.name || stored?.name || "coder").split("@")[0];
 
   const { isDark } = useTheme();
