@@ -7856,3 +7856,20 @@ html[data-reading-size="xlarge"] { --ec-reading-scale: 1.25; }
   border-top: 0;
   border-bottom: 1px solid var(--ec-border);
 }
+
+/* Give the homepage content a wider desktop canvas while preserving mobile gutters. */
+.ec-home-page .ec-home-container {
+  width: min(100% - 3.5rem, 88rem);
+}
+
+@media (max-width: 900px) {
+  .ec-home-page .ec-home-container {
+    width: min(100% - 2.5rem, 88rem);
+  }
+}
+
+@media (max-width: 680px) {
+  .ec-home-page .ec-home-container {
+    width: min(100% - 2rem, 88rem);
+  }
+}
