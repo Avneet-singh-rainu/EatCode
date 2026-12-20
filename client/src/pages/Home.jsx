@@ -71,7 +71,6 @@ const Home = () => {
     gsap.registerPlugin(ScrollTrigger);
     const ctx = gsap.context(() => {
       const revealGroups = [
-        [".ec-home-stats .ec-home-stat", ".ec-home-stats"],
         [".ec-home-benefits-heading > *", ".ec-home-benefits"],
         [".ec-home-benefit-card", ".ec-home-benefit-grid"],
         [".ec-home-paths-heading > *", ".ec-home-paths"],
@@ -164,7 +163,7 @@ const Home = () => {
       .map((topic) => String(topic._id || topic.id))),
     [topics]
   );
-  const solved = [...completedIds].filter((id) => problemIds.has(id)).length;
+  const solved = completedIds.size;
   const problemCount = problemIds.size;
   const rate = problemCount > 0 ? Math.min(100, Math.round((solved / problemCount) * 100)) : 0;
   const activeDemo = demoSnippets[demoLanguage];
@@ -237,7 +236,7 @@ const Home = () => {
           </motion.div>
         </motion.section>
 
-        <motion.section className={`ec-home-stats${uid ? " has-progress" : ""}`} aria-label="Learning library statistics" initial={revealInitial} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, amount: 0.25 }} transition={revealTransition}>
+        <section className={`ec-home-stats${uid ? " has-progress" : ""}`} aria-label="Learning library statistics">
           <div className="ec-home-stat">
             <span className="ec-home-stat-value">{loading ? <span className="ec-home-stat-skeleton" aria-hidden="true" /> : topics.length}</span>
             <span className="ec-home-stat-label">Learning resources</span>
@@ -256,7 +255,7 @@ const Home = () => {
               <span className="ec-home-stat-label">Completed</span>
             </div>
           )}
-        </motion.section>
+        </section>
 
         <section className="ec-home-tech-strip" aria-label="Technologies covered">
           <span>BUILD SKILLS ACROSS</span>
