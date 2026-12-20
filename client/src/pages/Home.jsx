@@ -21,14 +21,6 @@ function difficultyColor(d) {
   return "ec-difficulty-hard";
 }
 
-function TrackMark({ name }) {
-  return (
-    <span className="ec-track-mark" aria-hidden="true">
-      {(name || "EC").slice(0, 2).toUpperCase()}
-    </span>
-  );
-}
-
 const Home = () => {
   const [tracks, setTracks] = useState([]);
   const [topics, setTopics] = useState([]);
