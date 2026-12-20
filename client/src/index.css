@@ -7634,3 +7634,45 @@ html[data-reading-size="xlarge"] { --ec-reading-scale: 1.25; }
     margin-top: 3.25rem;
   }
 }
+
+
+/* Give the closing FAQ a deliberate pause after the study routine. */
+.ec-home-page .ec-home-faq {
+  margin-top: clamp(6rem, 10vw, 9rem);
+}
+
+@media (max-width: 800px) {
+  .ec-home-page .ec-home-faq {
+    margin-top: 5rem;
+    gap: 1.75rem;
+  }
+
+  .ec-home-page .ec-home-faq-heading {
+    max-width: 38rem;
+  }
+}
+
+@media (max-width: 520px) {
+  .ec-home-page .ec-home-faq {
+    margin-top: 4rem;
+    gap: 1.25rem;
+    padding-bottom: 2.5rem;
+  }
+
+  .ec-home-page .ec-home-faq-heading h2 {
+    max-width: 18ch;
+    font-size: clamp(1.7rem, 8vw, 2rem);
+    line-height: 1.12;
+  }
+
+  .ec-home-page .ec-home-faq-list summary {
+    gap: 1rem;
+    padding: 1rem 0.85rem;
+    font-size: 0.9rem;
+  }
+
+  .ec-home-page .ec-home-faq-list details p {
+    padding: 0 2.8rem 1rem 0.85rem;
+    font-size: 0.83rem;
+  }
+}
