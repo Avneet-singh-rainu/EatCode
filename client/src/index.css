@@ -8332,3 +8332,9 @@ html[data-reading-size="xlarge"] { --ec-reading-scale: 1.25; }
     animation: none;
   }
 }
+
+
+/* Keep the original navy logo in light mode; brighten it for dark surfaces. */
+.dark .ec-navbar-brand-logo-default {
+  filter: brightness(0) saturate(100%) invert(65%) sepia(48%) saturate(2500%) hue-rotate(185deg) brightness(105%) contrast(105%);
+}
