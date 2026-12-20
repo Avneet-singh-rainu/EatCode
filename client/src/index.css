@@ -7106,3 +7106,220 @@ html[data-reading-size="xlarge"] { --ec-reading-scale: 1.25; }
     padding: .7rem 0;
   }
 }
+
+
+/* Unify every section after Explore into a quieter, editorial learning flow. */
+.ec-home-page .ec-home-experience {
+  margin-top: 0;
+  padding: 0;
+}
+
+.ec-home-page .ec-home-experience-heading {
+  max-width: 46rem;
+  margin-bottom: 2rem;
+}
+
+.ec-home-page .ec-home-experience-heading h2,
+.ec-home-page .ec-home-study-copy h2,
+.ec-home-page .ec-home-faq-heading h2 {
+  font-size: clamp(1.85rem, 3.1vw, 2.55rem);
+  line-height: 1.12;
+  letter-spacing: -.045em;
+}
+
+.ec-home-page .ec-home-experience-heading p,
+.ec-home-page .ec-home-study-copy > p {
+  max-width: 39rem;
+  margin-top: .85rem;
+  font-size: .94rem;
+  line-height: 1.8;
+}
+
+/* Keep the animated cycle as one feature, not a stack of competing elements. */
+.ec-home-page .ec-home-learning-visual {
+  min-height: 14rem;
+  max-height: 15rem;
+  margin: 2rem 0 2.5rem;
+  border-radius: 1rem;
+  background:
+    radial-gradient(ellipse at 50% 50%, var(--ec-accent-soft), transparent 62%),
+    var(--ec-surface-muted);
+}
+
+.ec-home-page .ec-home-learning-node {
+  min-width: 8.5rem;
+  padding: .7rem .9rem;
+  box-shadow: 0 8px 24px color-mix(in srgb, #000 7%, transparent);
+}
+
+.ec-home-page .ec-home-experience-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(1.5rem, 3vw, 3rem);
+  margin-top: 0;
+}
+
+.ec-home-page .ec-home-experience-card {
+  min-height: 0;
+  padding: 1.25rem 0 0;
+  border: 0;
+  border-top: 1px solid var(--ec-border);
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.ec-home-page .ec-home-experience-card:hover {
+  transform: none;
+  background: transparent;
+  box-shadow: none;
+}
+
+.ec-home-page .ec-home-experience-icon {
+  display: none;
+}
+
+.ec-home-page .ec-home-experience-index {
+  display: block;
+  margin-bottom: 1rem;
+  font-size: .68rem;
+  letter-spacing: .1em;
+}
+
+.ec-home-page .ec-home-experience-card h3 {
+  margin: 0 0 .6rem;
+  font-size: 1.08rem;
+  line-height: 1.35;
+}
+
+.ec-home-page .ec-home-experience-card p {
+  max-width: 24rem;
+  font-size: .84rem;
+  line-height: 1.75;
+}
+
+/* Turn the study routine into an open two-column section, not another large card. */
+.ec-home-page .ec-home-study {
+  grid-template-columns: minmax(0, 1fr) minmax(19rem, .9fr);
+  gap: clamp(2rem, 6vw, 5rem);
+  margin-top: clamp(5rem, 8vw, 7rem);
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.ec-home-page .ec-home-study-copy {
+  max-width: 38rem;
+}
+
+.ec-home-page .ec-home-study-copy > p {
+  margin-bottom: 1.5rem;
+}
+
+.ec-home-page .ec-home-study-list {
+  position: relative;
+  gap: .15rem;
+  padding-left: 1.5rem;
+  border-left: 1px solid var(--ec-border);
+}
+
+.ec-home-page .ec-home-study-art {
+  display: none;
+}
+
+.ec-home-page .ec-home-study-list > div,
+.ec-home-page .ec-home-study-list > div:first-child,
+.ec-home-page .ec-home-study-list > div:last-child {
+  gap: 1rem;
+  padding: .85rem 0;
+  border: 0;
+}
+
+.ec-home-page .ec-home-study-list > div > span {
+  width: 1.8rem;
+  height: 1.8rem;
+  border-radius: 50%;
+  background: var(--ec-accent-soft);
+}
+
+.ec-home-page .ec-home-study-list strong {
+  font-size: .9rem;
+}
+
+.ec-home-page .ec-home-study-list small {
+  font-size: .79rem;
+  line-height: 1.6;
+}
+
+/* FAQ is the quiet closing section: no heavy panels or excess framing. */
+.ec-home-page .ec-home-faq {
+  grid-template-columns: minmax(13rem, .7fr) minmax(0, 1.3fr);
+  gap: clamp(2rem, 6vw, 5rem);
+  margin-top: clamp(5rem, 8vw, 7rem);
+  padding: 0 0 2rem;
+}
+
+.ec-home-page .ec-home-faq-heading {
+  max-width: 24rem;
+}
+
+.ec-home-page .ec-home-faq-list details {
+  padding: 1.1rem 0;
+  border-bottom: 1px solid var(--ec-border);
+}
+
+.ec-home-page .ec-home-faq-list summary {
+  font-size: .94rem;
+  line-height: 1.5;
+}
+
+.ec-home-page .ec-home-faq-list details p {
+  max-width: 42rem;
+  margin-top: .65rem;
+  font-size: .85rem;
+  line-height: 1.75;
+}
+
+@media (max-width: 800px) {
+  .ec-home-page .ec-home-learning-visual {
+    min-height: 18rem;
+    max-height: none;
+  }
+
+  .ec-home-page .ec-home-experience-grid {
+    grid-template-columns: 1fr;
+    gap: 1.25rem;
+  }
+
+  .ec-home-page .ec-home-experience-card {
+    padding-top: 1rem;
+  }
+
+  .ec-home-page .ec-home-study,
+  .ec-home-page .ec-home-faq {
+    grid-template-columns: 1fr;
+    gap: 1.5rem;
+  }
+
+  .ec-home-page .ec-home-study-list {
+    padding-left: 1.1rem;
+  }
+}
+
+@media (max-width: 520px) {
+  .ec-home-page .ec-home-learning-visual {
+    min-height: 20rem;
+    margin-block: 1.5rem 2rem;
+  }
+
+  .ec-home-page .ec-home-learning-node {
+    min-width: 7.5rem;
+  }
+
+  .ec-home-page .ec-home-experience-heading h2,
+  .ec-home-page .ec-home-study-copy h2,
+  .ec-home-page .ec-home-faq-heading h2 {
+    font-size: 1.8rem;
+  }
+}
