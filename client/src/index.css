@@ -6307,3 +6307,60 @@ html[data-reading-size="xlarge"] { --ec-reading-scale: 1.25; }
 .ec-app-footer::before {
   display: none;
 }
+
+
+/* Keep the learning-step cards comfortably padded at rest, not only on hover. */
+.ec-home-page .ec-home-experience-card {
+  min-height: 10rem;
+  padding: clamp(1.25rem, 2vw, 1.75rem);
+  border: 0;
+  border-radius: 0.9rem;
+  background: var(--ec-surface-muted);
+  box-shadow: none;
+  transition: background-color 180ms ease, transform 180ms ease;
+}
+
+.ec-home-page .ec-home-experience-card:hover {
+  padding: clamp(1.25rem, 2vw, 1.75rem);
+  background: var(--ec-surface);
+  box-shadow: none;
+  transform: translateY(-2px);
+}
+
+/* Tighten the vertical rhythm between homepage sections. */
+.ec-home-page .ec-home-benefits {
+  margin-block: 2.75rem;
+  padding-top: 2.75rem;
+}
+
+.ec-home-page .ec-home-paths {
+  margin-top: 2.75rem;
+  padding-top: 0;
+}
+
+.ec-home-page .ec-home-experience {
+  margin-top: 3.25rem;
+}
+
+@media (max-width: 680px) {
+  .ec-home-page .ec-home-benefits {
+    margin-block: 2rem;
+    padding-top: 1.5rem;
+  }
+
+  .ec-home-page .ec-home-paths {
+    margin-top: 2rem;
+  }
+
+  .ec-home-page .ec-home-experience {
+    margin-top: 2.5rem;
+  }
+
+  .ec-home-page .ec-home-experience-card {
+    padding: 1.25rem;
+  }
+
+  .ec-home-page .ec-home-experience-card:hover {
+    padding: 1.25rem;
+  }
+}
