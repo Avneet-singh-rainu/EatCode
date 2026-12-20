@@ -139,6 +139,19 @@ const Home = () => {
           }
         );
       }
+
+      gsap.utils.toArray(".ec-home-rain-drop").forEach((drop, index) => {
+        gsap.to(drop, {
+          y: 180 + (index % 4) * 85,
+          ease: "none",
+          scrollTrigger: {
+            trigger: homeRef.current,
+            start: "top top",
+            end: "bottom bottom",
+            scrub: 1.2,
+          },
+        });
+      });
     }, homeRef.current);
 
     return () => ctx.revert();
@@ -178,6 +191,27 @@ const Home = () => {
 
   return (
     <main ref={homeRef} className="ec-home-page">
+      <svg className="ec-home-rain-field" viewBox="0 0 1440 2400" preserveAspectRatio="none" fill="none" aria-hidden="true">
+        <g className="ec-home-rain-drop ec-home-rain-drop-a" stroke="currentColor" strokeWidth="1.5">
+          <path d="M180 90v76m0 0-5-8m5 8 5-8" /><circle cx="180" cy="178" r="3" fill="currentColor" stroke="none" />
+          <path d="M230 330v48m0 0-4-7m4 7 4-7" /><circle cx="230" cy="390" r="2.5" fill="currentColor" stroke="none" />
+          <path d="M120 690v68m0 0-5-8m5 8 5-8" /><circle cx="120" cy="770" r="3" fill="currentColor" stroke="none" />
+        </g>
+        <g className="ec-home-rain-drop ec-home-rain-drop-b" stroke="currentColor" strokeWidth="1.5">
+          <path d="M1190 160v64m0 0-5-8m5 8 5-8" /><circle cx="1190" cy="238" r="3" fill="currentColor" stroke="none" />
+          <path d="M1280 520v82m0 0-5-8m5 8 5-8" /><circle cx="1280" cy="614" r="2.5" fill="currentColor" stroke="none" />
+          <path d="M1130 920v54m0 0-4-7m4 7 4-7" /><circle cx="1130" cy="986" r="3" fill="currentColor" stroke="none" />
+        </g>
+        <g className="ec-home-rain-drop ec-home-rain-drop-c" fill="currentColor">
+          <circle cx="420" cy="250" r="3" /><circle cx="480" cy="560" r="2" /><circle cx="360" cy="980" r="3" />
+          <path d="M520 1120h18v2h-18zM529 1112v18h2v-18z" opacity=".7" />
+          <circle cx="650" cy="1480" r="2.5" /><circle cx="780" cy="1880" r="3" />
+        </g>
+        <g className="ec-home-rain-drop ec-home-rain-drop-d" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round">
+          <path d="M900 360l10 10-10 10-10-10zM300 1320l8 8-8 8-8-8zM1040 1720l9 9-9 9-9-9z" />
+          <path d="M700 760h18m-9-9v18M1360 1260h16m-8-8v16M170 1940h18m-9-9v18" />
+        </g>
+      </svg>
       <div className="ec-home-container">
         <motion.section className="ec-home-hero" initial={shouldReduceMotion ? false : { opacity: 0, y: 18 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}>
           <div className="ec-home-hero-copy">
