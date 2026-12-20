@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from "react";
+import { motion, useReducedMotion } from "framer-motion";
 import { Link, useNavigate } from "react-router-dom";
 import { fetchTopicSummaries, fetchTracks } from "../utils/api";
 import fetchUserByid from "../utils/fetchUserById";
@@ -20,12 +21,18 @@ function difficultyColor(d) {
   if (d === "Medium") return "ec-difficulty-medium";
   return "ec-difficulty-hard";
 }
-
+const demoSnippets = {
+  Java: { file: "Solution.java", lines: ["class Solution {", "  int solve(int[] values) {", "    int answer = 0;", "    // build the solution", "    return answer;", "  }", "}"] },
+  Python: { file: "solution.py", lines: ["def solve(values):", "    answer = 0", "    # build the solution", "    return answer", "", "print(solve([1, 2, 3]))"] },
+  JavaScript: { file: "solution.js", lines: ["function solve(values) {", "  let answer = 0;", "  // build the solution", "  return answer;", "}", "", "console.log(solve([1, 2, 3]));"] },
+};
 const Home = () => {
   const [tracks, setTracks] = useState([]);
   const [topics, setTopics] = useState([]);
   const [completedIds, setCompletedIds] = useState(new Set());
   const [loading, setLoading] = useState(true);
+  const [demoLanguage, setDemoLanguage] = useState("Java");
+  const shouldReduceMotion = useReducedMotion();
   const navigate = useNavigate();
   const stored = getStoredUser();
   const uid = stored?._id || stored?.id;
@@ -61,6 +68,9 @@ const Home = () => {
 
   const solved = completedIds.size;
   const rate = topics.length > 0 ? Math.min(100, Math.round((solved / topics.length) * 100)) : 0;
+  const activeDemo = demoSnippets[demoLanguage];
+  const revealInitial = shouldReduceMotion ? false : { opacity: 0, y: 26 };
+  const revealTransition = { duration: 0.65, ease: [0.22, 1, 0.36, 1] };
 
   const openTopic = (topic) => {
     navigate(
@@ -71,7 +81,7 @@ const Home = () => {
   return (
     <main className="ec-home-page">
       <div className="ec-home-container">
-        <section className="ec-home-hero">
+        <motion.section className="ec-home-hero" initial={shouldReduceMotion ? false : { opacity: 0, y: 18 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}>
           <div className="ec-home-hero-copy">
             <span className="ec-home-kicker">
               <span className="ec-home-kicker-dot" />
@@ -97,32 +107,27 @@ const Home = () => {
             </div>
           </div>
 
-          <div className="ec-home-hero-art" aria-hidden="true">
+          <motion.div className="ec-home-hero-art" aria-label="Interactive code preview. Choose a language to change the example." initial={shouldReduceMotion ? false : { opacity: 0, scale: 0.92, rotate: -2 }} animate={{ opacity: 1, scale: 1, rotate: 0 }} transition={{ duration: 0.9, delay: 0.12, ease: [0.22, 1, 0.36, 1] }}>
             <div className="ec-home-art-orbit ec-home-art-orbit-one" />
             <div className="ec-home-art-orbit ec-home-art-orbit-two" />
             <div className="ec-home-code-window">
-              <div className="ec-home-code-top">
-                <span /><span /><span />
-                <small>solution.java</small>
+              <div className="ec-home-code-top"><span /><span /><span /><small>{activeDemo.file}</small></div>
+              <div className="ec-home-code-language-tabs" role="tablist" aria-label="Code language">
+                {Object.keys(demoSnippets).map((language) => <button key={language} type="button" role="tab" aria-selected={demoLanguage === language} className={demoLanguage === language ? "active" : ""} onClick={() => setDemoLanguage(language)}>{language}</button>)}
               </div>
-              <div className="ec-home-code-lines">
-                <p><i>01</i><b>class</b> <strong>Solution</strong> {"{"}</p>
-                <p><i>02</i>  <b>public int</b> solve() {"{"}</p>
-                <p><i>03</i>    <em>return</em> <strong>practice</strong>();</p>
-                <p><i>04</i>  {"}"}</p>
-                <p><i>05</i>{"}"}</p>
+              <div className="ec-home-code-lines" role="tabpanel" aria-label={`${demoLanguage} example`}>
+                {activeDemo.lines.map((line, index) => <p key={`${demoLanguage}-${index}`}><i>{String(index + 1).padStart(2, "0")}</i><code>{line || " "}</code></p>)}
               </div>
-              <div className="ec-home-code-status">
-                <span className="ec-home-status-check">✓</span>
-                Keep learning. Keep building.
-              </div>
+              <div className="ec-home-code-status"><span className="ec-home-status-check">✓</span>Switch languages. Keep learning.</div>
             </div>
-            <span className="ec-home-art-chip ec-home-art-chip-top">Learn</span>
-            <span className="ec-home-art-chip ec-home-art-chip-bottom">Practice</span>
-          </div>
-        </section>
+            <motion.span className="ec-home-art-chip ec-home-art-chip-top" animate={shouldReduceMotion ? {} : { y: [0, -7, 0] }} transition={{ duration: 4.5, repeat: Infinity, ease: "easeInOut" }}>Learn</motion.span>
+            <motion.span className="ec-home-art-chip ec-home-art-chip-bottom" animate={shouldReduceMotion ? {} : { y: [0, 7, 0] }} transition={{ duration: 5.2, repeat: Infinity, ease: "easeInOut" }}>Practice</motion.span>
+            <span className="ec-home-art-spark ec-home-art-spark-one" aria-hidden="true">✳</span>
+            <span className="ec-home-art-spark ec-home-art-spark-two" aria-hidden="true">＋</span>
+          </motion.div>
+        </motion.section>
 
-        <section className={`ec-home-stats${uid ? " has-progress" : ""}`} aria-label="Learning library statistics">
+        <motion.section className={`ec-home-stats${uid ? " has-progress" : ""}`} aria-label="Learning library statistics" initial={revealInitial} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, amount: 0.25 }} transition={revealTransition}>
           <div className="ec-home-stat">
             <span className="ec-home-stat-value">{loading ? <span className="ec-home-stat-skeleton" aria-hidden="true" /> : topics.length}</span>
             <span className="ec-home-stat-label">Learning resources</span>
@@ -141,7 +146,7 @@ const Home = () => {
               <span className="ec-home-stat-label">Completed</span>
             </div>
           )}
-        </section>
+        </motion.section>
 
         <section className="ec-home-tech-strip" aria-label="Technologies covered">
           <span>BUILD SKILLS ACROSS</span>
@@ -151,7 +156,7 @@ const Home = () => {
         </section>
 
         {!loading && upNext && (
-          <section className="ec-home-continue" aria-label="Recommended next step">
+          <motion.section className="ec-home-continue" aria-label="Recommended next step" initial={revealInitial} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, amount: 0.2 }} transition={revealTransition}>
             <div className="ec-home-continue-copy">
               <span className="ec-home-section-kicker">
                 {solved > 0 ? "Keep your momentum" : "A good place to start"}
@@ -188,10 +193,10 @@ const Home = () => {
               {upNext.kind === "article" ? "Read article" : "Continue solving"}
               <span aria-hidden="true">→</span>
             </button>
-          </section>
+          </motion.section>
         )}
 
-        <section className="ec-home-benefits" aria-labelledby="ec-home-benefits-title">
+        <motion.section className="ec-home-benefits" initial={revealInitial} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, amount: 0.15 }} transition={revealTransition}> aria-labelledby="ec-home-benefits-title">
           <div className="ec-home-benefits-heading">
             <span className="ec-home-section-kicker">The EatCode approach</span>
             <h2 id="ec-home-benefits-title">Turn what you learn into what you can solve.</h2>
@@ -226,9 +231,9 @@ const Home = () => {
               <p>See what you have completed, find what to learn next, and pick up where you left off.</p>
             </article>
           </div>
-        </section>
+        </motion.section>
 
-        <section className="ec-home-paths">
+        <motion.section className="ec-home-paths" initial={revealInitial} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, amount: 0.12 }} transition={revealTransition}>
           <div className="ec-home-section-header">
             <div className="ec-home-paths-heading">
               <span className="ec-home-section-kicker">Choose your direction</span>
@@ -274,9 +279,9 @@ const Home = () => {
               <Link to="/topics">Visit Explore</Link>
             </div>
           )}
-        </section>
+        </motion.section>
 
-        <section className="ec-home-experience" aria-labelledby="ec-home-experience-title">
+        <motion.section className="ec-home-experience" initial={revealInitial} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, amount: 0.12 }} transition={revealTransition}> aria-labelledby="ec-home-experience-title">
           <div className="ec-home-experience-heading">
             <span className="ec-home-section-kicker">Learn with intention</span>
             <h2 id="ec-home-experience-title">Build understanding that lasts.</h2>
@@ -335,9 +340,9 @@ const Home = () => {
               <p>Mark work as complete, revisit important explanations and pick up where you left off.</p>
             </article>
           </div>
-        </section>
+        </motion.section>
 
-        <section className="ec-home-study" aria-labelledby="ec-home-study-title">
+        <motion.section className="ec-home-study" initial={revealInitial} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, amount: 0.12 }} transition={revealTransition}> aria-labelledby="ec-home-study-title">
           <div className="ec-home-study-copy">
             <span className="ec-home-section-kicker">Small steps add up</span>
             <h2 id="ec-home-study-title">Make every session count.</h2>
@@ -356,9 +361,9 @@ const Home = () => {
             <div><span>02</span><p><strong>Understand before moving on</strong><small>Take time with examples and tricky details.</small></p></div>
             <div><span>03</span><p><strong>Practice and revisit</strong><small>Build confidence through repetition.</small></p></div>
           </div>
-        </section>
+        </motion.section>
 
-        <section className="ec-home-faq" aria-labelledby="ec-home-faq-title">
+        <motion.section className="ec-home-faq" initial={revealInitial} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, amount: 0.12 }} transition={revealTransition}> aria-labelledby="ec-home-faq-title">
           <div className="ec-home-faq-heading">
             <span className="ec-home-section-kicker">A few quick answers</span>
             <h2 id="ec-home-faq-title">Getting started with EatCode</h2>
@@ -377,7 +382,7 @@ const Home = () => {
               <p>When you are signed in, EatCode can show your completed work and a suggested next item on the homepage.</p>
             </details>
           </div>
-        </section>
+        </motion.section>
 
       </div>
     </main>
