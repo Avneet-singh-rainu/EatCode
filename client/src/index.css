@@ -7323,3 +7323,52 @@ html[data-reading-size="xlarge"] { --ec-reading-scale: 1.25; }
     font-size: 1.8rem;
   }
 }
+
+
+/* Prevent learning-step hover styles from changing card dimensions or shifting the next section. */
+.ec-home-page .ec-home-experience-card,
+.ec-home-page .ec-home-experience-card:hover {
+  box-sizing: border-box;
+  padding: 1.25rem 0;
+  transform: none;
+  transition: color 180ms ease, background-color 180ms ease;
+}
+
+.ec-home-page .ec-home-experience-card:hover {
+  background: transparent;
+  box-shadow: none;
+}
+
+/* Tighten the vertical rhythm below the learning-step cards. */
+.ec-home-page .ec-home-study {
+  margin-top: clamp(2.5rem, 4vw, 3.5rem);
+}
+
+.ec-home-page .ec-home-faq {
+  margin-top: clamp(2.75rem, 4.5vw, 3.75rem);
+}
+
+.ec-home-page .ec-home-experience-grid {
+  row-gap: 1.25rem;
+}
+
+@media (max-width: 800px) {
+  .ec-home-page .ec-home-study {
+    margin-top: 2.75rem;
+  }
+
+  .ec-home-page .ec-home-faq {
+    margin-top: 3rem;
+  }
+}
+
+@media (max-width: 520px) {
+  .ec-home-page .ec-home-experience-grid {
+    row-gap: 1rem;
+  }
+
+  .ec-home-page .ec-home-study,
+  .ec-home-page .ec-home-faq {
+    margin-top: 2.5rem;
+  }
+}
