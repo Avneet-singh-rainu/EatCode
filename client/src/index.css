@@ -5060,3 +5060,217 @@ html[data-reading-size="xlarge"] { --ec-reading-scale: 1.25; }
   font-family: "Itim", cursive;
   letter-spacing: 0;
 }
+
+
+/* Brand and homepage visual polish */
+.ec-navbar-brand-logo {
+  display: block;
+  max-height: 2rem;
+  transition: filter 180ms ease, opacity 180ms ease;
+}
+
+.dark .ec-navbar-brand-logo-default {
+  /* Keep the transparent blue artwork visible against the dark navbar. */
+  filter: brightness(0) saturate(100%) invert(78%) sepia(20%) saturate(1394%)
+    hue-rotate(185deg) brightness(103%) contrast(101%);
+}
+
+.ec-home-page {
+  background:
+    radial-gradient(ellipse at 12% 3%, color-mix(in srgb, var(--ec-accent) 9%, transparent), transparent 34rem),
+    radial-gradient(ellipse at 88% 10%, var(--ec-accent-soft), transparent 32rem),
+    var(--ec-bg);
+}
+
+.ec-home-hero {
+  min-height: 30rem;
+  gap: clamp(2rem, 4vw, 4.5rem);
+  padding-block: 5rem 4rem;
+}
+
+.ec-home-hero-copy {
+  max-width: 42rem;
+}
+
+.ec-home-hero h1 {
+  max-width: 40rem;
+  font-size: clamp(3rem, 6vw, 5.15rem);
+  line-height: 1.01;
+  letter-spacing: -0.072em;
+}
+
+.ec-home-intro {
+  max-width: 32rem;
+  font-size: 1.08rem;
+  line-height: 1.85;
+}
+
+.ec-home-primary-action {
+  box-shadow: 0 8px 22px color-mix(in srgb, var(--ec-accent) 22%, transparent);
+}
+
+.ec-home-primary-action:hover {
+  box-shadow: 0 12px 28px color-mix(in srgb, var(--ec-accent) 28%, transparent);
+}
+
+.ec-home-hero-art {
+  min-height: 22rem;
+}
+
+.ec-home-art-orbit-one {
+  width: 21rem;
+  height: 15rem;
+  border-color: color-mix(in srgb, var(--ec-accent) 25%, var(--ec-border));
+}
+
+.ec-home-art-orbit-two {
+  width: 26rem;
+  height: 18rem;
+  border-color: color-mix(in srgb, var(--ec-accent) 16%, var(--ec-border));
+}
+
+.ec-home-code-window {
+  width: min(100%, 25rem);
+  border-color: color-mix(in srgb, var(--ec-accent) 24%, var(--ec-border-strong));
+  border-radius: 1.35rem;
+  box-shadow: 0 28px 80px rgba(15, 23, 42, 0.16);
+  transform: rotate(-2.5deg) translateY(-0.25rem);
+}
+
+.dark .ec-home-code-window {
+  border-color: color-mix(in srgb, var(--ec-accent) 34%, var(--ec-border-strong));
+  box-shadow: 0 28px 85px rgba(0, 0, 0, 0.48), 0 0 42px color-mix(in srgb, var(--ec-accent) 9%, transparent);
+}
+
+.ec-home-art-chip {
+  border: 1px solid color-mix(in srgb, var(--ec-accent) 22%, var(--ec-border));
+  border-radius: 999px;
+  background: var(--ec-surface-raised);
+  box-shadow: var(--ec-shadow-hover);
+  color: var(--ec-accent);
+  font-size: 0.72rem;
+  font-weight: 750;
+  letter-spacing: 0.02em;
+}
+
+.ec-home-stats {
+  border: 1px solid var(--ec-border);
+  border-radius: 1.2rem;
+  background: color-mix(in srgb, var(--ec-surface) 86%, transparent);
+  box-shadow: var(--ec-shadow-sm);
+  backdrop-filter: blur(14px);
+}
+
+.ec-home-stat {
+  padding-block: 1.25rem;
+}
+
+.ec-home-stat-value {
+  letter-spacing: -0.055em;
+}
+
+.ec-home-continue {
+  border: 1px solid color-mix(in srgb, var(--ec-accent) 24%, var(--ec-border));
+  border-radius: 1.25rem;
+  background:
+    linear-gradient(115deg, color-mix(in srgb, var(--ec-accent) 8%, var(--ec-surface)), var(--ec-surface) 65%);
+  box-shadow: var(--ec-shadow-sm);
+}
+
+.dark .ec-home-continue {
+  background:
+    linear-gradient(115deg, color-mix(in srgb, var(--ec-accent) 13%, var(--ec-surface)), var(--ec-surface) 72%);
+}
+
+.ec-home-benefit-card,
+.ec-home-experience-card,
+.ec-home-track-card {
+  border-radius: 1.15rem;
+  transition: border-color 180ms ease, box-shadow 180ms ease, transform 180ms ease,
+    background-color 180ms ease;
+}
+
+.ec-home-benefit-card,
+.ec-home-experience-card {
+  box-shadow: var(--ec-shadow-sm);
+}
+
+.ec-home-benefit-card:hover,
+.ec-home-experience-card:hover {
+  border-color: color-mix(in srgb, var(--ec-accent) 35%, var(--ec-border));
+  box-shadow: var(--ec-shadow-hover);
+  transform: translateY(-3px);
+}
+
+.ec-home-track-card {
+  padding: 1.35rem;
+}
+
+.ec-home-track-card:hover {
+  border-color: color-mix(in srgb, var(--ec-accent) 42%, var(--ec-border));
+}
+
+.ec-home-section-header {
+  align-items: end;
+}
+
+.ec-home-study {
+  border: 1px solid color-mix(in srgb, var(--ec-accent) 22%, var(--ec-border));
+  border-radius: 1.5rem;
+  background:
+    radial-gradient(ellipse at 0% 100%, color-mix(in srgb, var(--ec-accent) 10%, transparent), transparent 28rem),
+    var(--ec-surface);
+  box-shadow: var(--ec-shadow-sm);
+}
+
+.dark .ec-home-study {
+  background:
+    radial-gradient(ellipse at 0% 100%, color-mix(in srgb, var(--ec-accent) 13%, transparent), transparent 28rem),
+    var(--ec-surface);
+}
+
+.ec-home-faq details {
+  transition: border-color 160ms ease, background-color 160ms ease;
+}
+
+.ec-home-faq details[open] {
+  border-color: color-mix(in srgb, var(--ec-accent) 30%, var(--ec-border));
+  background: var(--ec-surface);
+}
+
+@media (max-width: 680px) {
+  .ec-home-hero {
+    padding-block: 3.5rem 2.25rem;
+  }
+
+  .ec-home-hero h1 {
+    font-size: clamp(2.7rem, 12vw, 4.1rem);
+  }
+
+  .ec-home-hero-art {
+    min-height: 17rem;
+  }
+
+  .ec-home-code-window {
+    width: min(90%, 23rem);
+  }
+
+  .ec-home-art-orbit-one {
+    width: 17rem;
+    height: 12rem;
+  }
+
+  .ec-home-art-orbit-two {
+    width: 20rem;
+    height: 14rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ec-navbar-brand-logo,
+  .ec-home-benefit-card,
+  .ec-home-experience-card,
+  .ec-home-track-card {
+    transition-duration: 0.01ms !important;
+  }
+}
