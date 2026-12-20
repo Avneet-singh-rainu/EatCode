@@ -6597,7 +6597,7 @@ html[data-reading-size="xlarge"] { --ec-reading-scale: 1.25; }
 
 /* Extra breathing room between learning paths and the learning philosophy section. */
 .ec-home-page .ec-home-paths {
-  margin-bottom: clamp(5.25rem, 9vw, 8rem);
+  margin-bottom: clamp(2.5rem, 4vw, 3.5rem);
 }
 
 .ec-home-page .ec-home-experience {
