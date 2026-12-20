@@ -5409,69 +5409,107 @@ html[data-reading-size="xlarge"] { --ec-reading-scale: 1.25; }
   .ec-home-study { padding: 1.5rem; }
 }
 
-/* Learning loop: open editorial layout without card borders or dividers. */
+/* Homepage learning loop: typography-led layout, no cards or dividers. */
+.ec-home-page .ec-home-benefits {
+  margin-block: clamp(3rem, 6vw, 5rem);
+  padding: 0;
+  border: 0;
+}
+
 .ec-home-page .ec-home-benefits-heading {
-  max-width: 54rem;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 1rem;
-  margin-bottom: clamp(2rem, 4vw, 3rem);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.9rem;
+  max-width: 58rem;
+  margin: 0 0 clamp(2.25rem, 4vw, 3.5rem);
+  padding: 0;
 }
 
 .ec-home-page .ec-home-benefits-heading .ec-home-section-kicker {
-  grid-column: auto;
   margin: 0;
 }
 
-.ec-home-page .ec-home-benefits-heading h2 { max-width: 49rem; }
-.ec-home-page .ec-home-benefits-heading p { max-width: 42rem; }
+.ec-home-page .ec-home-benefits-heading h2 {
+  max-width: 52rem;
+  margin: 0;
+}
+
+.ec-home-page .ec-home-benefits-heading p {
+  max-width: 43rem;
+  margin: 0;
+}
 
 .ec-home-page .ec-home-benefit-grid {
-  overflow: visible;
-  gap: clamp(1.75rem, 4vw, 4rem);
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(2rem, 5vw, 5rem);
+  margin: 0;
+  padding: 0;
   border: 0;
   border-radius: 0;
   background: transparent;
+  box-shadow: none;
+  overflow: visible;
 }
 
 .ec-home-page .ec-home-benefit-card,
-.ec-home-page .ec-home-benefit-card + .ec-home-benefit-card {
-  min-height: 0;
-  padding: 0;
-  border: 0;
-  background: transparent !important;
-  box-shadow: none;
-}
-
+.ec-home-page .ec-home-benefit-card + .ec-home-benefit-card,
 .ec-home-page .ec-home-benefit-card:hover,
 .ec-home-page .ec-home-benefit-card + .ec-home-benefit-card:hover {
-  background: transparent !important;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
 }
 
 .ec-home-page .ec-home-benefit-number {
   display: block;
-  margin: 0 0 1.4rem;
-  color: var(--ec-jb-blue);
+  margin: 0 0 1rem;
+  padding: 0;
+  color: var(--ec-jb-blue, var(--ec-accent));
+  font-family: "JetBrains Mono", monospace;
   font-size: 0.7rem;
-  letter-spacing: 0.09em;
+  font-weight: 700;
+  letter-spacing: 0.1em;
 }
 
-.ec-home-page .ec-home-benefit-number::after { content: none; }
-.ec-home-page .ec-home-benefit-icon { display: none; }
-.ec-home-page .ec-home-benefit-card h3 {
-  margin: 0 0 0.65rem;
-  font-size: clamp(1.05rem, 1.5vw, 1.2rem);
+.ec-home-page .ec-home-benefit-number::after,
+.ec-home-page .ec-home-benefit-icon {
+  display: none;
+  content: none;
 }
+
+.ec-home-page .ec-home-benefit-card h3 {
+  margin: 0 0 0.7rem;
+  padding: 0;
+  font-size: clamp(1.05rem, 1.5vw, 1.2rem);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+}
+
 .ec-home-page .ec-home-benefit-card p {
-  max-width: 22rem;
+  max-width: 23rem;
+  margin: 0;
+  padding: 0;
   line-height: 1.75;
 }
 
 @media (max-width: 760px) {
-  .ec-home-page .ec-home-benefit-grid { gap: 1.75rem; }
-  .ec-home-page .ec-home-benefit-card,
-  .ec-home-page .ec-home-benefit-card + .ec-home-benefit-card {
-    padding: 0;
-    border: 0;
+  .ec-home-page .ec-home-benefit-grid {
+    grid-template-columns: 1fr;
+    gap: 2rem;
   }
-  .ec-home-page .ec-home-benefit-number { margin-bottom: 0.8rem; }
+
+  .ec-home-page .ec-home-benefit-number {
+    margin-bottom: 0.65rem;
+  }
+}
+
+/* Keep the default EatCode mark visible against the dark navbar. */
+.dark .ec-navbar-brand-logo-default {
+  filter: brightness(0) invert(1);
 }
