@@ -135,7 +135,7 @@ const Home = () => {
           }
         );
       }
-    }, homeRef);
+    }, homeRef.current);
 
     return () => ctx.revert();
   }, [shouldReduceMotion]);
