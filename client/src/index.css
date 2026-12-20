@@ -7796,3 +7796,57 @@ html[data-reading-size="xlarge"] { --ec-reading-scale: 1.25; }
     opacity: .15;
   }
 }
+
+
+/* Keep code-rain atmospheric: visible at the edges, never competing with reading. */
+.ec-home-page .ec-home-rain-field {
+  opacity: .11;
+  -webkit-mask-image: linear-gradient(
+    90deg,
+    #000 0%,
+    rgba(0, 0, 0, .7) 18%,
+    transparent 43%,
+    transparent 57%,
+    rgba(0, 0, 0, .7) 82%,
+    #000 100%
+  );
+  mask-image: linear-gradient(
+    90deg,
+    #000 0%,
+    rgba(0, 0, 0, .7) 18%,
+    transparent 43%,
+    transparent 57%,
+    rgba(0, 0, 0, .7) 82%,
+    #000 100%
+  );
+}
+
+.ec-home-page .ec-home-rain-field .ec-home-rain-drop-a,
+.ec-home-page .ec-home-rain-field .ec-home-rain-drop-b,
+.ec-home-page .ec-home-rain-field .ec-home-rain-drop-c,
+.ec-home-page .ec-home-rain-field .ec-home-rain-drop-d {
+  opacity: .48;
+}
+
+.ec-home-page .ec-home-rain-label,
+.ec-home-page .ec-home-rain-code-text {
+  opacity: .62;
+}
+
+.ec-home-page .ec-home-rain-code {
+  opacity: .52;
+}
+
+@media (max-width: 800px) {
+  .ec-home-page .ec-home-rain-field {
+    opacity: .075;
+    -webkit-mask-image: linear-gradient(90deg, #000, transparent 38%, transparent 62%, #000);
+    mask-image: linear-gradient(90deg, #000, transparent 38%, transparent 62%, #000);
+  }
+}
+
+@media (max-width: 520px) {
+  .ec-home-page .ec-home-rain-field {
+    opacity: .045;
+  }
+}
