@@ -207,7 +207,7 @@ const Home = () => {
           </motion.section>
         )}
 
-        <motion.section className="ec-home-benefits" initial={revealInitial} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, amount: 0.15 }} transition={revealTransition}> aria-labelledby="ec-home-benefits-title">
+        <motion.section className="ec-home-benefits" initial={revealInitial} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, amount: 0.15 }} transition={revealTransition} aria-labelledby="ec-home-benefits-title">
           <div className="ec-home-benefits-heading">
             <span className="ec-home-section-kicker">The EatCode approach</span>
             <h2 id="ec-home-benefits-title">Turn what you learn into what you can solve.</h2>
@@ -292,7 +292,7 @@ const Home = () => {
           )}
         </motion.section>
 
-        <motion.section className="ec-home-experience" initial={revealInitial} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, amount: 0.12 }} transition={revealTransition}> aria-labelledby="ec-home-experience-title">
+        <motion.section className="ec-home-experience" initial={revealInitial} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, amount: 0.12 }} transition={revealTransition} aria-labelledby="ec-home-experience-title">
           <div className="ec-home-experience-heading">
             <span className="ec-home-section-kicker">Learn with intention</span>
             <h2 id="ec-home-experience-title">Build understanding that lasts.</h2>
@@ -353,7 +353,7 @@ const Home = () => {
           </div>
         </motion.section>
 
-        <motion.section className="ec-home-study" initial={revealInitial} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, amount: 0.12 }} transition={revealTransition}> aria-labelledby="ec-home-study-title">
+        <motion.section className="ec-home-study" initial={revealInitial} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, amount: 0.12 }} transition={revealTransition} aria-labelledby="ec-home-study-title">
           <div className="ec-home-study-copy">
             <span className="ec-home-section-kicker">Small steps add up</span>
             <h2 id="ec-home-study-title">Make every session count.</h2>
@@ -374,7 +374,7 @@ const Home = () => {
           </div>
         </motion.section>
 
-        <motion.section className="ec-home-faq" initial={revealInitial} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, amount: 0.12 }} transition={revealTransition}> aria-labelledby="ec-home-faq-title">
+        <motion.section className="ec-home-faq" initial={revealInitial} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, amount: 0.12 }} transition={revealTransition} aria-labelledby="ec-home-faq-title">
           <div className="ec-home-faq-heading">
             <span className="ec-home-section-kicker">A few quick answers</span>
             <h2 id="ec-home-faq-title">Getting started with EatCode</h2>
