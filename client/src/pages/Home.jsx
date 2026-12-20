@@ -44,11 +44,16 @@ const Home = () => {
     const load = async () => {
       try {
         const [tr, tp] = await Promise.all([fetchTracks(), fetchTopicSummaries()]);
-        if (Array.isArray(tr)) setTracks(tr);
-        if (Array.isArray(tp)) setTopics(tp);
+        const validTracks = Array.isArray(tr) ? tr.filter((track) => track && typeof track === "object" && track.track) : [];
+        const validTopics = Array.isArray(tp) ? tp.filter((topic) => topic && typeof topic === "object" && (topic._id || topic.id)) : [];
+        setTracks(validTracks);
+        setTopics(validTopics);
         if (uid) {
           const u = await fetchUserByid(uid).catch(() => null);
-          if (u) setCompletedIds(new Set((u.completed || []).map((c) => c.questionId)));
+          const completed = Array.isArray(u?.completed) ? u.completed : [];
+          setCompletedIds(new Set(completed
+            .filter((item) => item && (item.questionId || item.questionId === 0))
+            .map((item) => String(item.questionId))));
         }
       } catch (e) {
         console.error("Error fetching home data:", e);
@@ -141,7 +146,11 @@ const Home = () => {
   }, [shouldReduceMotion]);
 
   const topicCount = useMemo(() => {
-    return new Set(topics.map((t) => (t.name || "Misc").trim())).size;
+    return new Set(
+      topics
+        .map((topic) => (typeof topic.name === "string" ? topic.name.trim() : ""))
+        .filter(Boolean)
+    ).size;
   }, [topics]);
 
   const upNext = useMemo(
@@ -149,8 +158,15 @@ const Home = () => {
     [topics, completedIds]
   );
 
-  const solved = completedIds.size;
-  const rate = topics.length > 0 ? Math.min(100, Math.round((solved / topics.length) * 100)) : 0;
+  const problemIds = useMemo(
+    () => new Set(topics
+      .filter((topic) => topic.kind !== "article")
+      .map((topic) => String(topic._id || topic.id))),
+    [topics]
+  );
+  const solved = [...completedIds].filter((id) => problemIds.has(id)).length;
+  const problemCount = problemIds.size;
+  const rate = problemCount > 0 ? Math.min(100, Math.round((solved / problemCount) * 100)) : 0;
   const activeDemo = demoSnippets[demoLanguage];
   const revealInitial = shouldReduceMotion ? false : { opacity: 0, y: 26 };
   const revealTransition = { duration: 0.65, ease: [0.22, 1, 0.36, 1] };
