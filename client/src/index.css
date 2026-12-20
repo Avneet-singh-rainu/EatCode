@@ -7568,3 +7568,69 @@ html[data-reading-size="xlarge"] { --ec-reading-scale: 1.25; }
     margin-top: 3rem;
   }
 }
+
+
+/* Scroll-linked falling SVG details: a quiet code-rain layer behind the homepage. */
+.ec-home-page {
+  position: relative;
+  isolation: isolate;
+}
+
+.ec-home-page .ec-home-container {
+  position: relative;
+  z-index: 1;
+}
+
+.ec-home-page .ec-home-rain-field {
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  color: var(--ec-accent);
+  opacity: .2;
+  pointer-events: none;
+}
+
+.ec-home-page .ec-home-rain-drop {
+  transform-box: fill-box;
+  will-change: transform;
+}
+
+.ec-home-page .ec-home-rain-drop-a { opacity: .62; }
+.ec-home-page .ec-home-rain-drop-b { opacity: .48; }
+.ec-home-page .ec-home-rain-drop-c { opacity: .34; }
+.ec-home-page .ec-home-rain-drop-d { opacity: .42; }
+
+/* Keep the falling details atmospheric rather than competing with the copy. */
+@media (max-width: 800px) {
+  .ec-home-page .ec-home-rain-field { opacity: .14; }
+  .ec-home-page .ec-home-rain-drop-d { display: none; }
+}
+
+@media (max-width: 520px) {
+  .ec-home-page .ec-home-rain-field { opacity: .1; }
+  .ec-home-page .ec-home-rain-drop-c { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ec-home-page .ec-home-rain-drop { transform: none !important; }
+}
+
+/* Match the vertical rhythm used by the other major homepage sections. */
+.ec-home-page .ec-home-faq {
+  margin-top: clamp(5rem, 8vw, 7rem);
+}
+
+@media (max-width: 800px) {
+  .ec-home-page .ec-home-faq {
+    margin-top: 4rem;
+  }
+}
+
+@media (max-width: 520px) {
+  .ec-home-page .ec-home-faq {
+    margin-top: 3.25rem;
+  }
+}
