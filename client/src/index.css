@@ -6947,3 +6947,35 @@ html[data-reading-size="xlarge"] { --ec-reading-scale: 1.25; }
     animation: none !important;
   }
 }
+
+
+/* Keep the learning mark and headline visually distinct in the animation core. */
+.ec-home-page .ec-home-learning-core {
+  gap: .65rem;
+  width: max-content;
+  max-width: calc(100% - 1.5rem);
+}
+
+.ec-home-page .ec-home-learning-core-mark {
+  margin-bottom: .1rem;
+  flex: 0 0 auto;
+  line-height: 1;
+}
+
+.ec-home-page .ec-home-learning-core strong {
+  display: block;
+  max-width: 100%;
+  line-height: 1.35;
+  white-space: nowrap;
+}
+
+.ec-home-page .ec-home-learning-core small {
+  display: block;
+  line-height: 1.4;
+}
+
+@media (max-width: 680px) {
+  .ec-home-page .ec-home-learning-core strong {
+    font-size: .82rem;
+  }
+}
