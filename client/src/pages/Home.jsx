@@ -154,7 +154,7 @@ const Home = () => {
   }, [topics]);
 
   const upNext = useMemo(
-    () => topics.find((t) => !completedIds.has(t._id || t.id)) || null,
+    () => topics.find((t) => !completedIds.has(String(t._id || t.id))) || null,
     [topics, completedIds]
   );
 
