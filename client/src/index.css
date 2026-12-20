@@ -7550,3 +7550,21 @@ html[data-reading-size="xlarge"] { --ec-reading-scale: 1.25; }
     margin-bottom: 3.25rem;
   }
 }
+
+
+/* Add a clearer pause between the study routine and the closing FAQ section. */
+.ec-home-page .ec-home-faq {
+  margin-top: clamp(4.5rem, 7vw, 6rem);
+}
+
+@media (max-width: 800px) {
+  .ec-home-page .ec-home-faq {
+    margin-top: 3.5rem;
+  }
+}
+
+@media (max-width: 520px) {
+  .ec-home-page .ec-home-faq {
+    margin-top: 3rem;
+  }
+}
