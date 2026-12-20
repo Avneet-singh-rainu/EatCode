@@ -6364,3 +6364,60 @@ html[data-reading-size="xlarge"] { --ec-reading-scale: 1.25; }
     padding: 1.25rem;
   }
 }
+
+
+/* Correct the LEARN / SOLVE / GROW cards (benefit cards, not experience cards). */
+.ec-home-page .ec-home-benefit-card,
+.ec-home-page .ec-home-benefit-card + .ec-home-benefit-card,
+.ec-home-page .ec-home-benefit-card:hover,
+.ec-home-page .ec-home-benefit-card + .ec-home-benefit-card:hover {
+  padding: clamp(1.25rem, 2vw, 1.75rem);
+  border: 0;
+  border-radius: 0.9rem;
+  background: var(--ec-surface-muted);
+  box-shadow: none;
+  transform: none;
+}
+
+.ec-home-page .ec-home-benefit-card:hover,
+.ec-home-page .ec-home-benefit-card + .ec-home-benefit-card:hover {
+  background: var(--ec-surface);
+  transform: translateY(-2px);
+}
+
+/* Reduce the whitespace between the homepage's main sections. */
+.ec-home-page .ec-home-benefits {
+  margin-block: 1.5rem;
+  padding-top: 1rem;
+}
+
+.ec-home-page .ec-home-paths {
+  margin-top: 1.5rem;
+  padding-top: 0;
+}
+
+.ec-home-page .ec-home-experience {
+  margin-top: 2rem;
+}
+
+@media (max-width: 680px) {
+  .ec-home-page .ec-home-benefit-card,
+  .ec-home-page .ec-home-benefit-card + .ec-home-benefit-card,
+  .ec-home-page .ec-home-benefit-card:hover,
+  .ec-home-page .ec-home-benefit-card + .ec-home-benefit-card:hover {
+    padding: 1.2rem;
+  }
+
+  .ec-home-page .ec-home-benefits {
+    margin-block: 1.5rem;
+    padding-top: 0.5rem;
+  }
+
+  .ec-home-page .ec-home-paths {
+    margin-top: 1.5rem;
+  }
+
+  .ec-home-page .ec-home-experience {
+    margin-top: 2rem;
+  }
+}
