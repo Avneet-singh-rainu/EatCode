@@ -192,32 +192,62 @@ const Home = () => {
   return (
     <main ref={homeRef} className="ec-home-page">
       <svg className="ec-home-rain-field" viewBox="0 0 1440 2400" preserveAspectRatio="none" fill="none" aria-hidden="true">
-        <g className="ec-home-rain-drop ec-home-rain-drop-a" stroke="currentColor" strokeWidth="1.5">
-          <path d="M180 90v76m0 0-5-8m5 8 5-8" /><circle cx="180" cy="178" r="3" fill="currentColor" stroke="none" />
-          <path d="M230 330v48m0 0-4-7m4 7 4-7" /><circle cx="230" cy="390" r="2.5" fill="currentColor" stroke="none" />
-          <path d="M120 690v68m0 0-5-8m5 8 5-8" /><circle cx="120" cy="770" r="3" fill="currentColor" stroke="none" />
+        {/* Data moving through a simple input → process → output pipeline. */}
+        <g className="ec-home-rain-drop ec-home-rain-drop-a" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+          <rect x="105" y="115" width="112" height="54" rx="10" />
+          <text x="161" y="148" textAnchor="middle" fill="currentColor" stroke="none" className="ec-home-rain-label">INPUT</text>
+          <path d="M217 142h76m-10-8 10 8-10 8" />
+          <rect x="293" y="115" width="126" height="54" rx="10" />
+          <text x="356" y="148" textAnchor="middle" fill="currentColor" stroke="none" className="ec-home-rain-label">PROCESS</text>
+          <path d="M419 142h76m-10-8 10 8-10 8" />
+          <rect x="495" y="115" width="112" height="54" rx="10" />
+          <text x="551" y="148" textAnchor="middle" fill="currentColor" stroke="none" className="ec-home-rain-label">OUTPUT</text>
+          <path d="M161 190v32m0 0-6-8m6 8 6-8" opacity=".7" />
         </g>
-        <g className="ec-home-rain-drop ec-home-rain-drop-b" stroke="currentColor" strokeWidth="1.5">
-          <path d="M1190 160v64m0 0-5-8m5 8 5-8" /><circle cx="1190" cy="238" r="3" fill="currentColor" stroke="none" />
-          <path d="M1280 520v82m0 0-5-8m5 8 5-8" /><circle cx="1280" cy="614" r="2.5" fill="currentColor" stroke="none" />
-          <path d="M1130 920v54m0 0-4-7m4 7 4-7" /><circle cx="1130" cy="986" r="3" fill="currentColor" stroke="none" />
+
+        {/* A decision branch: the familiar shape behind if / else logic. */}
+        <g className="ec-home-rain-drop ec-home-rain-drop-b" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M1125 360 1200 410 1125 460 1050 410Z" />
+          <text x="1125" y="416" textAnchor="middle" fill="currentColor" stroke="none" className="ec-home-rain-label">IF</text>
+          <path d="M1050 410h-62v-38m0 0-7 9m7-9 7 9M1200 410h62v38m0 0-7-9m7 9 7-9" />
+          <text x="968" y="355" className="ec-home-rain-label" fill="currentColor" stroke="none">TRUE</text>
+          <text x="1268" y="475" className="ec-home-rain-label" fill="currentColor" stroke="none">ELSE</text>
         </g>
-        <g className="ec-home-rain-drop ec-home-rain-drop-c" fill="currentColor">
-          <circle cx="420" cy="250" r="3" /><circle cx="480" cy="560" r="2" /><circle cx="360" cy="980" r="3" />
-          <path d="M520 1120h18v2h-18zM529 1112v18h2v-18z" opacity=".7" />
-          <circle cx="650" cy="1480" r="2.5" /><circle cx="780" cy="1880" r="3" />
+
+        {/* Function signature and a compact code block. */}
+        <g className="ec-home-rain-drop ec-home-rain-drop-c" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M285 850h-18v150h18M470 850h18v150h-18" />
+          <text x="310" y="880" fill="currentColor" stroke="none" className="ec-home-rain-code-text">function solve(input) {"{"}</text>
+          <path d="M322 908h116M322 936h84M322 964h132" opacity=".8" />
+          <text x="310" y="1030" fill="currentColor" stroke="none" className="ec-home-rain-code-text">{"}"}</text>
+          <path d="M310 1080h160" strokeDasharray="5 8" opacity=".6" />
         </g>
-        <g className="ec-home-rain-drop ec-home-rain-drop-d" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round">
-          <path d="M900 360l10 10-10 10-10-10zM300 1320l8 8-8 8-8-8zM1040 1720l9 9-9 9-9-9z" />
-          <path d="M700 760h18m-9-9v18M1360 1260h16m-8-8v16M170 1940h18m-9-9v18" />
+
+        {/* Array indexing and linked data: structures developers work with daily. */}
+        <g className="ec-home-rain-drop ec-home-rain-drop-d" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+          <rect x="870" y="1190" width="66" height="58" rx="7" />
+          <rect x="936" y="1190" width="66" height="58" rx="7" />
+          <rect x="1002" y="1190" width="66" height="58" rx="7" />
+          <text x="903" y="1227" textAnchor="middle" fill="currentColor" stroke="none" className="ec-home-rain-code-text">0</text>
+          <text x="969" y="1227" textAnchor="middle" fill="currentColor" stroke="none" className="ec-home-rain-code-text">1</text>
+          <text x="1035" y="1227" textAnchor="middle" fill="currentColor" stroke="none" className="ec-home-rain-code-text">2</text>
+          <path d="M903 1260v22m66-22v22m66-22v22" opacity=".65" />
+          <text x="870" y="1320" fill="currentColor" stroke="none" className="ec-home-rain-label">ARRAY INDEX</text>
         </g>
+
+        {/* Database cylinder with a query flowing in and results flowing out. */}
+        <g className="ec-home-rain-drop ec-home-rain-drop-a" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+          <ellipse cx="1170" cy="1760" rx="76" ry="23" />
+          <path d="M1094 1760v92c0 13 34 23 76 23s76-10 76-23v-92M1094 1806c0 13 34 23 76 23s76-10 76-23" />
+          <text x="1170" y="1800" textAnchor="middle" fill="currentColor" stroke="none" className="ec-home-rain-label">DATABASE</text>
+          <path d="M1000 1806h-52m8-8-8 8 8 8M1288 1806h52m-8-8 8 8-8 8" />
+        </g>
+
+        {/* Small code tokens tie the larger diagrams together. */}
         <g className="ec-home-rain-drop ec-home-rain-code" fill="currentColor">
-          <text x="360" y="420">{`</>`}</text>
-          <text x="1010" y="700">{`{ }`}</text>
-          <text x="250" y="1160">01</text>
-          <text x="1190" y="1480">;</text>
-          <text x="570" y="2040">{`</>`}</text>
-          <path d="M850 1080h34v3h-34zM865 1065h3v34h-3z" opacity=".8" />
+          <text x="710" y="570">{"if (ready)"}</text>
+          <text x="180" y="1510">{"O(n log n)"}</text>
+          <text x="690" y="2070">{"return result;"}</text>
         </g>
       </svg>
       <div className="ec-home-container">
