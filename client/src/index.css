@@ -8265,3 +8265,15 @@ html[data-reading-size="xlarge"] { --ec-reading-scale: 1.25; }
 @media (prefers-reduced-motion: reduce) {
   .ec-explore-row, .ec-explore-row-arrow { transition: none; }
 }
+
+/* Keep the hero language tabs visually integrated with the dark code panel. */
+.ec-home-page .ec-home-code-language-tabs {
+  background: #171a23;
+}
+.ec-home-page .ec-home-code-language-tabs button {
+  color: #aeb6c6;
+}
+.ec-home-page .ec-home-code-language-tabs button:hover,
+.ec-home-page .ec-home-code-language-tabs button.active {
+  color: var(--ec-accent);
+}
