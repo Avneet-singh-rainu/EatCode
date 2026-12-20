@@ -151,24 +151,22 @@ const Home = () => {
         </section>
 
         {!loading && upNext && (
-          <section className="ec-home-continue">
-            <div className="ec-home-continue-icon" aria-hidden="true">↗</div>
+          <section className="ec-home-continue" aria-label="Recommended next step">
             <div className="ec-home-continue-copy">
               <span className="ec-home-section-kicker">
                 {solved > 0 ? "Keep your momentum" : "A good place to start"}
               </span>
+              <span className="ec-home-continue-eyebrow">UP NEXT IN YOUR LEARNING PATH</span>
               <h2>{upNext.title}</h2>
-              <p>
-                {upNext.track} <span>·</span> {upNext.name}
+              <div className="ec-home-continue-meta">
+                <span>{upNext.track}</span>
+                <span>{upNext.name}</span>
                 {upNext.kind !== "article" && (
-                  <>
-                    <span>·</span>
-                    <span className={difficultyColor(upNext.difficulty)}>
-                      {upNext.difficulty}
-                    </span>
-                  </>
+                  <span className={difficultyColor(upNext.difficulty)}>
+                    {upNext.difficulty}
+                  </span>
                 )}
-              </p>
+              </div>
               {uid && (
                 <div
                   className="ec-home-progress"
