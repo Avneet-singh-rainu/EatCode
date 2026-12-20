@@ -7851,7 +7851,8 @@ html[data-reading-size="xlarge"] { --ec-reading-scale: 1.25; }
   }
 }
 
-/* Give the first FAQ the same top separator as the rest of the list. */
+/* Keep FAQ separators consistent: the first item needs a bottom rule, not a top rule. */
 .ec-home-page .ec-home-faq-list details:first-child {
-  border-top: 1px solid var(--ec-border);
+  border-top: 0;
+  border-bottom: 1px solid var(--ec-border);
 }
