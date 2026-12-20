@@ -287,6 +287,13 @@ const Home = () => {
             <span className="ec-home-section-kicker">Learn with intention</span>
             <h2 id="ec-home-experience-title">Build understanding that lasts.</h2>
             <p>Move beyond collecting bookmarks. Build understanding through a repeatable learning routine.</p>
+            <svg className="ec-home-experience-art" viewBox="0 0 260 76" fill="none" aria-hidden="true">
+              <path className="ec-home-experience-art-line" d="M5 52C43 52 42 18 82 18S121 58 160 58 207 25 255 25" stroke="currentColor" strokeWidth="1.5" strokeDasharray="4 6" />
+              <circle cx="82" cy="18" r="5" fill="var(--ec-accent)" />
+              <circle cx="160" cy="58" r="5" fill="var(--ec-accent)" />
+              <circle cx="255" cy="25" r="5" fill="var(--ec-accent)" />
+              <circle className="ec-home-experience-art-pulse" cx="82" cy="18" r="11" stroke="var(--ec-accent)" />
+            </svg>
           </div>
           <div className="ec-home-experience-grid">
             <article className="ec-home-experience-card">
