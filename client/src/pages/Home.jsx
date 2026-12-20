@@ -211,6 +211,14 @@ const Home = () => {
           <path d="M900 360l10 10-10 10-10-10zM300 1320l8 8-8 8-8-8zM1040 1720l9 9-9 9-9-9z" />
           <path d="M700 760h18m-9-9v18M1360 1260h16m-8-8v16M170 1940h18m-9-9v18" />
         </g>
+        <g className="ec-home-rain-drop ec-home-rain-code" fill="currentColor">
+          <text x="360" y="420">{`</>`}</text>
+          <text x="1010" y="700">{`{ }`}</text>
+          <text x="250" y="1160">01</text>
+          <text x="1190" y="1480">;</text>
+          <text x="570" y="2040">{`</>`}</text>
+          <path d="M850 1080h34v3h-34zM865 1065h3v34h-3z" opacity=".8" />
+        </g>
       </svg>
       <div className="ec-home-container">
         <motion.section className="ec-home-hero" initial={shouldReduceMotion ? false : { opacity: 0, y: 18 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}>
