@@ -6292,3 +6292,18 @@ html[data-reading-size="xlarge"] { --ec-reading-scale: 1.25; }
     align-items: flex-start;
   }
 }
+
+
+/* Keep homepage sections distinct through spacing and typography, not divider lines. */
+.ec-home-page .ec-home-paths {
+  border-top: 0;
+}
+
+.ec-home-page .ec-home-continue {
+  border-top: 0;
+  border-bottom: 0;
+}
+
+.ec-app-footer::before {
+  display: none;
+}
