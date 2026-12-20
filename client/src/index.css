@@ -7676,3 +7676,67 @@ html[data-reading-size="xlarge"] { --ec-reading-scale: 1.25; }
     font-size: 0.83rem;
   }
 }
+
+
+/* Make the decorative layer communicate programming, not generic falling shapes. */
+.ec-home-page .ec-home-rain-field {
+  opacity: .3;
+}
+
+.ec-home-page .ec-home-rain-code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 34px;
+  font-weight: 700;
+  letter-spacing: -2px;
+  opacity: .72;
+}
+
+.ec-home-page .ec-home-rain-drop-a,
+.ec-home-page .ec-home-rain-drop-b {
+  opacity: .82;
+}
+
+.ec-home-page .ec-home-rain-drop-c {
+  opacity: .62;
+}
+
+.ec-home-page .ec-home-rain-drop-d {
+  opacity: .7;
+}
+
+@media (max-width: 800px) {
+  .ec-home-page .ec-home-rain-field {
+    opacity: .23;
+  }
+
+  .ec-home-page .ec-home-rain-code {
+    font-size: 28px;
+  }
+}
+
+@media (max-width: 520px) {
+  .ec-home-page .ec-home-rain-field {
+    opacity: .19;
+  }
+
+  .ec-home-page .ec-home-rain-code {
+    font-size: 24px;
+  }
+}
+
+/* Increase the visual break between the study section and FAQ at every size. */
+.ec-home-page .ec-home-faq {
+  margin-top: clamp(7rem, 11vw, 10rem);
+}
+
+@media (max-width: 800px) {
+  .ec-home-page .ec-home-faq {
+    margin-top: 6rem;
+  }
+}
+
+@media (max-width: 520px) {
+  .ec-home-page .ec-home-faq {
+    margin-top: 5rem;
+  }
+}
