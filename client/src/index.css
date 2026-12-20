@@ -7501,3 +7501,52 @@ html[data-reading-size="xlarge"] { --ec-reading-scale: 1.25; }
 @media(prefers-reduced-motion:reduce) {
   .ec-home-page .ec-home-network-path,.ec-home-page .ec-home-network-pulse { animation:none !important; }
 }
+
+
+/* Give the homepage sections more room to breathe without adding extra panels. */
+.ec-home-page .ec-home-hero {
+  margin-bottom: clamp(4.5rem, 7vw, 6.5rem);
+}
+
+.ec-home-page .ec-home-stats {
+  margin-bottom: clamp(2.5rem, 4vw, 3.5rem);
+}
+
+.ec-home-page .ec-home-paths {
+  margin-top: clamp(5rem, 8vw, 7rem);
+  margin-bottom: clamp(5rem, 8vw, 7rem);
+}
+
+.ec-home-page .ec-home-experience {
+  margin-top: clamp(5rem, 8vw, 7rem);
+}
+
+.ec-home-page .ec-home-study {
+  margin-top: clamp(5rem, 8vw, 7rem);
+}
+
+@media (max-width: 800px) {
+  .ec-home-page .ec-home-hero {
+    margin-bottom: 3.75rem;
+  }
+
+  .ec-home-page .ec-home-paths,
+  .ec-home-page .ec-home-experience,
+  .ec-home-page .ec-home-study {
+    margin-top: 4rem;
+    margin-bottom: 4rem;
+  }
+}
+
+@media (max-width: 520px) {
+  .ec-home-page .ec-home-hero {
+    margin-bottom: 3rem;
+  }
+
+  .ec-home-page .ec-home-paths,
+  .ec-home-page .ec-home-experience,
+  .ec-home-page .ec-home-study {
+    margin-top: 3.25rem;
+    margin-bottom: 3.25rem;
+  }
+}
