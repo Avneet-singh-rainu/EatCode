@@ -7850,3 +7850,8 @@ html[data-reading-size="xlarge"] { --ec-reading-scale: 1.25; }
     opacity: .045;
   }
 }
+
+/* Give the first FAQ the same top separator as the rest of the list. */
+.ec-home-page .ec-home-faq-list details:first-child {
+  border-top: 1px solid var(--ec-border);
+}
