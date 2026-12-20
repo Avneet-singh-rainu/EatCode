@@ -203,28 +203,28 @@ const Home = () => {
 
         <section className="ec-home-benefits" aria-labelledby="ec-home-benefits-title">
           <div className="ec-home-benefits-heading">
-            <span className="ec-home-section-kicker">A simple learning loop</span>
-            <h2 id="ec-home-benefits-title">From first principles to real problem-solving.</h2>
-            <p>A connected learning experience built around how developers actually grow.</p>
+            <span className="ec-home-section-kicker">The EatCode approach</span>
+            <h2 id="ec-home-benefits-title">Turn what you learn into what you can solve.</h2>
+            <p>
+              Every concept is a starting point. Understand the fundamentals,
+              challenge yourself with problems, and build confidence one topic at a time.
+            </p>
           </div>
           <div className="ec-home-benefit-grid">
             <article className="ec-home-benefit-card">
-              <span className="ec-home-benefit-number">01</span>
-              <div className="ec-home-benefit-icon" aria-hidden="true">⌘</div>
-              <h3>Understand the concept</h3>
-              <p>Build a strong foundation with focused articles and topic explanations.</p>
+              <span className="ec-home-benefit-number">01 / LEARN</span>
+              <h3>Understand the fundamentals</h3>
+              <p>Explore focused articles that make complex programming concepts easier to understand.</p>
             </article>
             <article className="ec-home-benefit-card">
-              <span className="ec-home-benefit-number">02</span>
-              <div className="ec-home-benefit-icon" aria-hidden="true">{ "{ }" }</div>
-              <h3>Put it into practice</h3>
-              <p>Apply what you learn by working through programming problems.</p>
+              <span className="ec-home-benefit-number">02 / SOLVE</span>
+              <h3>Put knowledge to work</h3>
+              <p>Apply what you know to programming challenges that test and strengthen your understanding.</p>
             </article>
             <article className="ec-home-benefit-card">
-              <span className="ec-home-benefit-number">03</span>
-              <div className="ec-home-benefit-icon" aria-hidden="true">↗</div>
-              <h3>See your progress</h3>
-              <p>Keep track of completed topics and pick up where you left off.</p>
+              <span className="ec-home-benefit-number">03 / GROW</span>
+              <h3>Build lasting progress</h3>
+              <p>See what you have completed, find what to learn next, and pick up where you left off.</p>
             </article>
           </div>
         </section>
