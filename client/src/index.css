@@ -6979,3 +6979,30 @@ html[data-reading-size="xlarge"] { --ec-reading-scale: 1.25; }
     font-size: .82rem;
   }
 }
+
+
+/* Centre the learning message without the overlapping decorative glyph. */
+.ec-home-page .ec-home-learning-core {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: .45rem;
+  width: min(18rem, calc(100% - 2rem));
+  padding: 1rem 1.25rem;
+  border: 1px solid color-mix(in srgb, var(--ec-accent) 24%, var(--ec-border));
+  border-radius: 1rem;
+  background: color-mix(in srgb, var(--ec-surface) 94%, transparent);
+  box-shadow: 0 12px 36px color-mix(in srgb, #000 10%, transparent);
+  z-index: 2;
+}
+
+.ec-home-page .ec-home-learning-core strong {
+  white-space: normal;
+  text-align: center;
+  line-height: 1.3;
+}
+
+.ec-home-page .ec-home-learning-core small {
+  text-align: center;
+}
