@@ -235,12 +235,6 @@ const Home = () => {
               <h2>Explore learning paths</h2>
               <p>Pick a track and make steady progress at your own pace.</p>
             </div>
-            <svg className="ec-home-paths-art" viewBox="0 0 220 104" fill="none" aria-hidden="true">
-              <path d="M8 78C42 78 40 25 78 25S116 78 150 78 176 32 212 32" stroke="currentColor" strokeWidth="1.5" strokeDasharray="4 6" opacity=".42"/>
-              <path d="M8 92H212" stroke="currentColor" strokeWidth="1" opacity=".12"/>
-              <circle cx="78" cy="25" r="5" fill="var(--ec-accent)"/><circle cx="150" cy="78" r="5" fill="var(--ec-accent)"/><circle cx="212" cy="32" r="5" fill="var(--ec-accent)"/>
-              <circle cx="78" cy="25" r="11" stroke="var(--ec-accent)" opacity=".22"/><circle cx="150" cy="78" r="11" stroke="var(--ec-accent)" opacity=".22"/>
-            </svg>
             <Link to="/topics" className="ec-home-view-all">
               Browse all <span aria-hidden="true">→</span>
             </Link>
