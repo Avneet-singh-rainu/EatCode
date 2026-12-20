@@ -5509,10 +5509,6 @@ html[data-reading-size="xlarge"] { --ec-reading-scale: 1.25; }
   }
 }
 
-/* Keep the default EatCode mark visible against the dark navbar. */
-.dark .ec-navbar-brand-logo-default {
-  filter: brightness(0) invert(1);
-}
 
 
 /* Homepage spacing and visual rhythm refinement. */
