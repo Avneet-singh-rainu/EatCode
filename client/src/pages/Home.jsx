@@ -319,7 +319,7 @@ const Home = () => {
             <div className="ec-home-learning-node ec-home-learning-node-read"><span>01</span><strong>Read</strong><small>Build the mental model</small></div>
             <div className="ec-home-learning-node ec-home-learning-node-apply"><span>02</span><strong>Apply</strong><small>Turn ideas into skills</small></div>
             <div className="ec-home-learning-node ec-home-learning-node-revisit"><span>03</span><strong>Revisit</strong><small>Make knowledge stick</small></div>
-            <div className="ec-home-learning-core"><span className="ec-home-learning-core-mark">∿</span><strong>Learn. Practice. Grow.</strong><small>Progress is a cycle.</small></div>
+            <div className="ec-home-learning-core"><strong>Learn. Practice. Grow.</strong><small>Progress is a cycle.</small></div>
           </div>
           <div className="ec-home-experience-grid">
             <article className="ec-home-experience-card">
