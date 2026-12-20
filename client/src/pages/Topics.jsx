@@ -180,8 +180,19 @@ const Topics = () => {
           </div>
 
           {loading ? (
-            <div className="ec-topics-grid" role="status" aria-busy="true" aria-label="Loading learning paths">
-              {Array.from({ length: 4 }).map((_, index) => <div className="ec-topics-skeleton" key={index}><span /><i /><i /><b /></div>)}
+            <div className="ec-explore-list ec-explore-list-skeleton" role="status" aria-busy="true" aria-label="Loading learning paths">
+              {Array.from({ length: 4 }).map((_, index) => (
+                <div className="ec-explore-skeleton-row" key={index}>
+                  <span className="ec-explore-skeleton-index" />
+                  <span className="ec-explore-skeleton-main">
+                    <i />
+                    <i />
+                  </span>
+                  <span className="ec-explore-skeleton-metrics">
+                    <i /><i /><i />
+                  </span>
+                </div>
+              ))}
             </div>
           ) : filteredTracks.length === 0 ? (
             <div className="ec-topics-empty">
