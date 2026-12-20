@@ -255,18 +255,17 @@ const Home = () => {
                 <Link
                   key={track.track}
                   to={`/topics/${trackSlug(track.track)}`}
-                  className="ec-home-track-card"
+                  className="ec-home-track-link"
                 >
-                  <div className="ec-home-track-card-top">
-                    <TrackMark name={track.track} />
-                    <span className="ec-home-track-arrow" aria-hidden="true">↗</span>
-                  </div>
-                  <h3>{track.track}</h3>
-                  <p>
-                    {track.topics} topic{track.topics !== 1 ? "s" : ""}
-                    <span>·</span>
-                    {track.problems} problem{track.problems !== 1 ? "s" : ""}
-                  </p>
+                  <span className="ec-home-track-link-copy">
+                    <strong>{track.track}</strong>
+                    <span className="ec-home-track-link-meta">
+                      {track.topics} topic{track.topics !== 1 ? "s" : ""}
+                      <span aria-hidden="true">·</span>
+                      {track.problems} problem{track.problems !== 1 ? "s" : ""}
+                    </span>
+                  </span>
+                  <span className="ec-home-track-arrow" aria-hidden="true">↗</span>
                 </Link>
               ))}
             </div>
