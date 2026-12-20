@@ -75,6 +75,8 @@ const Home = () => {
         [".ec-home-benefit-card", ".ec-home-benefit-grid"],
         [".ec-home-paths-heading > *", ".ec-home-paths"],
         [".ec-home-track-link", ".ec-home-track-grid"],
+        [".ec-home-method-heading > *", ".ec-home-method"],
+        [".ec-home-method-step", ".ec-home-method-grid"],
         [".ec-home-experience-heading > *", ".ec-home-experience"],
         [".ec-home-learning-node", ".ec-home-learning-visual"],
         [".ec-home-study-copy > *", ".ec-home-study"],
@@ -460,6 +462,44 @@ const Home = () => {
               <Link to="/topics">Visit Explore</Link>
             </div>
           )}
+        </motion.section>
+
+        <motion.section className="ec-home-method" initial={revealInitial} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, amount: 0.12 }} transition={revealTransition} aria-labelledby="ec-home-method-title">
+          <div className="ec-home-method-heading">
+            <span className="ec-home-section-kicker">Think before you code</span>
+            <h2 id="ec-home-method-title">A repeatable way to solve harder problems.</h2>
+            <p>Good problem solving is a process. Slow down, make the logic clear, then turn that clarity into code.</p>
+          </div>
+          <div className="ec-home-method-grid">
+            <article className="ec-home-method-step">
+              <span className="ec-home-method-index">01</span>
+              <span className="ec-home-method-label">UNDERSTAND</span>
+              <h3>Define the problem</h3>
+              <p>Identify the inputs, expected output, constraints and the edge cases hidden in the question.</p>
+            </article>
+            <article className="ec-home-method-step">
+              <span className="ec-home-method-index">02</span>
+              <span className="ec-home-method-label">PLAN</span>
+              <h3>Choose an approach</h3>
+              <p>Start with a straightforward solution. Pick the data structures and steps that fit the task.</p>
+            </article>
+            <article className="ec-home-method-step">
+              <span className="ec-home-method-index">03</span>
+              <span className="ec-home-method-label">TRACE</span>
+              <h3>Test the logic</h3>
+              <p>Walk through a small example by hand. Check boundaries before writing the full implementation.</p>
+            </article>
+            <article className="ec-home-method-step">
+              <span className="ec-home-method-index">04</span>
+              <span className="ec-home-method-label">REFINE</span>
+              <h3>Improve with purpose</h3>
+              <p>Review time and space complexity, then optimize only where the constraints call for it.</p>
+            </article>
+          </div>
+          <div className="ec-home-method-footer">
+            <span>Clarity first. Code second.</span>
+            <Link to="/topics" className="ec-home-view-all">Put it into practice <span aria-hidden="true">→</span></Link>
+          </div>
         </motion.section>
 
         <motion.section className="ec-home-experience" initial={revealInitial} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, amount: 0.12 }} transition={revealTransition} aria-labelledby="ec-home-experience-title">
