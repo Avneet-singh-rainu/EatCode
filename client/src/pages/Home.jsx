@@ -203,16 +203,25 @@ const Home = () => {
           <div className="ec-home-benefit-grid">
             <article className="ec-home-benefit-card">
               <span className="ec-home-benefit-number">01 / LEARN</span>
+              <span className="ec-home-benefit-icon" aria-hidden="true">
+                <svg viewBox="0 0 40 40" fill="none"><path d="M8 8.5A4.5 4.5 0 0 1 12.5 4H33v27H12.5A4.5 4.5 0 0 0 8 35.5v-27Z" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round"/><path d="M8 9h20M15 14h11M15 19h8M8 31a4.5 4.5 0 0 1 4.5-4.5H33" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round"/></svg>
+              </span>
 <h3>Understand the fundamentals</h3>
               <p>Explore focused articles that make complex programming concepts easier to understand.</p>
             </article>
             <article className="ec-home-benefit-card">
               <span className="ec-home-benefit-number">02 / SOLVE</span>
+              <span className="ec-home-benefit-icon" aria-hidden="true">
+                <svg viewBox="0 0 40 40" fill="none"><rect x="4" y="6" width="32" height="28" rx="6" stroke="currentColor" strokeWidth="1.7"/><path d="M4 13h32M12 20l4 4-4 4M21 28h8" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"/><circle cx="9" cy="9.5" r="1" fill="currentColor"/></svg>
+              </span>
 <h3>Put knowledge to work</h3>
               <p>Apply what you know to programming challenges that test and strengthen your understanding.</p>
             </article>
             <article className="ec-home-benefit-card">
               <span className="ec-home-benefit-number">03 / GROW</span>
+              <span className="ec-home-benefit-icon" aria-hidden="true">
+                <svg viewBox="0 0 40 40" fill="none"><path d="M7 32V8M7 32h27" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round"/><path d="m12 26 7-8 5 4 9-12" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/><path d="M26 10h7v7" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/></svg>
+              </span>
 <h3>Build lasting progress</h3>
               <p>See what you have completed, find what to learn next, and pick up where you left off.</p>
             </article>
@@ -221,11 +230,17 @@ const Home = () => {
 
         <section className="ec-home-paths">
           <div className="ec-home-section-header">
-            <div>
+            <div className="ec-home-paths-heading">
               <span className="ec-home-section-kicker">Choose your direction</span>
               <h2>Explore learning paths</h2>
               <p>Pick a track and make steady progress at your own pace.</p>
             </div>
+            <svg className="ec-home-paths-art" viewBox="0 0 220 104" fill="none" aria-hidden="true">
+              <path d="M8 78C42 78 40 25 78 25S116 78 150 78 176 32 212 32" stroke="currentColor" strokeWidth="1.5" strokeDasharray="4 6" opacity=".42"/>
+              <path d="M8 92H212" stroke="currentColor" strokeWidth="1" opacity=".12"/>
+              <circle cx="78" cy="25" r="5" fill="var(--ec-accent)"/><circle cx="150" cy="78" r="5" fill="var(--ec-accent)"/><circle cx="212" cy="32" r="5" fill="var(--ec-accent)"/>
+              <circle cx="78" cy="25" r="11" stroke="var(--ec-accent)" opacity=".22"/><circle cx="150" cy="78" r="11" stroke="var(--ec-accent)" opacity=".22"/>
+            </svg>
             <Link to="/topics" className="ec-home-view-all">
               Browse all <span aria-hidden="true">→</span>
             </Link>
@@ -275,16 +290,19 @@ const Home = () => {
           </div>
           <div className="ec-home-experience-grid">
             <article className="ec-home-experience-card">
+              <span className="ec-home-experience-icon"><svg viewBox="0 0 36 36" fill="none" aria-hidden="true"><path d="M7 7h22v23H7z" stroke="currentColor" strokeWidth="1.5"/><path d="M12 13h12M12 18h12M12 23h8" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"/></svg></span>
               <span className="ec-home-experience-index">01 / READ</span>
               <h3>Start with the why</h3>
               <p>Read focused explanations, follow examples and understand the idea before jumping into a solution.</p>
             </article>
             <article className="ec-home-experience-card">
+              <span className="ec-home-experience-icon"><svg viewBox="0 0 36 36" fill="none" aria-hidden="true"><path d="m7 11 7 7-7 7M18 25h11" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"/><rect x="3" y="4" width="30" height="28" rx="5" stroke="currentColor" strokeWidth="1.4" opacity=".55"/></svg></span>
               <span className="ec-home-experience-index">02 / APPLY</span>
               <h3>Learn by solving</h3>
               <p>Turn concepts into practical skills with programming problems. Try, make mistakes and refine your approach.</p>
             </article>
             <article className="ec-home-experience-card">
+              <span className="ec-home-experience-icon"><svg viewBox="0 0 36 36" fill="none" aria-hidden="true"><path d="M6 28V8M6 28h25M11 23l6-7 5 4 8-10" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"/><path d="M24 15h6v6" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"/></svg></span>
               <span className="ec-home-experience-index">03 / REVISIT</span>
               <h3>Keep your progress visible</h3>
               <p>Mark work as complete, revisit important explanations and pick up where you left off.</p>
@@ -299,7 +317,14 @@ const Home = () => {
             <p>You do not need to master everything in one sitting. Choose one topic, give it your attention and return tomorrow for the next step.</p>
             <Link to="/topics" className="ec-home-primary-action">Find your next topic <span aria-hidden="true">→</span></Link>
           </div>
-          <div className="ec-home-study-list">
+          <div className="ec-home-study-list" aria-label="A simple learning routine">
+            <svg className="ec-home-study-art" viewBox="0 0 420 54" fill="none" aria-hidden="true">
+              <path d="M12 27H408" stroke="currentColor" strokeWidth="1.5" strokeDasharray="4 7" opacity=".28"/>
+              <circle cx="18" cy="27" r="8" fill="var(--ec-accent)" fillOpacity=".16" stroke="var(--ec-accent)"/>
+              <circle cx="210" cy="27" r="8" fill="var(--ec-accent)" fillOpacity=".16" stroke="var(--ec-accent)"/>
+              <circle cx="402" cy="27" r="8" fill="var(--ec-accent)" fillOpacity=".16" stroke="var(--ec-accent)"/>
+              <path d="m14 27 3 3 5-6M206 27l3 3 5-6M398 27l3 3 5-6" stroke="var(--ec-accent)" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
+            </svg>
             <div><span>01</span><p><strong>Choose one topic</strong><small>Keep the goal clear and manageable.</small></p></div>
             <div><span>02</span><p><strong>Understand before moving on</strong><small>Take time with examples and tricky details.</small></p></div>
             <div><span>03</span><p><strong>Practice and revisit</strong><small>Build confidence through repetition.</small></p></div>
