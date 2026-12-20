@@ -86,13 +86,13 @@ const Home = () => {
               A better way to learn
             </span>
             <h1>
-              Build your skills.
+              Learn with clarity.
               <br />
-              <span>One problem at a time.</span>
+              <span>Grow with every solve.</span>
             </h1>
             <p className="ec-home-intro">
-              Practical programming, data structures and algorithms — explained
-              clearly, then learned by doing.
+              Your space to understand programming, master data structures and
+              algorithms, and turn what you learn into skills you can use.
             </p>
             <div className="ec-home-actions">
               <Link to="/topics" className="ec-home-primary-action">
@@ -103,6 +103,11 @@ const Home = () => {
                   Create a free account
                 </Link>
               )}
+            </div>
+            <div className="ec-home-proof-points" aria-label="How EatCode helps you learn">
+              <span><i aria-hidden="true">✓</i> Clear explanations</span>
+              <span><i aria-hidden="true">✓</i> Hands-on practice</span>
+              <span><i aria-hidden="true">✓</i> Visible progress</span>
             </div>
           </div>
 
