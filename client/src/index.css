@@ -7473,3 +7473,31 @@ html[data-reading-size="xlarge"] { --ec-reading-scale: 1.25; }
   .ec-home-page .ec-home-art-spark,.ec-home-page .ec-home-art-orbit-one,.ec-home-page .ec-home-art-orbit-two { animation:none !important; }
   .ec-home-page .ec-home-code-window,.ec-home-page .ec-home-benefit-icon svg,.ec-home-page .ec-home-track-arrow { transition:none !important; }
 }
+
+.ec-home-page .ec-home-hero-network {
+  position:absolute;
+  z-index:-2;
+  width:125%;
+  height:118%;
+  max-width:none;
+  color:var(--ec-accent);
+  opacity:.18;
+  overflow:visible;
+  pointer-events:none;
+}
+.ec-home-page .ec-home-network-path {
+  animation:ec-home-network-flow 18s linear infinite;
+}
+.ec-home-page .ec-home-network-pulse {
+  transform-box:fill-box;
+  transform-origin:center;
+  animation:ec-home-network-pulse 3.6s ease-out infinite;
+}
+@keyframes ec-home-network-flow { to { stroke-dashoffset:-144; } }
+@keyframes ec-home-network-pulse {
+  0% { opacity:.8; transform:scale(.65); }
+  80%,100% { opacity:0; transform:scale(1.8); }
+}
+@media(prefers-reduced-motion:reduce) {
+  .ec-home-page .ec-home-network-path,.ec-home-page .ec-home-network-pulse { animation:none !important; }
+}
