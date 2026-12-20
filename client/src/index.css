@@ -7740,3 +7740,59 @@ html[data-reading-size="xlarge"] { --ec-reading-scale: 1.25; }
     margin-top: 5rem;
   }
 }
+
+
+/* Use the requested wide pause before the FAQ, while keeping it fluid with viewport width. */
+.ec-home-page .ec-home-faq {
+  margin-top: clamp(7rem, 16vw, 14rem);
+}
+
+/* Make the scroll-linked background read as real programming concepts. */
+.ec-home-page .ec-home-rain-field {
+  opacity: .28;
+}
+
+.ec-home-page .ec-home-rain-field .ec-home-rain-drop-a,
+.ec-home-page .ec-home-rain-field .ec-home-rain-drop-b,
+.ec-home-page .ec-home-rain-field .ec-home-rain-drop-c,
+.ec-home-page .ec-home-rain-field .ec-home-rain-drop-d {
+  opacity: .72;
+}
+
+.ec-home-page .ec-home-rain-label {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 1.2px;
+}
+
+.ec-home-page .ec-home-rain-code-text {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 19px;
+  font-weight: 600;
+  letter-spacing: -.5px;
+}
+
+.ec-home-page .ec-home-rain-code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 25px;
+  font-weight: 650;
+  letter-spacing: -.8px;
+  opacity: .8;
+}
+
+@media (max-width: 800px) {
+  .ec-home-page .ec-home-rain-field {
+    opacity: .2;
+  }
+
+  .ec-home-page .ec-home-rain-code {
+    font-size: 21px;
+  }
+}
+
+@media (max-width: 520px) {
+  .ec-home-page .ec-home-rain-field {
+    opacity: .15;
+  }
+}
