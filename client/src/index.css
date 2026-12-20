@@ -8025,3 +8025,73 @@ html[data-reading-size="xlarge"] { --ec-reading-scale: 1.25; }
     transition: none !important;
   }
 }
+
+
+/* Explore discovery controls and compact learning snapshot. */
+.ec-topics-page .ec-topics-container {
+  width: min(100% - 3.5rem, 84rem);
+}
+.ec-topics-page .ec-topics-library {
+  padding-top: 2rem;
+}
+.ec-topics-page .ec-topics-toolbar {
+  align-items: center;
+  margin-block: 1.25rem 1.1rem;
+}
+.ec-topics-page .ec-topics-toolbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+.ec-topics-page .ec-topics-sort {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+  color: var(--ec-text-muted);
+  font-size: .7rem;
+}
+.ec-topics-page .ec-topics-sort select {
+  min-height: 2.15rem;
+  border: 1px solid var(--ec-border);
+  border-radius: .65rem;
+  background: var(--ec-surface);
+  padding: 0 .65rem;
+  color: var(--ec-text);
+  font: inherit;
+  cursor: pointer;
+}
+.ec-topics-page .ec-topics-sort select:focus-visible {
+  outline: 2px solid var(--ec-focus);
+  outline-offset: 2px;
+}
+.ec-topics-page .ec-topics-card {
+  min-height: 18rem;
+  border-radius: .85rem;
+  box-shadow: none;
+  transition: border-color 180ms ease, background-color 180ms ease, transform 180ms ease;
+}
+.ec-topics-page .ec-topics-card:hover {
+  background: color-mix(in srgb, var(--ec-surface) 94%, var(--ec-accent-soft));
+  box-shadow: 0 12px 30px rgba(15, 23, 42, .06);
+}
+.dark .ec-topics-page .ec-topics-card:hover {
+  box-shadow: 0 12px 30px rgba(0, 0, 0, .18);
+}
+.ec-topics-page .ec-topics-search kbd {
+  min-width: 1.35rem;
+  text-align: center;
+}
+@media (max-width: 680px) {
+  .ec-topics-page .ec-topics-container {
+    width: min(100% - 2rem, 84rem);
+  }
+  .ec-topics-page .ec-topics-toolbar-actions {
+    width: 100%;
+    justify-content: space-between;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ec-topics-page .ec-topics-card {
+    transition: none;
+  }
+}
