@@ -6593,3 +6593,124 @@ html[data-reading-size="xlarge"] { --ec-reading-scale: 1.25; }
     transition: none;
   }
 }
+
+
+/* Extra breathing room between learning paths and the learning philosophy section. */
+.ec-home-page .ec-home-paths {
+  margin-bottom: clamp(5.25rem, 9vw, 8rem);
+}
+
+.ec-home-page .ec-home-experience {
+  margin-top: 0;
+}
+
+.ec-home-page .ec-home-experience-heading {
+  position: relative;
+}
+
+.ec-home-page .ec-home-experience-art {
+  display: block;
+  width: clamp(11rem, 23vw, 16.25rem);
+  height: auto;
+  margin-top: 1.35rem;
+  overflow: visible;
+  color: var(--ec-accent);
+  opacity: .78;
+}
+
+.ec-home-page .ec-home-experience-art-line {
+  animation: ec-home-dash-flow 13s linear infinite;
+}
+
+.ec-home-page .ec-home-experience-art-pulse {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: ec-home-node-pulse 3.2s ease-in-out infinite;
+}
+
+.ec-home-page .ec-home-paths-art path:first-child {
+  animation: ec-home-dash-flow 16s linear infinite;
+}
+
+.ec-home-page .ec-home-paths-art circle {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: ec-home-node-pulse 3.8s ease-in-out infinite;
+}
+
+.ec-home-page .ec-home-paths-art circle:nth-of-type(2) {
+  animation-delay: .7s;
+}
+
+.ec-home-page .ec-home-paths-art circle:nth-of-type(3) {
+  animation-delay: 1.4s;
+}
+
+.ec-home-page .ec-home-study-art > path {
+  animation: ec-home-dash-flow 18s linear infinite;
+}
+
+.ec-home-page .ec-home-study-art > circle {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: ec-home-node-pulse 4s ease-in-out infinite;
+}
+
+.ec-home-page .ec-home-study-art > circle:nth-of-type(2) {
+  animation-delay: .8s;
+}
+
+.ec-home-page .ec-home-study-art > circle:nth-of-type(3) {
+  animation-delay: 1.6s;
+}
+
+.ec-home-page .ec-home-benefit-icon,
+.ec-home-page .ec-home-experience-icon {
+  transition: transform 220ms ease, background-color 220ms ease, box-shadow 220ms ease;
+}
+
+.ec-home-page .ec-home-benefit-card:hover .ec-home-benefit-icon,
+.ec-home-page .ec-home-experience-card:hover .ec-home-experience-icon {
+  transform: translateY(-4px) rotate(-4deg);
+  box-shadow: 0 8px 22px color-mix(in srgb, var(--ec-accent) 13%, transparent);
+}
+
+.ec-home-page .ec-home-track-link {
+  transition: color 180ms ease, transform 180ms ease;
+}
+
+.ec-home-page .ec-home-track-link:hover {
+  transform: translateX(5px);
+}
+
+@keyframes ec-home-dash-flow {
+  to { stroke-dashoffset: -40; }
+}
+
+@keyframes ec-home-node-pulse {
+  0%, 100% { opacity: .48; transform: scale(.88); }
+  50% { opacity: 1; transform: scale(1.12); }
+}
+
+@media (max-width: 680px) {
+  .ec-home-page .ec-home-paths {
+    margin-bottom: 4rem;
+  }
+
+  .ec-home-page .ec-home-experience-art {
+    width: 12rem;
+    margin-top: 1rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ec-home-page .ec-home-experience-art *,
+  .ec-home-page .ec-home-paths-art *,
+  .ec-home-page .ec-home-study-art *,
+  .ec-home-page .ec-home-benefit-icon,
+  .ec-home-page .ec-home-experience-icon,
+  .ec-home-page .ec-home-track-link {
+    animation: none !important;
+    transition: none !important;
+  }
+}
