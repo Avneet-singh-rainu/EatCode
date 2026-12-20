@@ -215,19 +215,13 @@ const Topics = () => {
                       <strong>{track.progress}%</strong>
                     </span>
                   )}
-                  <span className="ec-explore-row-arrow" aria-hidden="true">↗</span>
                 </Link>
               ))}
             </div>
           )}
         </section>
 
-        {uid && !loading && totalProblems > 0 && (
-          <section className="ec-topics-progress-note">
-            <span className="ec-topics-progress-note-icon" aria-hidden="true">✓</span>
-            <div><strong>{totalCompleted} problems completed</strong><p>Your progress is saved to your account. Keep the momentum going.</p></div>
-          </section>
-        )}
+
       </div>
     </main>
   );
