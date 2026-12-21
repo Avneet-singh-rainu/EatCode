@@ -41,6 +41,115 @@ const URL_ATTRS = new Set([
   "data",
 ]);
 
+// Declarative animation tags/attributes are safe inside an <img> (no scripts
+// run), but DOMPurify does not allow all of them by default.
+const SMIL_TAGS = ["animate", "animateTransform", "animateMotion", "set", "mpath"];
+const SMIL_ATTRS = [
+  "attributeName",
+  "attributeType",
+  "begin",
+  "dur",
+  "end",
+  "from",
+  "to",
+  "by",
+  "values",
+  "keyTimes",
+  "keySplines",
+  "calcMode",
+  "repeatCount",
+  "repeatDur",
+  "restart",
+  "additive",
+  "accumulate",
+  "type",
+  "path",
+  "origin",
+  "rotate",
+];
+const SMIL_VALUE_ATTRS = new Set(["attributename", "from", "to", "by", "values", "path"]);
+// Animating these attributes could swap in an external URL, script or handler.
+const UNSAFE_SMIL_TARGETS =
+  /^(?:href|xlink:href|src|data|style|srcdoc|action|formaction|poster|filter|clip-path|mask|cursor|on[a-z]+)$/i;
+
+function isSafeCssUrl(value) {
+  const raw = String(value || "").trim();
+  if (raw.startsWith("#")) return true;
+  if (/^data:image\/(?:png|jpe?g|gif|webp|avif);/i.test(raw)) return true;
+  // Embedded fonts used by the hand-drawn diagram SVGs.
+  if (/^data:font\/(?:woff2|woff|ttf|otf|truetype|opentype);base64,[a-z0-9+/=\s]+$/i.test(raw)) {
+    return true;
+  }
+  return false;
+}
+
+function findUnsafeCssReason(css) {
+  const source = String(css || "");
+  if (/@import\b|expression\s*\(|javascript\s*:|-moz-binding\b|behavior\s*:|@namespace\b/i.test(source)) {
+    return "SVG contains unsafe CSS";
+  }
+  const urlRe = /url\s*\(\s*["']?([^"')]+)["']?\s*\)/gi;
+  let match;
+  while ((match = urlRe.exec(source))) {
+    if (!isSafeCssUrl(match[1])) return "SVG contains external/unsafe CSS URL";
+  }
+  return "";
+}
+
+function findUnsafeSmilReason(source) {
+  const valueRe =
+    /\b(attributeName|from|to|by|values|path)\s*=\s*("([^"]*)"|'([^']*)'|([^\s>]+))/gi;
+  let match;
+  while ((match = valueRe.exec(source))) {
+    const name = match[1].toLowerCase();
+    const value = String(match[3] || match[4] || match[5] || "").trim();
+    if (name === "attributename" && UNSAFE_SMIL_TARGETS.test(value)) {
+      return "SVG animates an unsafe attribute";
+    }
+    if (isUnsafeSmilValue(value)) return "SVG contains unsafe animation value";
+  }
+  return "";
+}
+
+// DOMPurify forbids <style> by design. Pull style blocks out before sanitizing,
+// validate the CSS, then put them back so @keyframes and embedded fonts work.
+function extractStyleBlocks(source) {
+  const styles = [];
+  const markup = String(source).replace(
+    /<style\b[^>]*>([\s\S]*?)<\/style\s*>/gi,
+    (_match, css) => {
+      if (!findUnsafeCssReason(css)) styles.push(String(css).trim());
+      return "";
+    }
+  );
+  return { markup, styles };
+}
+
+function escapeCssForXml(css) {
+  return String(css).replace(/&/g, "&amp;").replace(/</g, "&lt;");
+}
+
+function insertStyleBlocks(markup, styles) {
+  if (!styles || !styles.length) return markup;
+  const block = `<style type="text/css">${escapeCssForXml(styles.join("\n"))}</style>`;
+  return String(markup).replace(/(<svg\b[^>]*>)/i, `$1${block}`);
+}
+
+function isUnsafeSmilValue(value) {
+  const raw = String(value || "").trim();
+  // Absolute/external URLs must never be animated into an attribute.
+  if (/^(?:[a-z][a-z0-9+.-]*:|\/\/)/i.test(raw)) return true;
+  return Boolean(findUnsafeCssReason(raw)) || /\bjavascript\s*:/i.test(raw);
+}
+
+function isUnsafeSmilAttr(name, value) {
+  const lower = String(name).toLowerCase();
+  const raw = String(value || "").trim();
+  if (lower === "attributename" && UNSAFE_SMIL_TARGETS.test(raw)) return true;
+  if (SMIL_VALUE_ATTRS.has(lower) && isUnsafeSmilValue(raw)) return true;
+  return false;
+}
+
 function isSafeUrl(value) {
   const raw = String(value || "").trim();
   if (!raw) return false;
@@ -62,9 +171,17 @@ function findUnsafeSvgReason(input) {
   if (/\son[a-z]+\s*=/i.test(source)) return "SVG contains event handlers";
   if (/\bjavascript\s*:/i.test(source)) return "SVG contains javascript: URL";
 
+  let m;
+  const styleBlockRe = /<style\b[^>]*>([\s\S]*?)<\/style\s*>/gi;
+  while ((m = styleBlockRe.exec(source))) {
+    const reason = findUnsafeCssReason(m[1]);
+    if (reason) return reason;
+  }
+  const smilReason = findUnsafeSmilReason(source);
+  if (smilReason) return smilReason;
+
   const urlAttrRe =
     /\b(?:xlink:href|href|src|action|formaction|poster|data)\s*=\s*("([^"]*)"|'([^']*)'|([^\s>]+))/gi;
-  let m;
   while ((m = urlAttrRe.exec(source))) {
     const value = String(m[2] || m[3] || m[4] || "").trim();
     if (!isSafeUrl(value)) return "SVG contains external/unsafe URL reference";
@@ -101,16 +218,19 @@ export function sanitizeSvgMarkup(input, { rejectUnsafe = false } = {}) {
     if (reason) throw new Error(reason);
   }
 
-  const clean = DOMPurify.sanitize(source, {
+  const { markup: withoutStyles, styles } = extractStyleBlocks(source);
+  const clean = DOMPurify.sanitize(withoutStyles, {
     USE_PROFILES: { svg: true, svgFilters: true },
     FORBID_TAGS,
     FORBID_ATTR,
+    ADD_TAGS: SMIL_TAGS,
+    ADD_ATTR: SMIL_ATTRS,
     KEEP_CONTENT: false,
     RETURN_DOM: false,
   });
 
   if (typeof window === "undefined" || typeof DOMParser === "undefined") {
-    return typeof clean === "string" ? clean.trim() : "";
+    return typeof clean === "string" ? insertStyleBlocks(clean, styles).trim() : "";
   }
 
   try {
@@ -142,6 +262,11 @@ export function sanitizeSvgMarkup(input, { rejectUnsafe = false } = {}) {
           if (!isSafeUrl(value)) el.removeAttribute(attr.name);
           return;
         }
+        if (isUnsafeSmilAttr(name, value)) {
+          // Drop the whole animation element, not just the unsafe attribute.
+          el.remove();
+          return;
+        }
         if (/javascript\s*:/i.test(value)) el.removeAttribute(attr.name);
       });
     });
@@ -152,7 +277,7 @@ export function sanitizeSvgMarkup(input, { rejectUnsafe = false } = {}) {
     svg.querySelectorAll(FORBID_TAGS.join(",")).forEach((n) => n.remove());
 
     const serialized = new XMLSerializer().serializeToString(svg);
-    return serialized.trim();
+    return insertStyleBlocks(serialized, styles).trim();
   } catch {
     return "";
   }
