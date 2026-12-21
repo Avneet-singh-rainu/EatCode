@@ -257,7 +257,7 @@ function sanitizeSvgMarkup(input, { rejectUnsafe = false } = {}) {
     RETURN_DOM: false,
   });
 
-  let out = String(clean || "").trim().replace(/<style\\b[^>]*>([\\s\\S]*?)<\\/style\\s*>/gi, (_whole, css) => {
+  let out = String(clean || "").trim().replace(/<style\b[^>]*>([\s\S]*?)<\/style\s*>/gi, (_whole, css) => {
     const safeCss = sanitizeSvgStyleSheet(css);
     return safeCss ? `<style>${safeCss}</style>` : "";
   });
