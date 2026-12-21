@@ -20,7 +20,7 @@ const SMIL_TAG_ATTRS = {
   set: new Set(["attributeName", "begin", "dur", "end", "min", "max", "restart", "to"]),
 };
 const SMIL_CLOCK = /^(?:\d+(?:\.\d+)?(?:ms|s))(?:\s*;\s*\d+(?:\.\d+)?(?:ms|s))*$/i;
-const SMIL_NUMBER_LIST = /^[\d.eE+\-,\s%]+$/;
+const SMIL_NUMBER_LIST = /^[\d.eE+\-,;\s%]+$/;
 const SMIL_VALUE_LIST = /^[\w#.,;+\-()%\s]+$/;
 
 function isSafeSmilValue(name, value, tag) {
