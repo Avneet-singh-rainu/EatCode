@@ -10,7 +10,8 @@
     "prisma:deploy": "prisma migrate deploy",
     "prisma:studio": "prisma studio",
     "migrate:mongo": "node scripts/migrate-mongo-to-postgres.js",
-    "transfer:pg": "node scripts/transfer-postgres-to-postgres.js"
+    "transfer:pg": "node scripts/transfer-postgres-to-postgres.js",
+    "test": "node --test"
   },
   "author": "",
   "license": "ISC",

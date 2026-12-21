@@ -9,7 +9,7 @@ function initialTheme() {
   } catch {
     // ignore
   }
-  return "light";
+  return "dark";
 }
 
 export function useTheme() {
