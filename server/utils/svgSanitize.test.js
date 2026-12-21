@@ -39,3 +39,45 @@ test("removes SMIL attempts to animate URL-bearing attributes", () => {
   assert.doesNotMatch(sanitized, /<animate\b/i);
   assert.doesNotMatch(sanitized, /https:\/\/example\.com/i);
 });
+
+
+test("preserves safe SVG typography styles and embedded WOFF2 fonts", () => {
+  const font = "d09GMgABAAAAKdlfCJc7BpM3BfXE+z3Ph9oUEQrEO0KSZLu811Q4IBXNTj9WFtp0nTbAvRimO4aPsxy4IBTvcv8i4w6fgGc/LGebXOgVPPKQKJYTKRh77BhyivynFfpnvs6p9diMB8AAAA=";
+  const svg = `
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+      <style>
+        @font-face {
+          font-family: "Comic Neue";
+          font-weight: 700;
+          src: url(data:font/woff2;base64,${font}) format("woff2");
+        }
+        text { font-family: "Comic Neue", "Comic Sans MS", cursive; font-weight: 700; fill: #111827; }
+      </style>
+      <text x="5" y="20">Animated text</text>
+      <rect width="10" height="10">
+        <animate attributeName="width" values="10;20" dur="1s" repeatCount="indefinite" />
+      </rect>
+    </svg>
+  `;
+  const sanitized = sanitizeSvgMarkup(svg);
+  assert.match(sanitized, /<style>/i);
+  assert.match(sanitized, /@font-face/i);
+  assert.match(sanitized, /data:font\\/woff2;base64,/i);
+  assert.match(sanitized, /font-family: "Comic Neue", "Comic Sans MS", cursive/i);
+  assert.match(sanitized, /<animate\\b/i);
+});
+
+test("removes unsafe SVG stylesheet rules without retaining executable CSS", () => {
+  const svg = `
+    <svg xmlns="http://www.w3.org/2000/svg">
+      <style>
+        @import url(https://attacker.example/evil.css);
+        text { fill: red; }
+      </style>
+      <text>Safe fallback</text>
+    </svg>
+  `;
+  const sanitized = sanitizeSvgMarkup(svg);
+  assert.doesNotMatch(sanitized, /<style/i);
+  assert.doesNotMatch(sanitized, /attacker\\.example/i);
+});
