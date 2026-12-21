@@ -1,5 +1,77 @@
 const DOMPurify = require("isomorphic-dompurify");
 
+const SMIL_TAGS = ["animate", "animateTransform", "animateMotion", "set"];
+const SMIL_ATTRS = new Set([
+  "attributeName", "attributeType", "begin", "dur", "end", "min", "max",
+  "restart", "repeatCount", "repeatDur", "fill", "calcMode", "values",
+  "from", "to", "by", "keyTimes", "keySplines", "additive", "accumulate",
+  "type", "path", "keyPoints", "rotate",
+]);
+const SMIL_ATTRIBUTE_NAMES = new Set([
+  "opacity", "fill-opacity", "stroke-opacity", "stroke-width",
+  "stroke-dasharray", "stroke-dashoffset", "fill", "stroke", "color",
+  "visibility", "display", "transform", "cx", "cy", "r", "rx", "ry",
+  "x", "y", "x1", "y1", "x2", "y2", "width", "height", "d", "points",
+]);
+const SMIL_TAG_ATTRS = {
+  animate: new Set(["attributeName", "attributeType", "begin", "dur", "end", "min", "max", "restart", "repeatCount", "repeatDur", "fill", "calcMode", "values", "from", "to", "by", "keyTimes", "keySplines", "additive", "accumulate"]),
+  animateTransform: new Set(["attributeName", "attributeType", "begin", "dur", "end", "min", "max", "restart", "repeatCount", "repeatDur", "fill", "calcMode", "values", "from", "to", "by", "keyTimes", "keySplines", "additive", "accumulate", "type"]),
+  animateMotion: new Set(["begin", "dur", "end", "min", "max", "restart", "repeatCount", "repeatDur", "fill", "calcMode", "values", "from", "to", "by", "keyTimes", "keySplines", "additive", "accumulate", "path", "keyPoints", "rotate"]),
+  set: new Set(["attributeName", "begin", "dur", "end", "min", "max", "restart", "to"]),
+};
+const SMIL_CLOCK = /^(?:\\d+(?:\\.\\d+)?(?:ms|s))(?:\\s*;\\s*\\d+(?:\\.\\d+)?(?:ms|s))*$/i;
+const SMIL_NUMBER_LIST = /^[\\d.eE+\\-,\\s%]+$/;
+const SMIL_VALUE_LIST = /^[\\w#.,+\\-()%\\s]+$/;
+
+function isSafeSmilValue(name, value) {
+  const v = String(value || "").trim();
+  if (!v || /(?:javascript|data|vbscript)\\s*:|url\\s*\\(|expression\\s*\\(|[<>]/i.test(v)) return false;
+  if (name === "attributeName") return SMIL_ATTRIBUTE_NAMES.has(v);
+  if (name === "attributeType") return v.toLowerCase() === "xml";
+  if (["begin", "end", "min", "max", "dur", "repeatDur"].includes(name)) return SMIL_CLOCK.test(v) || v === "indefinite";
+  if (name === "repeatCount") return v === "indefinite" || /^\\d+(?:\\.\\d+)?$/.test(v);
+  if (name === "restart") return ["always", "whenNotActive", "never"].includes(v);
+  if (name === "fill") return ["freeze", "remove"].includes(v);
+  if (name === "calcMode") return ["discrete", "linear", "paced", "spline"].includes(v);
+  if (name === "additive") return ["replace", "sum"].includes(v);
+  if (name === "accumulate") return ["none", "sum"].includes(v);
+  if (name === "type") return ["translate", "scale", "rotate", "skewX", "skewY"].includes(v);
+  if (name === "rotate") return ["auto", "auto-reverse"].includes(v) || /^-?\\d+(?:\\.\\d+)?$/.test(v);
+  if (name === "path") return /^[MmZzLlHhVvCcSsQqTtAaEe0-9.,+\\-\\s]+$/.test(v);
+  if (["keyTimes", "keyPoints", "keySplines"].includes(name)) return SMIL_NUMBER_LIST.test(v);
+  if (["values", "from", "to", "by"].includes(name)) return SMIL_VALUE_LIST.test(v);
+  return false;
+}
+
+function sanitizeSmilTags(markup) {
+  return markup.replace(/<(animate|animateTransform|animateMotion|set)\\b([^>]*)\\/?\s*>/gi, (whole, rawTag, rawAttrs) => {
+    const tag = rawTag.toLowerCase();
+    const allowed = SMIL_TAG_ATTRS[tag];
+    const attrs = [];
+    const attrRe = /([a-zA-Z][\\w:-]*)\\s*=\\s*("([^"]*)"|'([^']*)'|([^\\s>]+))/g;
+    let match;
+    let valid = Boolean(allowed);
+    let consumed = "";
+    while ((match = attrRe.exec(rawAttrs))) {
+      consumed += match[0];
+      const name = match[1];
+      const value = String(match[3] ?? match[4] ?? match[5] ?? "");
+      if (!allowed?.has(name) || !isSafeSmilValue(name, value)) {
+        valid = false;
+        continue;
+      }
+      attrs.push(`${name}="${value.replace(/&/g, "&amp;").replace(/"/g, "&quot;")}"`);
+    }
+    if (rawAttrs.replace(attrRe, "").trim()) valid = false;
+    const names = new Set(attrs.map((a) => a.slice(0, a.indexOf("="))));
+    if (["animate", "animateTransform"].includes(tag) && !names.has("attributeName")) valid = false;
+    if (tag === "animateTransform" && !names.has("type")) valid = false;
+    if (tag === "animateMotion" && !names.has("path") && !names.has("values")) valid = false;
+    if (tag === "set" && (!names.has("attributeName") || !names.has("to"))) valid = false;
+    return valid ? `<${tag} ${attrs.join(" ")} />` : "";
+  });
+}
+
 const FORBID_TAGS = [
   "script",
   "style",
@@ -100,11 +172,13 @@ function sanitizeSvgMarkup(input, { rejectUnsafe = false } = {}) {
     USE_PROFILES: { svg: true, svgFilters: true },
     FORBID_TAGS,
     FORBID_ATTR,
+    ADD_TAGS: SMIL_TAGS,
+    ADD_ATTR: [...SMIL_ATTRS],
     KEEP_CONTENT: false,
     RETURN_DOM: false,
   });
 
-  let out = String(clean || "").trim();
+  let out = sanitizeSmilTags(String(clean || "").trim());
   if (!out || !/<svg[\s>]/i.test(out)) return "";
   if (
     /<script[\s>]/i.test(out) ||
