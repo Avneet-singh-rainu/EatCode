@@ -1606,6 +1606,13 @@ const MarkdownContent = ({
         </td>
       ),
       img: ({ src, alt, title }) => {
+        if (String(src || "").startsWith(INLINE_SVG_PREFIX)) {
+          return inlineSvgFromMarkup(
+            decodeInlineSvgToken(src),
+            undefined,
+            alt || "SVG diagram"
+          );
+        }
         const match = /^image:(\d+)$/.exec(src || "");
         const resolved =
           match && images[Number(match[1])] ? images[Number(match[1])] : src;
