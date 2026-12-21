@@ -125,7 +125,10 @@ function sanitizeSvgCssDeclarations(source, { fontFace = false } = {}) {
 }
 
 function sanitizeSvgStyleSheet(css) {
-  const source = String(css || "").replace(/\/\*[\s\S]*?\*\//g, "").trim();
+  const rawSource = String(css || "");
+  // CSS escapes can disguise dangerous tokens; this deliberately small SVG CSS subset does not need them.
+  if (rawSource.includes("\\")) return "";
+  const source = rawSource.replace(/\/\*[\s\S]*?\*\//g, "").trim();
   if (!source || /@import|@namespace|@media|@supports|javascript\s*:|expression\s*\(|-moz-binding|behavior\s*:/i.test(source)) return "";
   const output = [];
   const ruleRe = /([^{}]+)\{([^{}]*)\}/g;
