@@ -53,11 +53,11 @@ function sanitizeSmilElements(svg) {
     Array.from(element.attributes || []).forEach((attr) => {
       if (!allowed?.has(attr.name) || !isSafeSmilValue(attr.name, attr.value, tag)) valid = false;
     });
-    if (tag === "animate" || tag === "animateTransform") {
+    if (tag === "animate" || tag === "animatetransform") {
       if (!element.hasAttribute("attributeName")) valid = false;
     }
     if (tag === "animateTransform" && !element.hasAttribute("type")) valid = false;
-    if (tag === "animateMotion" && !element.hasAttribute("path") && !element.hasAttribute("values")) valid = false;
+    if (tag === "animatemotion" && !element.hasAttribute("path") && !element.hasAttribute("values")) valid = false;
     if (tag === "set" && (!element.hasAttribute("attributeName") || !element.hasAttribute("to"))) valid = false;
     if (!valid) element.remove();
   });
