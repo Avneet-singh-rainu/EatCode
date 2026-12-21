@@ -21,7 +21,7 @@ const SMIL_TAG_ATTRS = {
 };
 const SMIL_CLOCK = /^(?:\d+(?:\.\d+)?(?:ms|s))(?:\s*;\s*\d+(?:\.\d+)?(?:ms|s))*$/i;
 const SMIL_NUMBER_LIST = /^[\d.eE+\-,\s%]+$/;
-const SMIL_VALUE_LIST = /^[\w#.,+\-()%\s]+$/;
+const SMIL_VALUE_LIST = /^[\w#.,;+\-()%\s]+$/;
 
 function isSafeSmilValue(name, value) {
   const v = String(value || "").trim();
