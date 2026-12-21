@@ -2,7 +2,7 @@ const test = require("node:test");
 const assert = require("node:assert/strict");
 const { sanitizeSvgMarkup } = require("./svgSanitize");
 
-test("preserves the SMIL patterns used by animated article SVGs", () => {
+test("preserves the SMIL patterns and SVG filters used by article diagrams", () => {
   const svg = `
     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
       <defs><filter id="wob"><feTurbulence type="fractalNoise" baseFrequency="0.03" numOctaves="2" seed="5" result="n" /><feDisplacementMap in="SourceGraphic" in2="n" scale="4" /></filter></defs>
@@ -16,17 +16,15 @@ test("preserves the SMIL patterns used by animated article SVGs", () => {
       </rect>
     </svg>
   `;
-
   const sanitized = sanitizeSvgMarkup(svg);
-
-  assert.match(sanitized, /<feTurbulence\\b/);
-  assert.match(sanitized, /<feDisplacementMap\\b/);
-  assert.match(sanitized, /<set\\b/i);
-  assert.match(sanitized, /<animateMotion\\b/);
+  assert.match(sanitized, /<feTurbulence\b/);
+  assert.match(sanitized, /<feDisplacementMap\b/);
+  assert.match(sanitized, /<set\b/i);
+  assert.match(sanitized, /<animateMotion\b/);
   assert.match(sanitized, /<animate\b/i);
   assert.match(sanitized, /values="0;0;1;1"/);
   assert.match(sanitized, /keyTimes="0\.000;0\.050;0\.054;1\.000"/);
-  assert.match(sanitized, /<animateTransform\\b/);
+  assert.match(sanitized, /<animateTransform\b/);
 });
 
 test("removes SMIL attempts to animate URL-bearing attributes", () => {
@@ -37,9 +35,7 @@ test("removes SMIL attempts to animate URL-bearing attributes", () => {
       </image>
     </svg>
   `;
-
   const sanitized = sanitizeSvgMarkup(svg);
-
   assert.doesNotMatch(sanitized, /<animate\b/i);
   assert.doesNotMatch(sanitized, /https:\/\/example\.com/i);
 });
