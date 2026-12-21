@@ -628,6 +628,13 @@ const NOTE_MARKDOWN_COMPONENTS = {
     </td>
   ),
   img: ({ src, alt, title }) => {
+    if (String(src || "").startsWith(INLINE_SVG_PREFIX)) {
+      return inlineSvgFromMarkup(
+        decodeInlineSvgToken(src),
+        undefined,
+        alt || "SVG diagram"
+      );
+    }
     const size = /^w=(\d{2,5})$/i.exec((title || "").trim());
     return (
       <img
@@ -971,20 +978,35 @@ const resolveHtmlImg = (src, images) => {
 };
 
 const SVG_BLOCK_RE = /<svg\b[\s\S]*?<\/svg>/gi;
+const INLINE_SVG_PREFIX = "eatcode-svg-inline:";
+
 function markdownSvgToImages(md) {
   const source = String(md || "");
   if (!source.includes("<svg")) return source;
-  // Don't rewrite SVG examples inside fenced code blocks.
+  // ReactMarkdown does not render raw HTML by default. Replace SVG blocks with
+  // an internal image token; the img renderer turns that token into sanitized
+  // inline SVG DOM (not an <img src="data:image/svg+xml">).
   const parts = source.split(/(```[\s\S]*?```)/g);
   return parts
     .map((part, index) => {
       if (index % 2 === 1) return part;
       return part.replace(SVG_BLOCK_RE, (match) => {
-        const src = svgMarkupToDataUrl(match);
-        return src ? `\n\n![svg diagram](${src})\n\n` : match;
+        const encoded = btoa(unescape(encodeURIComponent(match)));
+        return `\n\n![svg diagram](${INLINE_SVG_PREFIX}${encoded})\n\n`;
       });
     })
     .join("");
+}
+
+function decodeInlineSvgToken(src) {
+  try {
+    const encoded = String(src || "").slice(INLINE_SVG_PREFIX.length);
+    const binary = atob(encoded);
+    const bytes = Uint8Array.from(binary, (char) => char.charCodeAt(0));
+    return new TextDecoder().decode(bytes);
+  } catch {
+    return "";
+  }
 }
 
 // lowlight returns a hast tree of token spans; render it as React spans
@@ -1010,16 +1032,16 @@ function looksLikeSvgMarkup(text) {
   return /^<svg[\s>]/i.test(t) && /<\/svg>\s*$/i.test(t);
 }
 
-function svgImgFromMarkup(markup, key) {
-  const src = svgMarkupToDataUrl(markup);
-  if (!src) return null;
+function inlineSvgFromMarkup(markup, key, alt = "SVG diagram") {
+  const clean = sanitizeSvgMarkup(markup);
+  if (!clean) return null;
   return (
-    <img
+    <div
       key={key}
-      src={src}
-      alt="SVG diagram"
-      loading="lazy"
-      className="my-4 max-w-full max-h-[60vh] w-auto h-auto rounded-lg border border-slate-200 dark:border-slate-800"
+      role="img"
+      aria-label={alt}
+      className="my-4 max-w-full overflow-x-auto rounded-lg border border-slate-200 dark:border-slate-800 [&>svg]:mx-auto [&>svg]:block [&>svg]:h-auto [&>svg]:max-w-full"
+      dangerouslySetInnerHTML={{ __html: clean }}
     />
   );
 }
@@ -1129,27 +1151,12 @@ function convertHtmlNode(node, images, inPre) {
         />
       );
     }
-    case "SVG": {
-      const markup = sanitizeSvgMarkup(node.outerHTML || "");
-      const src = markup ? svgMarkupToDataUrl(markup) : "";
-      if (!src) return null;
-      const attrWidth = (node.getAttribute("width") || "").trim();
-      const styleWidth = (node.style?.width || "").trim();
-      const width = /^\d{1,5}$/.test(attrWidth)
-        ? Number(attrWidth)
-        : /^\d{1,5}px$/i.test(styleWidth)
-          ? Math.round(parseFloat(styleWidth))
-          : 0;
-      return (
-        <img
-          src={src}
-          alt={node.getAttribute("aria-label") || "SVG diagram"}
-          loading="lazy"
-          style={width > 0 ? { width: `${width}px` } : undefined}
-          className="my-4 max-w-full max-h-[60vh] w-auto h-auto rounded-lg border border-slate-200 dark:border-slate-800"
-        />
+    case "SVG":
+      return inlineSvgFromMarkup(
+        node.outerHTML || "",
+        undefined,
+        node.getAttribute("aria-label") || "SVG diagram"
       );
-    }
     case "HR":
       return <hr className="my-6 border-slate-200 dark:border-slate-800" />;
     case "H1":
@@ -1166,7 +1173,7 @@ function convertHtmlNode(node, images, inPre) {
     case "P": {
       const text = (node.textContent || "").trim();
       if (looksLikeSvgMarkup(text)) {
-        const svgImg = svgImgFromMarkup(text);
+        const svgImg = inlineSvgFromMarkup(text);
         if (svgImg) return svgImg;
       }
       return <p className={HTML_BLOCK_CLS.p}>{kids()}</p>;
