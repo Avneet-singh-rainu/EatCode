@@ -19,12 +19,14 @@ test("preserves the SMIL patterns used by animated article SVGs", () => {
 
   const sanitized = sanitizeSvgMarkup(svg);
 
-  assert.match(sanitized, /<set\b/i);
-  assert.match(sanitized, /<animatemotion\b/i);
+  assert.match(sanitized, /<feTurbulence\\b/);
+  assert.match(sanitized, /<feDisplacementMap\\b/);
+  assert.match(sanitized, /<set\\b/i);
+  assert.match(sanitized, /<animateMotion\\b/);
   assert.match(sanitized, /<animate\b/i);
   assert.match(sanitized, /values="0;0;1;1"/);
   assert.match(sanitized, /keyTimes="0\.000;0\.050;0\.054;1\.000"/);
-  assert.match(sanitized, /<animatetransform\b/i);
+  assert.match(sanitized, /<animateTransform\\b/);
 });
 
 test("removes SMIL attempts to animate URL-bearing attributes", () => {
