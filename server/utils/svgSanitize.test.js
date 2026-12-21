@@ -62,9 +62,9 @@ test("preserves safe SVG typography styles and embedded WOFF2 fonts", () => {
   const sanitized = sanitizeSvgMarkup(svg);
   assert.match(sanitized, /<style>/i);
   assert.match(sanitized, /@font-face/i);
-  assert.match(sanitized, /data:font\\/woff2;base64,/i);
+  assert.match(sanitized, /data:font\/woff2;base64,/i);
   assert.match(sanitized, /font-family: "Comic Neue", "Comic Sans MS", cursive/i);
-  assert.match(sanitized, /<animate\\b/i);
+  assert.match(sanitized, /<animate\b/i);
 });
 
 test("removes unsafe SVG stylesheet rules without retaining executable CSS", () => {
@@ -79,5 +79,5 @@ test("removes unsafe SVG stylesheet rules without retaining executable CSS", () 
   `;
   const sanitized = sanitizeSvgMarkup(svg);
   assert.doesNotMatch(sanitized, /<style/i);
-  assert.doesNotMatch(sanitized, /attacker\\.example/i);
+  assert.doesNotMatch(sanitized, /attacker\.example/i);
 });
