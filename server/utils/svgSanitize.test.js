@@ -5,7 +5,8 @@ const { sanitizeSvgMarkup } = require("./svgSanitize");
 test("preserves the SMIL patterns used by animated article SVGs", () => {
   const svg = `
     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
-      <circle cx="0" cy="0" r="4" opacity="0">
+      <defs><filter id="wob"><feTurbulence type="fractalNoise" baseFrequency="0.03" numOctaves="2" seed="5" result="n" /><feDisplacementMap in="SourceGraphic" in2="n" scale="4" /></filter></defs>
+      <circle cx="0" cy="0" r="4" opacity="0" filter="url(#wob)">
         <set attributeName="opacity" to="1" begin="0s" />
         <animateMotion dur="2s" begin="0s" repeatCount="indefinite" path="M0,0 Q10,10 20,0" />
       </circle>
