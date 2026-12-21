@@ -171,7 +171,7 @@ function sanitizeSvgMarkup(input, { rejectUnsafe = false } = {}) {
     FORBID_TAGS,
     FORBID_ATTR,
     ADD_TAGS: SMIL_TAGS,
-    ADD_ATTR: (attr, tagName) => SMIL_TAGS.includes(tagName) && SMIL_ATTRS.has(attr),
+    ADD_ATTR: (tagName, attr) => SMIL_TAGS.includes(tagName) && SMIL_ATTRS.has(attr),
     KEEP_CONTENT: false,
     RETURN_DOM: false,
   });
