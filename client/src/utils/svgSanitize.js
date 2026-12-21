@@ -15,7 +15,7 @@ const SMIL_ATTRIBUTE_NAMES = new Set([
 ]);
 const SMIL_TAG_ATTRS = {
   animate: new Set(["attributeName", "attributeType", "begin", "dur", "end", "min", "max", "restart", "repeatCount", "repeatDur", "fill", "calcMode", "values", "from", "to", "by", "keyTimes", "keySplines", "additive", "accumulate"]),
-  animateTransform: new Set(["attributeName", "attributeType", "begin", "dur", "end", "min", "max", "restart", "repeatCount", "repeatDur", "fill", "calcMode", "values", "from", "to", "by", "keyTimes", "keySplines", "additive", "accumulate", "type"]),
+  animatetransform: new Set(["attributeName", "attributeType", "begin", "dur", "end", "min", "max", "restart", "repeatCount", "repeatDur", "fill", "calcMode", "values", "from", "to", "by", "keyTimes", "keySplines", "additive", "accumulate", "type"]),
   animateMotion: new Set(["begin", "dur", "end", "min", "max", "restart", "repeatCount", "repeatDur", "fill", "calcMode", "values", "from", "to", "by", "keyTimes", "keySplines", "additive", "accumulate", "path", "keyPoints", "rotate"]),
   set: new Set(["attributeName", "begin", "dur", "end", "min", "max", "restart", "to"]),
 };
@@ -46,7 +46,7 @@ function isSafeSmilValue(name, value, tag) {
 
 function sanitizeSmilElements(svg) {
   svg.querySelectorAll(SMIL_TAGS.join(",")).forEach((element) => {
-    const tag = element.localName;
+    const tag = element.localName.toLowerCase();
     const allowed = SMIL_TAG_ATTRS[tag];
     let valid = Boolean(allowed);
     Array.from(element.attributes || []).forEach((attr) => {
@@ -168,7 +168,7 @@ export function sanitizeSvgMarkup(input, { rejectUnsafe = false } = {}) {
     FORBID_TAGS,
     FORBID_ATTR,
     ADD_TAGS: SMIL_TAGS,
-    ADD_ATTR: (attr, tagName) => SMIL_TAGS.includes(tagName) && SMIL_ATTRS.has(attr),
+    ADD_ATTR: (attr, tagName) => SMIL_TAGS.includes(String(tagName).toLowerCase()) && SMIL_ATTRS.has(attr),
     KEEP_CONTENT: false,
     RETURN_DOM: false,
   });
