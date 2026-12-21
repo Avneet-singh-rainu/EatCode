@@ -19,7 +19,7 @@ import remarkColorText from "../utils/remarkColorText";
 import { annotationStatusLabel } from "../utils/annotations";
 import { toast } from "../utils/toast";
 import { getHtmlContent } from "../utils/contentFormat";
-import { sanitizeSvgMarkup, svgMarkupToDataUrl } from "../utils/svgSanitize";
+import { sanitizeSvgMarkup } from "../utils/svgSanitize";
 import {
   createTextWalker,
   textLength,
@@ -1049,7 +1049,10 @@ function inlineSvgFromMarkup(markup, key, alt = "SVG diagram") {
 function convertHtmlNode(node, images, inPre) {
   if (node.nodeType === 3) return node.nodeValue;
   if (node.nodeType !== 1) return null;
-  const tag = node.tagName;
+  // SVG elements parsed from HTML are in the SVG namespace and expose a
+  // lowercase tagName ("svg"), unlike ordinary HTML elements ("DIV").
+  // Normalize once so the SVG case below is actually reached.
+  const tag = String(node.tagName || "").toUpperCase();
   const kids = (childInPre = inPre) =>
     Array.from(node.childNodes).map((child, i) => {
       const converted = convertHtmlNode(child, images, childInPre);
@@ -1260,12 +1263,13 @@ function buildHtmlTree(html, images) {
       }
       if (child.nodeType !== 1) continue;
 
-      if (HTML_TOP_BLOCKS.has(child.tagName)) {
+      const childTag = String(child.tagName || "").toUpperCase();
+      if (HTML_TOP_BLOCKS.has(childTag)) {
         const order = leadingBlocks++;
-        const duplicateTitle = order === 0 && child.tagName === "H1";
+        const duplicateTitle = order === 0 && childTag === "H1";
         const duplicatePhase =
           order === 1 &&
-          child.tagName === "P" &&
+          childTag === "P" &&
           PHASE_META_RE.test((child.textContent || "").trim());
         pushBlock(child, target, duplicateTitle || duplicatePhase);
       } else {
