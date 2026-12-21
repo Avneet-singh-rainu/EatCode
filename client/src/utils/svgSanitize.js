@@ -56,7 +56,7 @@ function sanitizeSmilElements(svg) {
     if (tag === "animate" || tag === "animatetransform") {
       if (!element.hasAttribute("attributeName")) valid = false;
     }
-    if (tag === "animateTransform" && !element.hasAttribute("type")) valid = false;
+    if (tag === "animatetransform" && !element.hasAttribute("type")) valid = false;
     if (tag === "animatemotion" && !element.hasAttribute("path") && !element.hasAttribute("values")) valid = false;
     if (tag === "set" && (!element.hasAttribute("attributeName") || !element.hasAttribute("to"))) valid = false;
     if (!valid) element.remove();
