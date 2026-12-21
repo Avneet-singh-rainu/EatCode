@@ -21,7 +21,7 @@ const SMIL_TAG_ATTRS = {
 };
 const SMIL_CLOCK = /^(?:\d+(?:\.\d+)?(?:ms|s))(?:\s*;\s*\d+(?:\.\d+)?(?:ms|s))*$/i;
 const SMIL_NUMBER_LIST = /^[\d.eE+\-,\s%]+$/;
-const SMIL_VALUE_LIST = /^[\w#.,+\-()%\s]+$/;
+const SMIL_VALUE_LIST = /^[\w#.,;+\-()%\s]+$/;
 
 function isSafeSmilValue(name, value, tag) {
   const v = String(value || "").trim();
@@ -168,7 +168,7 @@ export function sanitizeSvgMarkup(input, { rejectUnsafe = false } = {}) {
     FORBID_TAGS,
     FORBID_ATTR,
     ADD_TAGS: SMIL_TAGS,
-    ADD_ATTR: (attr, tagName) => SMIL_TAGS.includes(tagName) && SMIL_ATTRS.has(attr),
+    ADD_ATTR: (tagName, attr) => SMIL_TAGS.includes(tagName) && SMIL_ATTRS.has(attr),
     KEEP_CONTENT: false,
     RETURN_DOM: false,
   });
@@ -210,7 +210,10 @@ export function sanitizeSvgMarkup(input, { rejectUnsafe = false } = {}) {
       });
     });
 
-    // Keep only a constrained SMIL subset; animated URL/href changes are never allowed.\n    sanitizeSmilElements(svg);\n\n    // Ensure xmlns for standalone rendering.
+    // Keep only a constrained SMIL subset; animated URL/href changes are never allowed.
+    sanitizeSmilElements(svg);
+
+    // Ensure xmlns for standalone rendering.
     if (!svg.getAttribute("xmlns")) svg.setAttribute("xmlns", "http://www.w3.org/2000/svg");
     // Defensively remove forbidden containers again.
     svg.querySelectorAll(FORBID_TAGS.join(",")).forEach((n) => n.remove());
