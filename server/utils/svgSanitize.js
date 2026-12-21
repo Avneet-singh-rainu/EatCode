@@ -15,13 +15,13 @@ const SMIL_ATTRIBUTE_NAMES = new Set([
 ]);
 const SMIL_TAG_ATTRS = {
   animate: new Set(["attributeName", "attributeType", "begin", "dur", "end", "min", "max", "restart", "repeatCount", "repeatDur", "fill", "calcMode", "values", "from", "to", "by", "keyTimes", "keySplines", "additive", "accumulate"]),
-  animateTransform: new Set(["attributeName", "attributeType", "begin", "dur", "end", "min", "max", "restart", "repeatCount", "repeatDur", "fill", "calcMode", "values", "from", "to", "by", "keyTimes", "keySplines", "additive", "accumulate", "type"]),
+  animatetransform: new Set(["attributeName", "attributeType", "begin", "dur", "end", "min", "max", "restart", "repeatCount", "repeatDur", "fill", "calcMode", "values", "from", "to", "by", "keyTimes", "keySplines", "additive", "accumulate", "type"]),
   animateMotion: new Set(["begin", "dur", "end", "min", "max", "restart", "repeatCount", "repeatDur", "fill", "calcMode", "values", "from", "to", "by", "keyTimes", "keySplines", "additive", "accumulate", "path", "keyPoints", "rotate"]),
   set: new Set(["attributeName", "begin", "dur", "end", "min", "max", "restart", "to"]),
 };
 const SMIL_CLOCK = /^(?:\d+(?:\.\d+)?(?:ms|s))(?:\s*;\s*\d+(?:\.\d+)?(?:ms|s))*$/i;
-const SMIL_NUMBER_LIST = /^[\d.eE+\-,\s%]+$/;
-const SMIL_VALUE_LIST = /^[\w#.,+\-()%\s]+$/;
+const SMIL_NUMBER_LIST = /^[\\d.eE+\\-,;\\s%]+$/;
+const SMIL_VALUE_LIST = /^[\\w#.,;+\\-()%\\s]+$/;
 
 function isSafeSmilValue(name, value) {
   const v = String(value || "").trim();
@@ -171,7 +171,7 @@ function sanitizeSvgMarkup(input, { rejectUnsafe = false } = {}) {
     FORBID_TAGS,
     FORBID_ATTR,
     ADD_TAGS: SMIL_TAGS,
-    ADD_ATTR: (attr, tagName) => SMIL_TAGS.includes(tagName) && SMIL_ATTRS.has(attr),
+    ADD_ATTR: (attr, tagName) => SMIL_TAGS.includes(String(tagName).toLowerCase()) && SMIL_ATTRS.has(attr),
     KEEP_CONTENT: false,
     RETURN_DOM: false,
   });
