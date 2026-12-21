@@ -78,26 +78,26 @@ function sanitizeSvgCssDeclarations(source, { fontFace = false } = {}) {
     if (colon < 1) return "";
     const name = part.slice(0, colon).trim().toLowerCase();
     const value = part.slice(colon + 1).trim();
-    if (!value || /[{}<>\\\\]|expression\\s*\\(|javascript\\s*:|@import|behavior\\s*:/i.test(value)) return "";
+    if (!value || /[{}<>\\]|expression\s*\(|javascript\s*:|@import|behavior\s*:/i.test(value)) return "";
     if (fontFace && name === "src") {
-      if (!/^url\\(data:font\\/woff2;base64,[a-z0-9+/=]{1,524288}\\)\\s*format\\([\\"']woff2[\\"']\\)$/i.test(value)) return "";
-      declarations.push(`src: ${value}`);
+      if (!/^url\(data:font\/woff2;base64,[a-z0-9+/=]{1,524288}\)\s*format\(["']woff2["']\)$/i.test(value)) return "";
+      declarations.push("src: " + value);
       continue;
     }
     if (!SAFE_CSS_PROPERTIES.has(name)) return "";
     let valid = false;
     if (name === "font-family") {
-      valid = /^(?:"[a-z0-9 _-]+"|'[a-z0-9 _-]+'|[a-z][a-z0-9 -]*)(\\s*,\\s*(?:"[a-z0-9 _-]+"|'[a-z0-9 _-]+'|[a-z][a-z0-9 -]*))*$/i.test(value);
+      valid = /^(?:"[a-z0-9 _-]+"|'[a-z0-9 _-]+'|[a-z][a-z0-9 -]*)(\s*,\s*(?:"[a-z0-9 _-]+"|'[a-z0-9 _-]+'|[a-z][a-z0-9 -]*))*$/i.test(value);
     } else if (name === "font-weight") {
       valid = /^(?:normal|bold|[1-9]00)$/.test(value);
     } else if (name === "font-style") {
       valid = /^(?:normal|italic|oblique)$/.test(value);
     } else if (name === "font-size") {
-      valid = /^\\d+(?:\\.\\d+)?(?:px|pt|em|rem|%)$/.test(value);
+      valid = /^\d+(?:\.\d+)?(?:px|pt|em|rem|%)$/.test(value);
     } else if (name === "fill" || name === "stroke") {
-      valid = /^(?:none|currentColor|#[0-9a-f]{3,8}|[a-z]{1,20}|url\\(#[a-z_][\\w.-]*\\))$/i.test(value);
+      valid = /^(?:none|currentColor|#[0-9a-f]{3,8}|[a-z]{1,20}|url\(#[a-z_][\w.-]*\))$/i.test(value);
     } else if (name === "stroke-width") {
-      valid = /^\\d+(?:\\.\\d+)?(?:px|%)?$/.test(value);
+      valid = /^\d+(?:\.\d+)?(?:px|%)?$/.test(value);
     } else if (name === "stroke-linecap") {
       valid = /^(?:butt|round|square)$/.test(value);
     } else if (name === "stroke-linejoin") {
@@ -107,19 +107,19 @@ function sanitizeSvgCssDeclarations(source, { fontFace = false } = {}) {
     } else if (name === "dominant-baseline") {
       valid = /^(?:auto|middle|central|hanging|text-before-edge|text-after-edge)$/.test(value);
     } else {
-      valid = /^(?:0|1|0?\\.\\d+|1\\.0+)$/.test(value);
+      valid = /^(?:0|1|0?\.\d+|1\.0+)$/.test(value);
     }
     if (!valid) return "";
-    declarations.push(`${name}: ${value}`);
+    declarations.push(name + ": " + value);
   }
   return declarations.join("; ");
 }
 
 function sanitizeSvgStyleSheet(css) {
-  const source = String(css || "").replace(/\\/\\*[\\s\\S]*?\\*\\//g, "").trim();
-  if (!source || /@import|@namespace|@media|@supports|javascript\\s*:|expression\\s*\\(|-moz-binding|behavior\\s*:/i.test(source)) return "";
+  const source = String(css || "").replace(/\/\*[\s\S]*?\*\//g, "").trim();
+  if (!source || /@import|@namespace|@media|@supports|javascript\s*:|expression\s*\(|-moz-binding|behavior\s*:/i.test(source)) return "";
   const output = [];
-  const ruleRe = /([^{}]+)\\{([^{}]*)\\}/g;
+  const ruleRe = /([^{}]+)\{([^{}]*)\}/g;
   let match;
   let consumed = "";
   while ((match = ruleRe.exec(source))) {
@@ -129,17 +129,18 @@ function sanitizeSvgStyleSheet(css) {
     const body = match[2].trim();
     if (/^@font-face$/i.test(selector)) {
       const declarations = sanitizeSvgCssDeclarations(body, { fontFace: true });
-      if (!declarations || !/\\bfont-family\\s*:/i.test(declarations) || !/\\bfont-weight\\s*:/i.test(declarations) || !/\\bsrc\\s*:/i.test(declarations)) return "";
-      output.push(`@font-face { ${declarations} }`);
+      if (!declarations || !/\bfont-family\s*:/i.test(declarations) || !/\bfont-weight\s*:/i.test(declarations) || !/\bsrc\s*:/i.test(declarations)) return "";
+      output.push("@font-face { " + declarations + " }");
       continue;
     }
-    if (!selector.split(",").every((item) => /^(?:svg|text|tspan|g|path|rect|circle|ellipse|line|polyline|polygon)(?:#[a-z_][\\w.-]*|\\.[a-z_][\\w-]*)?$|^#[a-z_][\\w.-]*$|^\\.[a-z_][\\w-]*$/i.test(item.trim()))) return "";
+    const safeSelector = /^(?:svg|text|tspan|g|path|rect|circle|ellipse|line|polyline|polygon)(?:#[a-z_][\w.-]*|\.[a-z_][\w-]*)?$|^#[a-z_][\w.-]*$|^\.[a-z_][\w-]*$/i;
+    if (!selector.split(",").every((item) => safeSelector.test(item.trim()))) return "";
     const declarations = sanitizeSvgCssDeclarations(body);
     if (!declarations) return "";
-    output.push(`${selector} { ${declarations} }`);
+    output.push(selector + " { " + declarations + " }");
   }
   if (consumed.length !== source.length) return "";
-  return output.join("\\n");
+  return output.join("\n");
 }
 
 // SVG is active content (scripts, handlers, external refs). We only allow a
