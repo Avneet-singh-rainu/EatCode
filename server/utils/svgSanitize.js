@@ -64,9 +64,9 @@ function sanitizeSmilTags(markup) {
     }
     if (rawAttrs.replace(attrRe, "").trim()) valid = false;
     const names = new Set(attrs.map((a) => a.slice(0, a.indexOf("="))));
-    if (["animate", "animateTransform"].includes(tag) && !names.has("attributeName")) valid = false;
-    if (tag === "animateTransform" && !names.has("type")) valid = false;
-    if (tag === "animateMotion" && !names.has("path") && !names.has("values")) valid = false;
+    if (["animate", "animatetransform"].includes(tag) && !names.has("attributeName")) valid = false;
+    if (tag === "animatetransform" && !names.has("type")) valid = false;
+    if (tag === "animatemotion" && !names.has("path") && !names.has("values")) valid = false;
     if (tag === "set" && (!names.has("attributeName") || !names.has("to"))) valid = false;
     return valid ? `<${outputTag} ${attrs.join(" ")} />` : "";
   });
