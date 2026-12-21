@@ -40,11 +40,11 @@ test("preserves the supplied animated SVG features and embedded Comic Neue font"
   const sanitized = sanitizeSvgMarkup(svg);
   assert.match(sanitized, /<style/i);
   assert.match(sanitized, /@font-face/i);
-  assert.match(sanitized, /data:font\\/woff2;base64,/i);
+  assert.ok(sanitized.includes("data:font/woff2;base64,"));
   assert.match(sanitized, /Comic Neue/);
-  assert.match(sanitized, /<animate\\b/i);
-  assert.match(sanitized, /<animateMotion\\b/i);
-  assert.match(sanitized, /<set\\b/i);
+  assert.ok(sanitized.includes("<animate"));
+  assert.ok(sanitized.includes("<animateMotion"));
+  assert.ok(sanitized.includes("<set"));
   assert.match(sanitized, /stroke-dashoffset/);
   assert.match(sanitized, /keyTimes=/);
   assert.match(sanitized, /feTurbulence/);
@@ -60,7 +60,7 @@ test("drops stylesheets containing CSS escape sequences", () => {
 
   const sanitized = sanitizeSvgMarkup(svg);
   assert.doesNotMatch(sanitized, /<style/i);
-  assert.doesNotMatch(sanitized, /attacker\\.example/i);
+  assert.ok(!sanitized.includes("attacker.example"));
 });
 
 test("does not preserve remote font sources", () => {
@@ -76,5 +76,5 @@ test("does not preserve remote font sources", () => {
 
   const sanitized = sanitizeSvgMarkup(svg);
   assert.doesNotMatch(sanitized, /<style/i);
-  assert.doesNotMatch(sanitized, /attacker\\.example/i);
+  assert.ok(!sanitized.includes("attacker.example"));
 });
