@@ -1,14 +1,9 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { Line } from "react-chartjs-2";
-import { Chart as ChartJS, registerables } from "chart.js";
 import fetchUserByid from "../utils/fetchUserById";
 import { fetchTopicSummaries, API_THIS_MONTH_QUESTIONS } from "../utils/api";
-import { useTheme } from "../hooks/useTheme";
 import { DashboardSkeleton } from "./LoadingSkeletons";
 import { topicSlug, trackSlug } from "../utils/slug";
-
-ChartJS.register(...registerables);
 
 function getStoredUser() {
   try {
@@ -24,13 +19,6 @@ function getStoredUser() {
 function dayKey(d) {
   const dt = new Date(d);
   return `${dt.getFullYear()}-${dt.getMonth()}-${dt.getDate()}`;
-}
-
-function intensityColor(n) {
-  if (!n) return "bg-slate-200 dark:bg-slate-700";
-  if (n === 1) return "bg-emerald-200 dark:bg-emerald-900";
-  if (n === 2) return "bg-emerald-400 dark:bg-emerald-600";
-  return "bg-emerald-500 dark:bg-emerald-400";
 }
 
 function difficultyColor(d) {
@@ -161,47 +149,21 @@ const UserDashboard = () => {
     [problemTopics, completedIds]
   );
 
-  const monthName = new Date().toLocaleString("default", { month: "long" });
+  const currentDate = new Date();
+  const monthName = currentDate.toLocaleString("default", { month: "long" });
   const thisMonth = solvedPerDay.reduce((sum, count) => sum + (Number(count) || 0), 0);
+  const activeDays = solvedPerDay.filter((count) => Number(count) > 0).length;
+  const bestDayCount = solvedPerDay.reduce((best, count) => Math.max(best, Number(count) || 0), 0);
+  const bestDay = bestDayCount ? solvedPerDay.findIndex((count) => Number(count) === bestDayCount) + 1 : null;
+  const monthStartOffset = (new Date(currentDate.getFullYear(), currentDate.getMonth(), 1).getDay() + 6) % 7;
+  const calendarWeekCount = Math.ceil((monthStartOffset + solvedPerDay.length) / 7);
+  const activityCells = Array.from({ length: calendarWeekCount * 7 }, (_, index) => {
+    const day = index - monthStartOffset + 1;
+    const count = day > 0 && day <= solvedPerDay.length ? Number(solvedPerDay[day - 1]) || 0 : null;
+    const level = count == null || count === 0 ? 0 : count === 1 ? 1 : count <= 3 ? 2 : count <= 6 ? 3 : 4;
+    return { day, count, level };
+  });
   const firstName = (userData?.name || stored?.name || "coder").split("@")[0];
-
-  const { isDark } = useTheme();
-
-  const chartData = {
-    labels: solvedPerDay.map((_, i) => `${i + 1}`),
-    datasets: [
-      {
-        label: "Solved",
-        data: solvedPerDay,
-        fill: true,
-        backgroundColor: "rgba(37, 143, 245, 0.12)",
-        borderColor: "rgb(37, 143, 245)",
-        tension: 0.35,
-        pointRadius: 0,
-      },
-    ],
-  };
-
-  const gridColor = isDark
-    ? "rgba(55, 65, 81, 0.4)"
-    : "rgba(203, 213, 225, 0.8)";
-  const tickColor = isDark ? "#9ca3af" : "#64748b";
-
-  const chartOptions = {
-    maintainAspectRatio: false,
-    plugins: { legend: { display: false } },
-    scales: {
-      x: {
-        ticks: { color: tickColor, maxTicksLimit: 10 },
-        grid: { color: gridColor },
-      },
-      y: {
-        beginAtZero: true,
-        ticks: { color: tickColor, precision: 0 },
-        grid: { color: gridColor },
-      },
-    },
-  };
 
   const openTopic = (t) => {
     navigate(
@@ -362,27 +324,37 @@ const UserDashboard = () => {
 
       {/* Activity */}
       <div className="ec-dashboard-activity bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5">
-        <div className="flex items-baseline justify-between mb-4">
-          <h3 className="font-semibold">Activity · {monthName}</h3>
-          <span className="text-xs text-slate-500 dark:text-slate-400">
-            {thisMonth} solved this month
-          </span>
+        <div className="ec-activity-heading">
+          <div>
+            <span className="ec-activity-kicker">YOUR CONSISTENCY</span>
+            <h3>Daily activity</h3>
+            <p>Practice days in {monthName}</p>
+          </div>
+          <div className="ec-activity-total">
+            <strong>{thisMonth}</strong>
+            <span>solved this month</span>
+          </div>
         </div>
-        <div className="flex flex-wrap gap-1.5 mb-5">
-          {solvedPerDay.map((n, i) => (
-            <div
-              key={i}
-              title={`Day ${i + 1}: ${n || 0} solved`}
-              className={`w-7 h-7 rounded-md flex items-center justify-center text-[10px] ${
-                n ? "text-emerald-950 dark:text-emerald-100" : "text-slate-400 dark:text-slate-500"
-              } ${intensityColor(n)}`}
-            >
-              {i + 1}
-            </div>
-          ))}
+        <div className="ec-activity-summary" aria-label={`${activeDays} active days${bestDay ? `, best day ${bestDay} with ${bestDayCount} solved` : ""}`}>
+          <span><strong>{activeDays}</strong> active days</span>
+          {bestDay && <span>Best day <strong>{bestDay}</strong><small> · {bestDayCount} solved</small></span>}
         </div>
-        <div className="h-72">
-          <Line data={chartData} options={chartOptions} />
+        <div className="ec-activity-calendar-wrap">
+          <div className="ec-activity-weekdays" aria-hidden="true">
+            {["M", "T", "W", "T", "F", "S", "S"].map((day, index) => <span key={`${day}-${index}`}>{day}</span>)}
+          </div>
+          <div className="ec-activity-calendar" style={{ "--activity-weeks": calendarWeekCount }} role="group" aria-label={`Daily solved problems in ${monthName}`}>
+            {activityCells.map(({ day, count, level }, index) => count == null ? (
+              <span key={`empty-${index}`} className="ec-activity-cell is-empty" aria-hidden="true" />
+            ) : (
+              <span key={day} role="img" className={`ec-activity-cell level-${level}`} title={`${monthName} ${day}: ${count} solved`} aria-label={`${monthName} ${day}: ${count} solved`}>
+                {day}
+              </span>
+            ))}
+          </div>
+          <div className="ec-activity-legend" aria-hidden="true">
+            <span>Less</span><i className="level-0" /><i className="level-1" /><i className="level-2" /><i className="level-3" /><i className="level-4" /><span>More</span>
+          </div>
         </div>
       </div>
 
