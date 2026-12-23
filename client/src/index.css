@@ -7514,6 +7514,65 @@ html[data-reading-size="xlarge"] { --ec-reading-scale: 1.25; }
   .ec-home-page .ec-home-network-path,.ec-home-page .ec-home-network-pulse { animation:none !important; }
 }
 
+/* Searchable learning paths */
+.ec-home-page .ec-home-track-search {
+  display: flex;
+  width: min(100%, 28rem);
+  min-height: 3rem;
+  align-items: center;
+  gap: .7rem;
+  margin-top: 1.35rem;
+  padding: 0 .9rem;
+  border: 1px solid var(--ec-border);
+  border-radius: .85rem;
+  background: var(--ec-surface);
+  color: var(--ec-text-muted);
+  box-shadow: 0 8px 24px rgba(15, 23, 42, .04);
+  transition: border-color 180ms ease, box-shadow 180ms ease, background-color 180ms ease;
+}
+.ec-home-page .ec-home-track-search:focus-within {
+  border-color: var(--ec-accent);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--ec-accent) 12%, transparent), 0 12px 28px rgba(15, 23, 42, .08);
+}
+.ec-home-page .ec-home-track-search svg {
+  width: 1.15rem;
+  height: 1.15rem;
+  flex: 0 0 auto;
+  stroke: currentColor;
+  stroke-width: 1.6;
+}
+.ec-home-page .ec-home-track-search input {
+  width: 100%;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--ec-text);
+  font: inherit;
+  font-size: .88rem;
+}
+.ec-home-page .ec-home-track-search input::placeholder { color: var(--ec-text-muted); opacity: .8; }
+.ec-home-page .ec-home-track-search button,
+.ec-home-page .ec-home-empty button {
+  border: 0;
+  background: transparent;
+  color: var(--ec-accent);
+  font: inherit;
+  font-weight: 650;
+  cursor: pointer;
+}
+.ec-home-page .ec-home-track-search button { flex: 0 0 auto; font-size: 1.25rem; line-height: 1; }
+.ec-home-page .ec-home-track-search button:focus-visible,
+.ec-home-page .ec-home-empty button:focus-visible { outline: 2px solid var(--ec-focus); outline-offset: 3px; border-radius: .25rem; }
+.dark .ec-home-page .ec-home-track-search { box-shadow: 0 12px 30px rgba(0, 0, 0, .15); }
+.dark .ec-home-page .ec-home-track-search:focus-within { box-shadow: 0 0 0 4px color-mix(in srgb, var(--ec-accent) 16%, transparent), 0 16px 34px rgba(0, 0, 0, .24); }
+@media (max-width: 680px) {
+  .ec-home-page .ec-home-track-search { width: 100%; margin-top: 1rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ec-home-page .ec-home-track-search { transition: none; }
+}
+
 
 /* Give the homepage sections more room to breathe without adding extra panels. */
 .ec-home-page .ec-home-hero {

@@ -39,6 +39,7 @@ const UserDashboard = () => {
   const [userData, setUserData] = useState(null);
   const [topicsData, setTopicsData] = useState([]);
   const [loading, setLoading] = useState(true);
+  const currentDate = useMemo(() => new Date(), []);
   const stored = getStoredUser();
   const uid = stored?._id || stored?.id;
 
@@ -144,7 +145,6 @@ const UserDashboard = () => {
     [problemTopics, completedIds]
   );
 
-  const currentDate = useMemo(() => new Date(), []);
   const monthName = currentDate.toLocaleString("default", { month: "long" });
   const activityDays = useMemo(() => {
     const counts = new Map();
@@ -157,7 +157,7 @@ const UserDashboard = () => {
       const date = new Date(currentDate.getFullYear(), currentDate.getMonth(), currentDate.getDate() - 364 + index);
       return { date, count: counts.get(dayKey(date)) || 0 };
     });
-  }, [completed]);
+  }, [completed, currentDate]);
   const thisMonth = activityDays
     .filter(({ date }) => date.getFullYear() === currentDate.getFullYear() && date.getMonth() === currentDate.getMonth())
     .reduce((sum, { count }) => sum + count, 0);
