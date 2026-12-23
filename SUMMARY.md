@@ -848,3 +848,16 @@ eondb currently ~15 MB (15,327,232 bytes) per prior DB query; remaining Neon quo
 - `server/index.js` - added DB-free `GET /wake.gif` returning 34-byte transparent GIF with `Cache-Control: no-store`.
 - `client/src/utils/serverWake.js` - wake ping now uses `Image` against `/wake.gif?t=...` (no CORS), sparse retry delays and 90s budget, plus root-route fetch fallback after 4 image failures for older API deployments.
 - `SUMMARY.md`, `CODE_SUMMARY.md` - change log.
+
+## 2026-12-23 22:20:50 +05 - Improve article "On this page" TOC with active section highlight
+
+### Overall summary
+- Reworked the right-hand article TOC rail to match the reference layout: compact "On this page" header with a small list icon, text-only links on a subtle vertical rail, and an active-section indicator instead of boxed buttons.
+- Added scroll-spy tracking in ArticleView: rAF-throttled scroll/resize/card-scroll listener plus ResizeObserver keeps the current heading highlighted as the reader scrolls; last heading activates at the bottom of the article. Clicking a heading sets it active immediately and respects prefers-reduced-motion.
+- Styled active link + rail marker with the EatCode accent (blue; brighter blue in dark mode) and neutral muted links/hover, with accessible aria-current="location" and focus-visible outline.
+- Verification: client build passed; ESLint clean for ArticleView changes when ignoring pre-existing react/prop-types warnings (existing file has 9 prop-types errors unrelated to this change). User to verify UI locally.
+
+### Code summary
+- `client/src/components/ArticleView.jsx` - added activeHeadingId state + scroll-spy effect, new TOC header icon, list/link markup with data-active and aria-current, reduced-motion click scrolling.
+- `client/src/index.css` - appended `.ec-article-toc-*` styles for text-only rail, active marker, hover/focus states, light/dark accent variables.
+- `SUMMARY.md`, `CODE_SUMMARY.md` - change log.
