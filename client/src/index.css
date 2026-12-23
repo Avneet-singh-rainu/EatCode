@@ -764,11 +764,11 @@ body {
   --ec-text: #172033;
   --ec-text-secondary: #526078;
   --ec-text-muted: #7b879b;
-  --ec-accent: #059669;
-  --ec-accent-hover: #047857;
-  --ec-accent-soft: #e8f7f1;
+  --ec-accent: #2563eb;
+  --ec-accent-hover: #1d4ed8;
+  --ec-accent-soft: #eff6ff;
   --ec-accent-contrast: #ffffff;
-  --ec-focus: rgba(16, 185, 129, 0.38);
+  --ec-focus: rgba(37, 99, 235, 0.38);
   --ec-shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.04);
   --ec-shadow-card: 0 8px 24px rgba(15, 23, 42, 0.045);
   --ec-shadow-hover: 0 14px 34px rgba(15, 23, 42, 0.09);
@@ -789,11 +789,11 @@ body {
   --ec-text: #edf2f8;
   --ec-text-secondary: #b4c0d1;
   --ec-text-muted: #8291a7;
-  --ec-accent: #34d399;
-  --ec-accent-hover: #6ee7b7;
-  --ec-accent-soft: rgba(16, 185, 129, 0.13);
-  --ec-accent-contrast: #052e24;
-  --ec-focus: rgba(52, 211, 153, 0.4);
+  --ec-accent: #60a5fa;
+  --ec-accent-hover: #93c5fd;
+  --ec-accent-soft: rgba(37, 99, 235, 0.16);
+  --ec-accent-contrast: #081a31;
+  --ec-focus: rgba(96, 165, 250, 0.46);
   --ec-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.18);
   --ec-shadow-card: 0 8px 26px rgba(0, 0, 0, 0.16);
   --ec-shadow-hover: 0 16px 36px rgba(0, 0, 0, 0.25);
@@ -4626,6 +4626,10 @@ html.dark {
   --ec-text: #e6e6e6;
   --ec-text-muted: #a1a1aa;
   --ec-accent: #258ff5;
+  --ec-accent-hover: #60a5fa;
+  --ec-accent-soft: rgba(37, 143, 245, 0.16);
+  --ec-accent-contrast: #081a31;
+  --ec-focus: rgba(37, 143, 245, 0.46);
 }
 html.dark body, html.dark #root { background-color: #1a1b1e; color: #e6e6e6; }
 .dark [class~="dark:bg-slate-950"] { background-color: #1a1b1e !important; }
@@ -4654,6 +4658,10 @@ html:not(.dark) {
   --ec-text: #252629;
   --ec-text-muted: #68686b;
   --ec-accent: #247fe0;
+  --ec-accent-hover: #1d66c2;
+  --ec-accent-soft: #eaf3ff;
+  --ec-accent-contrast: #ffffff;
+  --ec-focus: rgba(36, 127, 224, 0.38);
 }
 html:not(.dark) body,
 html:not(.dark) #root {
@@ -8478,3 +8486,82 @@ html.dark .ec-article-toc-rail {
   outline: 2px solid var(--ec-toc-active);
   outline-offset: 3px;
 }
+
+
+/* Keep remaining legacy green utility states on the blue/neutral theme. */
+html:not(.dark) [class*="hover:bg-emerald-"]:hover,
+html:not(.dark) .group:hover [class*="group-hover:bg-emerald-"] {
+  background-color: #247fe0 !important;
+}
+html.dark [class*="hover:bg-emerald-"]:hover,
+html.dark .group:hover [class*="group-hover:bg-emerald-"] {
+  background-color: #258ff5 !important;
+}
+html:not(.dark) [class*="hover:text-emerald-"]:hover,
+html:not(.dark) .group:hover [class*="group-hover:text-emerald-"] {
+  color: #247fe0 !important;
+}
+html.dark [class*="hover:text-emerald-"]:hover,
+html.dark .group:hover [class*="group-hover:text-emerald-"] {
+  color: #62b5ff !important;
+}
+html:not(.dark) [class*="hover:border-emerald-"]:hover,
+html:not(.dark) [class*="focus:border-emerald-"]:focus,
+html:not(.dark) [class*="focus:ring-emerald-"]:focus,
+html:not(.dark) [class*="focus-visible:ring-emerald-"]:focus-visible {
+  border-color: #247fe0 !important;
+  --tw-ring-color: #247fe0 !important;
+}
+html.dark [class*="hover:border-emerald-"]:hover,
+html.dark [class*="focus:border-emerald-"]:focus,
+html.dark [class*="focus:ring-emerald-"]:focus,
+html.dark [class*="focus-visible:ring-emerald-"]:focus-visible {
+  border-color: #258ff5 !important;
+  --tw-ring-color: #258ff5 !important;
+}
+
+/* Explore row hover is deliberately neutral so a full row never gets a mint wash. */
+html:not(.dark) .ec-explore-row:hover { background: #e1dfd9 !important; }
+html.dark .ec-explore-row:hover { background: #2b2d33 !important; }
+
+/* Easy difficulty keeps its meaning with a restrained blue status treatment. */
+.ec-difficulty-easy,
+.ec-topics-difficulty .easy,
+.ec-explore-row-difficulty .easy {
+  color: #247fe0 !important;
+}
+.ec-explore-row-difficulty .easy {
+  background: rgba(36, 127, 224, 0.1) !important;
+}
+html.dark .ec-difficulty-easy,
+html.dark .ec-topics-difficulty .easy,
+html.dark .ec-explore-row-difficulty .easy {
+  color: #62b5ff !important;
+}
+html.dark .ec-explore-row-difficulty .easy {
+  background: rgba(37, 143, 245, 0.16) !important;
+}
+
+/* Green author highlights use the blue accent so their ink stays readable in dark mode. */
+.markdown-body mark.hl-green,
+.markdown-body mark.hl-emerald,
+.markdown-body mark.hl-lime,
+.tiptap-editor .ProseMirror mark.hl-green,
+.tiptap-editor .ProseMirror mark.hl-emerald,
+.tiptap-editor .ProseMirror mark.hl-lime {
+  background-color: #dbeafe !important;
+  color: #1e3a8a !important;
+}
+html.dark .markdown-body mark.hl-green,
+html.dark .markdown-body mark.hl-emerald,
+html.dark .markdown-body mark.hl-lime,
+html.dark .tiptap-editor .ProseMirror mark.hl-green,
+html.dark .tiptap-editor .ProseMirror mark.hl-emerald,
+html.dark .tiptap-editor .ProseMirror mark.hl-lime {
+  background-color: #1e3a5f !important;
+  color: #dbeafe !important;
+}
+::highlight(hl-green) { background-color: #dbeafe; color: #1e3a8a; }
+html.dark ::highlight(hl-green) { background-color: #1e3a5f; color: #dbeafe; }
+.dark .markdown-body .ink-green,
+.dark .markdown-body .ink-emerald { color: #bfdbfe !important; }
