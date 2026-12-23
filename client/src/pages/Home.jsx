@@ -310,34 +310,6 @@ const Home = () => {
           </motion.div>
         </motion.section>
 
-        <section className={`ec-home-stats${uid ? " has-progress" : ""}`} aria-label="Learning library statistics">
-          <div className="ec-home-stat">
-            <span className="ec-home-stat-value">{loading ? <span className="ec-home-stat-skeleton" aria-hidden="true" /> : topics.length}</span>
-            <span className="ec-home-stat-label">Learning resources</span>
-          </div>
-          <div className="ec-home-stat">
-            <span className="ec-home-stat-value">{loading ? <span className="ec-home-stat-skeleton" aria-hidden="true" /> : topicCount}</span>
-            <span className="ec-home-stat-label">Topics</span>
-          </div>
-          <div className="ec-home-stat">
-            <span className="ec-home-stat-value">{loading ? <span className="ec-home-stat-skeleton" aria-hidden="true" /> : tracks.length}</span>
-            <span className="ec-home-stat-label">Learning paths</span>
-          </div>
-          {uid && (
-            <div className="ec-home-stat">
-              <span className="ec-home-stat-value">{loading ? <span className="ec-home-stat-skeleton" aria-hidden="true" /> : solved}</span>
-              <span className="ec-home-stat-label">Completed</span>
-            </div>
-          )}
-        </section>
-
-        <section className="ec-home-tech-strip" aria-label="Technologies covered">
-          <span>BUILD SKILLS ACROSS</span>
-          <div className="ec-home-tech-list">
-            <b>Java</b><i /> <b>Python</b><i /> <b>JavaScript</b><i /> <b>C++</b><i /> <b>SQL</b><i /> <b>Data Structures</b>
-          </div>
-        </section>
-
         {!loading && upNext && (
           <motion.section className="ec-home-continue" aria-label="Recommended next step" initial={revealInitial} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, amount: 0.2 }} transition={revealTransition}>
             <div className="ec-home-continue-copy">
@@ -378,6 +350,34 @@ const Home = () => {
             </button>
           </motion.section>
         )}
+
+        <section className={`ec-home-stats${uid ? " has-progress" : ""}`} aria-label="Learning library statistics">
+          <div className="ec-home-stat">
+            <span className="ec-home-stat-value">{loading ? <span className="ec-home-stat-skeleton" aria-hidden="true" /> : topics.length}</span>
+            <span className="ec-home-stat-label">Learning resources</span>
+          </div>
+          <div className="ec-home-stat">
+            <span className="ec-home-stat-value">{loading ? <span className="ec-home-stat-skeleton" aria-hidden="true" /> : topicCount}</span>
+            <span className="ec-home-stat-label">Topics</span>
+          </div>
+          <div className="ec-home-stat">
+            <span className="ec-home-stat-value">{loading ? <span className="ec-home-stat-skeleton" aria-hidden="true" /> : tracks.length}</span>
+            <span className="ec-home-stat-label">Learning paths</span>
+          </div>
+          {uid && (
+            <div className="ec-home-stat">
+              <span className="ec-home-stat-value">{loading ? <span className="ec-home-stat-skeleton" aria-hidden="true" /> : solved}</span>
+              <span className="ec-home-stat-label">Completed</span>
+            </div>
+          )}
+        </section>
+
+        <section className="ec-home-tech-strip" aria-label="Technologies covered">
+          <span>BUILD SKILLS ACROSS</span>
+          <div className="ec-home-tech-list">
+            <b>Java</b><i /> <b>Python</b><i /> <b>JavaScript</b><i /> <b>C++</b><i /> <b>SQL</b><i /> <b>Data Structures</b>
+          </div>
+        </section>
 
         <motion.section className="ec-home-benefits" initial={revealInitial} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, amount: 0.15 }} transition={revealTransition} aria-labelledby="ec-home-benefits-title">
           <div className="ec-home-benefits-heading">
