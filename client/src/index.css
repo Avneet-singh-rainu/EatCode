@@ -556,7 +556,7 @@ body {
 
 ::highlight(hl-teal) {
   background-color: #bfdbfe;
-  color: #1e3a8a;
+  color: #0c1e3e;
 }
 
 ::highlight(hl-red) {
@@ -5053,6 +5053,10 @@ html[data-reading-size="xlarge"] { --ec-reading-scale: 1.25; }
 .markdown-body mark.hl-blue { background-color: #93c5fd; }
 .markdown-body mark.hl-pink { background-color: #f9a8d4; }
 .markdown-body mark.hl-orange { background-color: #fdba74; }
+.markdown-body mark.hl-teal { color: #0c1e3e; }
+.dark .markdown-body mark[class^="hl-"] {
+  color: #f8fafc;
+}
 
 
 /* Itim is an optional article-only handwritten typeface (SIL Open Font License 1.1). */
