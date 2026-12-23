@@ -7468,6 +7468,27 @@ html[data-reading-size="xlarge"] { --ec-reading-scale: 1.25; }
 .ec-home-page .ec-home-code-language-tabs button:focus-visible { outline:2px solid var(--ec-focus); outline-offset:2px; }
 .ec-home-page .ec-home-code-lines p { display:flex; min-height:1em; gap:.15rem; }
 .ec-home-page .ec-home-code-lines code { color:var(--ec-text-secondary); font:inherit; }
+.ec-home-page .ec-home-art-badge {
+  position: absolute;
+  z-index: 2;
+  display: grid;
+  width: 4.15rem;
+  height: 4.15rem;
+  place-content: center;
+  justify-items: center;
+  gap: .15rem;
+  border: 1px solid color-mix(in srgb, var(--ec-accent) 25%, var(--ec-border));
+  border-radius: 1.1rem;
+  background: var(--ec-surface);
+  color: var(--ec-accent);
+  box-shadow: 0 14px 36px rgba(15, 23, 42, .12);
+  pointer-events: none;
+  animation: ec-home-badge-float 5s ease-in-out infinite;
+}
+.ec-home-page .ec-home-art-badge svg { width: 1.65rem; height: 1.65rem; stroke: currentColor; stroke-width: 1.55; stroke-linecap: round; stroke-linejoin: round; }
+.ec-home-page .ec-home-art-badge small { color: var(--ec-text-muted); font-size: .55rem; font-weight: 750; letter-spacing: .05em; text-transform: uppercase; }
+.ec-home-page .ec-home-art-badge-terminal { top: 15%; left: -1.1rem; transform: rotate(-7deg); }
+.ec-home-page .ec-home-art-badge-brackets { right: -.9rem; bottom: 14%; animation-delay: -2.5s; transform: rotate(7deg); }
 .ec-home-page .ec-home-art-spark { position:absolute; z-index:1; color:var(--ec-accent); font-size:1.25rem; pointer-events:none; animation:ec-home-spark-pulse 3.8s ease-in-out infinite; }
 .ec-home-page .ec-home-art-spark-one { top:13%; right:9%; }
 .ec-home-page .ec-home-art-spark-two { bottom:14%; left:4%; animation-delay:-1.9s; }
@@ -7479,10 +7500,11 @@ html[data-reading-size="xlarge"] { --ec-reading-scale: 1.25; }
 .ec-home-page .ec-home-track-link:hover .ec-home-track-arrow { transform:translate(3px,-3px); }
 .ec-home-page .ec-home-track-arrow { transition:transform 180ms ease; }
 @keyframes ec-home-spark-pulse { 0%,100% { opacity:.4; transform:scale(.82) rotate(-12deg); } 50% { opacity:1; transform:scale(1.12) rotate(12deg); } }
+@keyframes ec-home-badge-float { 0%,100% { margin-top:0; } 50% { margin-top:-8px; } }
 @keyframes ec-home-orbit-drift { from { transform:rotate(-24deg); } to { transform:rotate(336deg); } }
-@media (max-width:680px) { .ec-home-page .ec-home-code-window { transform:none; } .ec-home-page .ec-home-code-lines { font-size:.64rem; padding-inline:.85rem; } }
+@media (max-width:680px) { .ec-home-page .ec-home-code-window { transform:none; } .ec-home-page .ec-home-code-lines { font-size:.64rem; padding-inline:.85rem; } .ec-home-page .ec-home-art-badge { width:3.55rem; height:3.55rem; border-radius:.9rem; } .ec-home-page .ec-home-art-badge-terminal { left:-.3rem; } .ec-home-page .ec-home-art-badge-brackets { right:-.3rem; } }
 @media (prefers-reduced-motion:reduce) {
-  .ec-home-page .ec-home-art-spark,.ec-home-page .ec-home-art-orbit-one,.ec-home-page .ec-home-art-orbit-two { animation:none !important; }
+  .ec-home-page .ec-home-art-spark,.ec-home-page .ec-home-art-badge,.ec-home-page .ec-home-art-orbit-one,.ec-home-page .ec-home-art-orbit-two { animation:none !important; }
   .ec-home-page .ec-home-code-window,.ec-home-page .ec-home-benefit-icon svg,.ec-home-page .ec-home-track-arrow { transition:none !important; }
 }
 
