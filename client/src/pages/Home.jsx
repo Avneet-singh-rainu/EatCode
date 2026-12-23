@@ -306,12 +306,29 @@ const Home = () => {
                 {Object.keys(demoSnippets).map((language) => <button key={language} type="button" role="tab" aria-selected={demoLanguage === language} className={demoLanguage === language ? "active" : ""} onClick={() => setDemoLanguage(language)}>{language}</button>)}
               </div>
               <div className="ec-home-code-lines" role="tabpanel" aria-label={`${demoLanguage} example`}>
-                {activeDemo.lines.map((line, index) => <p key={`${demoLanguage}-${index}`}><i>{String(index + 1).padStart(2, "0")}</i><code>{line || " "}</code></p>)}
+                {activeDemo.lines.map((line, index) => (
+                  <motion.p
+                    key={`${demoLanguage}-${index}`}
+                    initial={shouldReduceMotion ? false : { opacity: 0, x: -7 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    transition={{ duration: 0.24, delay: shouldReduceMotion ? 0 : index * 0.035 }}
+                  >
+                    <i>{String(index + 1).padStart(2, "0")}</i><code>{line || " "}</code>
+                  </motion.p>
+                ))}
               </div>
               <div className="ec-home-code-status"><span className="ec-home-status-check">✓</span>Switch languages. Keep learning.</div>
             </div>
             <motion.span className="ec-home-art-chip ec-home-art-chip-top" animate={shouldReduceMotion ? {} : { y: [0, -7, 0] }} transition={{ duration: 4.5, repeat: Infinity, ease: "easeInOut" }}>Learn</motion.span>
             <motion.span className="ec-home-art-chip ec-home-art-chip-bottom" animate={shouldReduceMotion ? {} : { y: [0, 7, 0] }} transition={{ duration: 5.2, repeat: Infinity, ease: "easeInOut" }}>Practice</motion.span>
+            <span className="ec-home-art-badge ec-home-art-badge-terminal" aria-hidden="true">
+              <svg viewBox="0 0 28 28" fill="none"><rect x="3.5" y="4.5" width="21" height="19" rx="4" /><path d="m8 11 3 3-3 3m6 0h6" /></svg>
+              <small>Build</small>
+            </span>
+            <span className="ec-home-art-badge ec-home-art-badge-brackets" aria-hidden="true">
+              <svg viewBox="0 0 28 28" fill="none"><path d="m10 7-6 7 6 7m8-14 6 7-6 7m-2-16-4 18" /></svg>
+              <small>Think</small>
+            </span>
             <span className="ec-home-art-spark ec-home-art-spark-one" aria-hidden="true">✳</span>
             <span className="ec-home-art-spark ec-home-art-spark-two" aria-hidden="true">＋</span>
           </motion.div>
