@@ -34,6 +34,7 @@ const Home = () => {
   const [completedIds, setCompletedIds] = useState(new Set());
   const [loading, setLoading] = useState(true);
   const [demoLanguage, setDemoLanguage] = useState("Java");
+  const [trackQuery, setTrackQuery] = useState("");
   const homeRef = useRef(null);
   const shouldReduceMotion = useReducedMotion();
   const navigate = useNavigate();
@@ -166,6 +167,12 @@ const Home = () => {
         .filter(Boolean)
     ).size;
   }, [topics]);
+
+  const visibleTracks = useMemo(() => {
+    const query = trackQuery.trim().toLocaleLowerCase();
+    if (!query) return tracks;
+    return tracks.filter((track) => track.track.toLocaleLowerCase().includes(query));
+  }, [tracks, trackQuery]);
 
   const upNext = useMemo(
     () => topics.find((t) => !completedIds.has(String(t._id || t.id))) || null,
@@ -422,6 +429,17 @@ const Home = () => {
               <span className="ec-home-section-kicker">Choose your direction</span>
               <h2>Explore learning paths</h2>
               <p>Pick a track and make steady progress at your own pace.</p>
+              <label className="ec-home-track-search">
+                <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><circle cx="8.75" cy="8.75" r="5.5" /><path d="m13 13 4 4" /></svg>
+                <span className="sr-only">Search learning paths</span>
+                <input
+                  type="search"
+                  value={trackQuery}
+                  onChange={(event) => setTrackQuery(event.target.value)}
+                  placeholder="Find a path, like DSA or Azure"
+                />
+                {trackQuery && <button type="button" onClick={() => setTrackQuery("")} aria-label="Clear path search">×</button>}
+              </label>
             </div>
             <Link to="/topics" className="ec-home-view-all">
               Browse all <span aria-hidden="true">→</span>
@@ -437,8 +455,9 @@ const Home = () => {
               ))}
             </div>
           ) : tracks.length > 0 ? (
+            visibleTracks.length > 0 ? (
             <div className="ec-home-track-grid">
-              {tracks.map((track) => (
+              {visibleTracks.map((track) => (
                 <Link
                   key={track.track}
                   to={`/topics/${trackSlug(track.track)}`}
@@ -456,6 +475,12 @@ const Home = () => {
                 </Link>
               ))}
             </div>
+            ) : (
+              <div className="ec-home-empty" aria-live="polite">
+                <p>No paths match “{trackQuery}”.</p>
+                <button type="button" onClick={() => setTrackQuery("")}>Show all paths</button>
+              </div>
+            )
           ) : (
             <div className="ec-home-empty">
               <p>No learning paths are available right now.</p>
