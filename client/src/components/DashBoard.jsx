@@ -144,7 +144,7 @@ const UserDashboard = () => {
     [problemTopics, completedIds]
   );
 
-  const currentDate = new Date();
+  const currentDate = useMemo(() => new Date(), []);
   const monthName = currentDate.toLocaleString("default", { month: "long" });
   const activityDays = useMemo(() => {
     const counts = new Map();
