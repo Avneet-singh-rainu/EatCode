@@ -39,6 +39,19 @@ app.use(
 );
 app.use(express.json({ limit: "12mb" }));
 
+// Tiny DB-free image used by the browser to wake Render during cold starts.
+// Image loads cannot be blocked by CORS, so a Render edge 429 during spin-up
+// fails cleanly (onerror) instead of surfacing a CORS error. It never touches
+// Prisma/Neon, so wake retries consume no database budget.
+const WAKE_PIXEL = Buffer.from(
+  "R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==",
+  "base64"
+);
+app.get("/wake.gif", (_req, res) => {
+  res.set("Cache-Control", "no-store");
+  res.type("image/gif").send(WAKE_PIXEL);
+});
+
 // Health check (Render / Neon debugging)
 app.get("/health", async (req, res) => {
   try {

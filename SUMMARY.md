@@ -834,3 +834,17 @@ eondb currently ~15 MB (15,327,232 bytes) per prior DB query; remaining Neon quo
 - `client/src/hooks/useVisitBeacon.js` - waits for `ensureServerAwake()` and retries beacon failures quietly.
 - `client/src/components/ServerWakeBanner.jsx` - non-blocking waking indicator and failure refresh notice.
 - `SUMMARY.md`, `CODE_SUMMARY.md` - change log.
+
+## 2026-12-23 22:13:58 +05:30 - Fix CORS/429 wake ping failures with DB-free image wake endpoint
+
+### Overall summary
+- After PR #79 merged, `/` wake pings hit Render free-tier 429s during cold start; Render's edge 429 responses have no CORS headers, so browser `fetch()` surfaced CORS policy errors and retried too aggressively (2s/4s/8s).
+- Switched the wake probe to a tiny 1x1 GIF at `GET /wake.gif` (34 bytes, no Prisma/Neon). Image loads are not CORS-blocked, so Render edge 429/interstitial responses fail as `onerror` without console CORS errors; load only fires once Express responds.
+- Retries are now sparse (5s, 10s, 15s, 20s, 30s) with a 90s budget and 75s per-ping timeout, avoiding Render free-tier inbound rate-limit bursts.
+- Added a compatibility fallback after 4 failed image attempts: fetch the existing root route so Netlify deploy previews or old API deployments without `/wake.gif` still work. Once Render deploys the new route, wake pings use the CORS-free image path.
+- Verification: ESLint clean, Vite build passed, mocked harness verified shared image wake gate (no fetch used on success) and fallback path after 4 failures. Server syntax check passed and GIF bytes validated.
+
+### Code summary
+- `server/index.js` - added DB-free `GET /wake.gif` returning 34-byte transparent GIF with `Cache-Control: no-store`.
+- `client/src/utils/serverWake.js` - wake ping now uses `Image` against `/wake.gif?t=...` (no CORS), sparse retry delays and 90s budget, plus root-route fetch fallback after 4 image failures for older API deployments.
+- `SUMMARY.md`, `CODE_SUMMARY.md` - change log.
