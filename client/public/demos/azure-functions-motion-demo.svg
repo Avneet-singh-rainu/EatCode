@@ -1,0 +1,95 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="650" viewBox="0 0 1100 650" role="img" aria-label="Animated Azure Functions diagram showing triggers, function logic and input and output bindings">
+  <defs>
+    <marker id="arrow-blue" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto">
+      <path d="M0 0 10 5 0 10Z" fill="#3156c8"/>
+    </marker>
+    <marker id="arrow-ink" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto">
+      <path d="M0 0 10 5 0 10Z" fill="#303449"/>
+    </marker>
+    <filter id="soft-shadow" x="-20%" y="-20%" width="140%" height="150%">
+      <feGaussianBlur in="SourceAlpha" stdDeviation="5" result="blur"/>
+      <feOffset dy="4" result="offset"/>
+      <feComponentTransfer><feFuncA type="linear" slope=".12"/></feComponentTransfer>
+      <feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+
+  <rect width="1100" height="650" rx="28" fill="#f7f4ed"/>
+  <rect x="18" y="18" width="1064" height="614" rx="22" fill="#fbfaf6" stroke="#ddd8cc" stroke-width="2"/>
+
+  <text x="550" y="68" text-anchor="middle" fill="#25283a" font-family="Arial,sans-serif" font-size="31" font-weight="700">Anatomy of an Azure Function</text>
+  <path d="M362 79 Q550 91 738 79" fill="none" stroke="#f4c84d" stroke-width="9" stroke-linecap="round" opacity=".72"/>
+  <text x="550" y="111" text-anchor="middle" fill="#b94c38" font-family="Arial,sans-serif" font-size="15" font-weight="600">One trigger starts it. Bindings move data in and out. Your code stays focused.</text>
+
+  <!-- Input triggers -->
+  <g filter="url(#soft-shadow)" font-family="Arial,sans-serif">
+    <rect x="52" y="166" width="184" height="66" rx="15" fill="#e6efff" stroke="#3156c8" stroke-width="2"/>
+    <text x="144" y="195" text-anchor="middle" fill="#25283a" font-size="17" font-weight="700">HTTP request</text>
+    <text x="144" y="216" text-anchor="middle" fill="#64708b" font-size="12">route + authorization</text>
+
+    <rect x="52" y="258" width="184" height="66" rx="15" fill="#eee8ff" stroke="#7553c7" stroke-width="2"/>
+    <text x="144" y="287" text-anchor="middle" fill="#25283a" font-size="17" font-weight="700">Queue message</text>
+    <text x="144" y="308" text-anchor="middle" fill="#64708b" font-size="12">event-driven work</text>
+
+    <rect x="52" y="350" width="184" height="66" rx="15" fill="#fff0dc" stroke="#d87932" stroke-width="2"/>
+    <text x="144" y="379" text-anchor="middle" fill="#25283a" font-size="17" font-weight="700">Timer tick</text>
+    <text x="144" y="400" text-anchor="middle" fill="#64708b" font-size="12">scheduled execution</text>
+  </g>
+
+  <!-- Function app frame -->
+  <rect x="286" y="145" width="550" height="314" rx="25" fill="#f0ebff" stroke="#7259bd" stroke-width="2.5"/>
+  <text x="561" y="178" text-anchor="middle" fill="#29283d" font-family="Arial,sans-serif" font-size="18" font-weight="700">Function app · host runtime 4.x</text>
+  <text x="561" y="199" text-anchor="middle" fill="#686782" font-family="Arial,sans-serif" font-size="12">shared plan · settings · runtime</text>
+
+  <g filter="url(#soft-shadow)" font-family="Arial,sans-serif">
+    <rect x="326" y="228" width="194" height="92" rx="17" fill="#ffe7e2" stroke="#c95145" stroke-width="2.5"/>
+    <text x="423" y="266" text-anchor="middle" fill="#25283a" font-size="19" font-weight="700">Trigger</text>
+    <text x="423" y="291" text-anchor="middle" fill="#735b61" font-size="13">exactly one per function</text>
+
+    <rect x="601" y="228" width="194" height="92" rx="17" fill="#e6efff" stroke="#3156c8" stroke-width="2.5">
+      <animate attributeName="stroke-width" values="2.5;4;2.5" dur="2.8s" repeatCount="indefinite"/>
+    </rect>
+    <text x="698" y="266" text-anchor="middle" fill="#25283a" font-size="19" font-weight="700">Your method</text>
+    <text x="698" y="291" text-anchor="middle" fill="#5e6984" font-size="13">business logic</text>
+
+    <rect x="326" y="354" width="194" height="72" rx="15" fill="#e7f1ff" stroke="#537dc8" stroke-width="2"/>
+    <text x="423" y="383" text-anchor="middle" fill="#25283a" font-size="16" font-weight="700">Input bindings</text>
+    <text x="423" y="406" text-anchor="middle" fill="#5e6984" font-size="12">0..n · read data in</text>
+
+    <rect x="601" y="354" width="194" height="72" rx="15" fill="#fff0dc" stroke="#d87932" stroke-width="2"/>
+    <text x="698" y="383" text-anchor="middle" fill="#25283a" font-size="16" font-weight="700">Output bindings</text>
+    <text x="698" y="406" text-anchor="middle" fill="#735b61" font-size="12">0..n · write data out</text>
+  </g>
+
+  <!-- Connections and moving event packets -->
+  <path d="M236 199 H278 V274 H326" fill="none" stroke="#3156c8" stroke-width="3" stroke-linecap="round" marker-end="url(#arrow-blue)"/>
+  <path d="M236 291 H326" fill="none" stroke="#7553c7" stroke-width="3" stroke-linecap="round" marker-end="url(#arrow-blue)"/>
+  <path d="M236 383 H278 V305 H326" fill="none" stroke="#d87932" stroke-width="3" stroke-linecap="round" marker-end="url(#arrow-blue)"/>
+  <path d="M520 274 H601" fill="none" stroke="#303449" stroke-width="3" stroke-linecap="round" marker-end="url(#arrow-ink)"/>
+  <path d="M698 320 V354" fill="none" stroke="#303449" stroke-width="3" stroke-linecap="round" marker-end="url(#arrow-ink)"/>
+  <path d="M520 390 H566 V304 H601" fill="none" stroke="#537dc8" stroke-width="3" stroke-linecap="round" marker-end="url(#arrow-blue)"/>
+
+  <circle r="7" fill="#f28b45"><animateMotion dur="2.4s" repeatCount="indefinite" path="M236 199 H278 V274 H326"/></circle>
+  <circle r="7" fill="#8b69de"><animateMotion dur="2s" begin="0.6s" repeatCount="indefinite" path="M236 291 H326"/></circle>
+  <circle r="7" fill="#e59a44"><animateMotion dur="2.8s" begin="1.1s" repeatCount="indefinite" path="M236 383 H278 V305 H326"/></circle>
+  <circle r="6" fill="#3156c8"><animateMotion dur="1.8s" begin="0.3s" repeatCount="indefinite" path="M520 274 H601"/></circle>
+  <circle r="6" fill="#d87932"><animateMotion dur="2.2s" begin="0.9s" repeatCount="indefinite" path="M698 320 V354"/></circle>
+
+  <!-- Output services -->
+  <path d="M795 390 H846" fill="none" stroke="#d87932" stroke-width="3" stroke-linecap="round" marker-end="url(#arrow-blue)"/>
+  <circle r="6" fill="#f28b45"><animateMotion dur="1.6s" repeatCount="indefinite" path="M795 390 H846"/></circle>
+  <rect x="856" y="239" width="190" height="132" rx="18" fill="#fff0dc" stroke="#d87932" stroke-width="2.5"/>
+  <text x="951" y="277" text-anchor="middle" fill="#25283a" font-family="Arial,sans-serif" font-size="18" font-weight="700">Connected services</text>
+  <text x="951" y="307" text-anchor="middle" fill="#735b61" font-family="Arial,sans-serif" font-size="14">Cosmos DB</text>
+  <text x="951" y="330" text-anchor="middle" fill="#735b61" font-family="Arial,sans-serif" font-size="14">Queue · Blob · HTTP</text>
+
+  <!-- Remember panel and a slowly rotating star -->
+  <rect x="52" y="500" width="994" height="95" rx="18" fill="#fff3bd" stroke="#d6a936" stroke-width="2"/>
+  <text x="88" y="540" fill="#323044" font-family="Arial,sans-serif" font-size="17" font-weight="700">Remember</text>
+  <text x="88" y="569" fill="#4e5064" font-family="Arial,sans-serif" font-size="14">One trigger per function. Any number of bindings. Timer triggers; SendGrid only outputs.</text>
+  <g transform="translate(1000 548)">
+    <path d="M0 -17 5 -5 18 -4 8 4 11 17 0 10 -11 17 -8 4 -18 -4 -5 -5Z" fill="#f3bd3e" stroke="#c88228" stroke-width="2"/>
+    <animateTransform attributeName="transform" type="rotate" values="0 0 0;12 0 0;0 0 0;-12 0 0;0 0 0" dur="4s" repeatCount="indefinite"/>
+  </g>
+  <text x="550" y="619" text-anchor="middle" fill="#77798a" font-family="Arial,sans-serif" font-size="11">Demo effects: moving packets · pulsing emphasis · gentle transform</text>
+</svg>
