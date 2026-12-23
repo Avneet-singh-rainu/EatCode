@@ -814,3 +814,23 @@ eondb currently ~15 MB (15,327,232 bytes) per prior DB query; remaining Neon quo
 - client/src/config/site.js - SVG defaults
 - client/index.html - SVG favicon default
 - SUMMARY.md, CODE_SUMMARY.md - change log
+
+## 2026-12-23 21:02:15 +05:30 - Gate startup requests behind one Render wake-up ping and retry transient 429s
+
+### Overall summary
+- Fixed the free-tier Render cold-start 429 burst where the app fired `/api/brand`, `/api/topics/tracks`, `/api/topics?summary=true`, `/user/id/:id` and `/api/visits` simultaneously during spin-up, so Render woke the server for one request and rejected the others with fast 429s (which the client silently treated as empty data).
+- Added a single shared DB-free `GET /` wake ping (`serverWake.js`) with retries inside a ~65s budget; all axios requests wait for it once, so concurrent startup callers share the same wake ping. Using `/` instead of `/health` avoids running `SELECT 1` on Neon or waking its compute during the wait, keeping Render instance-hour, bandwidth and Neon free-tier budgets unaffected.
+- Added http interceptors (`http.js`) on the default axios instance and the authenticated `authApi` instance to retry 429s (safe because Render rejects them before the app handles them) plus idempotent 502/503/504 and network failures with exponential backoff.
+- Gated the anonymous visit beacon on the wake gate and added short retries so it no longer fails as a CORS/network error on cold start.
+- Added a small non-blocking `ServerWakeBanner` that shows "Waking up the server..." after 250ms while the health ping is in flight, and a failure notice with Refresh if wake-up fails.
+- Verification: ESLint passed on all changed files; `npm run build` passed; mocked Node harness confirmed 3 concurrent `ensureServerAwake()` calls produce only 2 health pings (one 503 retry then success) and a 429 axios GET is retried and succeeds. UI/local run and production Render behavior still need user verification.
+
+### Code summary
+- `client/src/utils/serverWake.js` - shared `/health` wake gate, singleton promise, wake snapshot store, ~65s budget with 2/4/8s retries.
+- `client/src/utils/http.js` - axios request wake gate and response retry interceptor (429 all methods; 502/503/504 + network for idempotent methods), installed on default axios.
+- `client/src/utils/authApi.js` - attaches the same interceptors to the authenticated axios instance.
+- `client/src/main.jsx` - imports `utils/http` before App renders.
+- `client/src/App.jsx` - mounts `ServerWakeBanner` in the app shell.
+- `client/src/hooks/useVisitBeacon.js` - waits for `ensureServerAwake()` and retries beacon failures quietly.
+- `client/src/components/ServerWakeBanner.jsx` - non-blocking waking indicator and failure refresh notice.
+- `SUMMARY.md`, `CODE_SUMMARY.md` - change log.
