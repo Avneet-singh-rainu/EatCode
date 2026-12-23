@@ -8,7 +8,6 @@ import Home from "./pages/Home";
 import Topics from "./pages/Topics";
 import TrackTopics from "./pages/TrackTopics";
 import CodeEditor from "./components/CodeEditor";
-import DashBoard from "./components/DashBoard";
 import About from "./pages/About";
 import Contact from "./pages/Contact";
 import Profile from "./pages/Profile";
@@ -24,6 +23,7 @@ import useZenMode from "./hooks/useZenMode";
 import Toaster from "./components/Toaster";
 import CommandPalette from "./components/CommandPalette";
 import { ArticlePageSkeleton } from "./components/LoadingSkeletons";
+import ServerWakeBanner from "./components/ServerWakeBanner";
 
 const App = () => {
   const location = useLocation();
@@ -75,6 +75,7 @@ const App = () => {
   useZenMode();
   return (
     <div className="ec-app-shell flex min-h-screen min-w-full flex-col relative">
+      <ServerWakeBanner />
       {!isAuthPage && <Navbar />}
       <ScrollToTop />
       <div className={isAuthPage ? "ec-auth-route min-w-0 flex-1" : "container min-w-full flex-1 p-4"}>

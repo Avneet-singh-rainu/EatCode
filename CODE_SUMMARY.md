@@ -1070,3 +1070,17 @@ PR #26 (`feat/resizable-inline-edit`) carries these changes: https://github.com/
 - client/src/config/site.js - SVG defaults
 - client/index.html - SVG favicon default
 - SUMMARY.md, CODE_SUMMARY.md - change log
+
+## 2026-12-23 21:02:15 +05:30 - Cold-start wake gate and 429 retry fix
+
+- Added shared `client/src/utils/serverWake.js` health wake gate and `client/src/utils/http.js` axios retry interceptors, wired through `client/src/main.jsx`, `client/src/utils/authApi.js`, `client/src/hooks/useVisitBeacon.js`, and `client/src/components/ServerWakeBanner.jsx` (mounted in `client/src/App.jsx`).
+- Verification: ESLint clean, Vite build passed, mocked harness confirmed shared wake pings and 429 retry. See SUMMARY.md entry for details.
+
+## 2026-12-23 22:13:58 +05:30 - CORS-free image wake ping + sparse retries
+
+- Added `GET /wake.gif` (DB-free 1x1 GIF) in `server/index.js`; updated `client/src/utils/serverWake.js` to use Image pings (`onload`/`onerror`, no CORS errors) with 5/10/15/20/30s retries, 90s budget, and root-route fetch fallback after 4 failures for old API/preview deployments.
+
+## 2026-12-23 22:20:50 +05 - Article TOC active-section highlight
+
+- `client/src/components/ArticleView.jsx`: scroll-spy active heading tracking (rAF scroll/resize + ResizeObserver, bottom-page last-heading fallback, reduced-motion clicks) and new "On this page" rail markup with aria-current.
+- `client/src/index.css`: text-only TOC rail styling, accent marker/link active state, muted links, dark/light accent vars.

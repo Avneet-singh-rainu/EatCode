@@ -113,6 +113,7 @@ const ArticleView = ({ data: initialData, bookmarked, onToggleBookmark }) => {
   const autoDoneRef = useRef(false);
   const setDoneStateRef = useRef(null);
   const [tocState, setTocState] = useState({ articleKey: key, headings: [] });
+  const [activeHeadingId, setActiveHeadingId] = useState("");
   const [rulerY, setRulerY] = useState(null);
   const handleHeadings = useCallback(
     (headings) => setTocState({ articleKey: key, headings }),
@@ -125,6 +126,77 @@ const ArticleView = ({ data: initialData, bookmarked, onToggleBookmark }) => {
       ),
     [tocState, key]
   );
+
+  // Highlight the section currently being read in the right-hand TOC rail.
+  // Headings are normal page flow, so their viewport position works for both
+  // window scrolling and (if a layout makes the reader card scroll) card scroll.
+  useEffect(() => {
+    if (!tocItems.length) {
+      setActiveHeadingId("");
+      return undefined;
+    }
+
+    const card = cardRef.current;
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      const headings = tocItems
+        .map((heading) => ({
+          id: heading.id,
+          node: document.getElementById(heading.id),
+        }))
+        .filter((heading) => heading.node);
+      if (!headings.length) return;
+
+      const cardScrolls =
+        card && card.scrollHeight > card.clientHeight + 8;
+      const atEnd = cardScrolls
+        ? card.scrollTop + card.clientHeight >= card.scrollHeight - 8
+        : window.innerHeight + window.scrollY >=
+          document.documentElement.scrollHeight - 8;
+
+      let current = headings[0].id;
+      if (atEnd) {
+        current = headings[headings.length - 1].id;
+      } else {
+        const marker = 128;
+        for (const heading of headings) {
+          if (heading.node.getBoundingClientRect().top <= marker) {
+            current = heading.id;
+          } else {
+            break;
+          }
+        }
+      }
+      setActiveHeadingId((previous) =>
+        previous === current ? previous : current
+      );
+    };
+
+    const schedule = () => {
+      if (frame) return;
+      frame = window.requestAnimationFrame(update);
+    };
+
+    update();
+    window.addEventListener("scroll", schedule, { passive: true });
+    window.addEventListener("resize", schedule);
+    card?.addEventListener("scroll", schedule, { passive: true });
+
+    let observer;
+    if (typeof ResizeObserver !== "undefined" && card) {
+      observer = new ResizeObserver(schedule);
+      observer.observe(card);
+    }
+
+    return () => {
+      if (frame) window.cancelAnimationFrame(frame);
+      window.removeEventListener("scroll", schedule);
+      window.removeEventListener("resize", schedule);
+      card?.removeEventListener("scroll", schedule);
+      observer?.disconnect();
+    };
+  }, [tocItems, key]);
 
   // Articles reuse the same completion list as problems, so a finished read
   // shows its tick in the track list and dashboard, and syncs across devices.
@@ -774,32 +846,60 @@ const ArticleView = ({ data: initialData, bookmarked, onToggleBookmark }) => {
       {data.content && tocItems.length >= 2 && (
         <aside className="ec-article-toc-rail" aria-label="Article contents">
           <nav aria-label="On this page">
-            <div className="mb-3 flex items-center justify-between gap-2">
-              <p className="text-[0.7rem] font-semibold uppercase tracking-[0.12em] text-slate-500 dark:text-slate-400">
-                On this page
-              </p>
-              <span className="text-xs tabular-nums text-slate-400">
-                {tocItems.length}
-              </span>
+            <div className="ec-article-toc-header">
+              <svg
+                aria-hidden="true"
+                viewBox="0 0 16 16"
+                fill="none"
+                className="ec-article-toc-icon"
+              >
+                <path
+                  d="M5.5 4h8M5.5 8h8M5.5 12h8"
+                  stroke="currentColor"
+                  strokeWidth="1.5"
+                  strokeLinecap="round"
+                />
+                <circle cx="2.5" cy="4" r="0.9" fill="currentColor" />
+                <circle cx="2.5" cy="8" r="0.9" fill="currentColor" />
+                <circle cx="2.5" cy="12" r="0.9" fill="currentColor" />
+              </svg>
+              <p className="ec-article-toc-title">On this page</p>
             </div>
-            <ol className="space-y-1 border-l border-slate-200 pl-3 dark:border-slate-700">
-              {tocItems.map((heading) => (
-                <li
-                  key={heading.id}
-                  style={{ paddingLeft: `${(heading.level - 2) * 0.65}rem` }}
-                >
-                  <button
-                    type="button"
-                    onClick={() => {
-                      const node = document.getElementById(heading.id);
-                      node?.scrollIntoView({ behavior: "smooth", block: "start" });
+            <ol className="ec-article-toc-list">
+              {tocItems.map((heading) => {
+                const isActive = heading.id === activeHeadingId;
+                return (
+                  <li
+                    key={heading.id}
+                    className="ec-toc-item"
+                    data-active={isActive ? "true" : undefined}
+                    style={{
+                      paddingLeft: `${(heading.level - 2) * 0.7}rem`,
                     }}
-                    className="w-full rounded-sm py-1 text-left text-xs leading-relaxed text-slate-500 transition hover:text-emerald-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 dark:text-slate-400 dark:hover:text-emerald-300"
                   >
-                    {heading.text}
-                  </button>
-                </li>
-              ))}
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setActiveHeadingId(heading.id);
+                        const node = document.getElementById(heading.id);
+                        if (!node) return;
+                        const reduceMotion =
+                          typeof window.matchMedia === "function" &&
+                          window.matchMedia("(prefers-reduced-motion: reduce)")
+                            .matches;
+                        node.scrollIntoView({
+                          behavior: reduceMotion ? "auto" : "smooth",
+                          block: "start",
+                        });
+                      }}
+                      aria-current={isActive ? "location" : undefined}
+                      className="ec-toc-link"
+                    >
+                      {heading.text}
+                    </button>
+                  </li>
+                );
+              })}
             </ol>
           </nav>
         </aside>

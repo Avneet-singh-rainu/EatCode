@@ -814,3 +814,50 @@ eondb currently ~15 MB (15,327,232 bytes) per prior DB query; remaining Neon quo
 - client/src/config/site.js - SVG defaults
 - client/index.html - SVG favicon default
 - SUMMARY.md, CODE_SUMMARY.md - change log
+
+## 2026-12-23 21:02:15 +05:30 - Gate startup requests behind one Render wake-up ping and retry transient 429s
+
+### Overall summary
+- Fixed the free-tier Render cold-start 429 burst where the app fired `/api/brand`, `/api/topics/tracks`, `/api/topics?summary=true`, `/user/id/:id` and `/api/visits` simultaneously during spin-up, so Render woke the server for one request and rejected the others with fast 429s (which the client silently treated as empty data).
+- Added a single shared DB-free `GET /` wake ping (`serverWake.js`) with retries inside a ~65s budget; all axios requests wait for it once, so concurrent startup callers share the same wake ping. Using `/` instead of `/health` avoids running `SELECT 1` on Neon or waking its compute during the wait, keeping Render instance-hour, bandwidth and Neon free-tier budgets unaffected.
+- Added http interceptors (`http.js`) on the default axios instance and the authenticated `authApi` instance to retry 429s (safe because Render rejects them before the app handles them) plus idempotent 502/503/504 and network failures with exponential backoff.
+- Gated the anonymous visit beacon on the wake gate and added short retries so it no longer fails as a CORS/network error on cold start.
+- Added a small non-blocking `ServerWakeBanner` that shows "Waking up the server..." after 250ms while the health ping is in flight, and a failure notice with Refresh if wake-up fails.
+- Verification: ESLint passed on all changed files; `npm run build` passed; mocked Node harness confirmed 3 concurrent `ensureServerAwake()` calls produce only 2 health pings (one 503 retry then success) and a 429 axios GET is retried and succeeds. UI/local run and production Render behavior still need user verification.
+
+### Code summary
+- `client/src/utils/serverWake.js` - shared `/health` wake gate, singleton promise, wake snapshot store, ~65s budget with 2/4/8s retries.
+- `client/src/utils/http.js` - axios request wake gate and response retry interceptor (429 all methods; 502/503/504 + network for idempotent methods), installed on default axios.
+- `client/src/utils/authApi.js` - attaches the same interceptors to the authenticated axios instance.
+- `client/src/main.jsx` - imports `utils/http` before App renders.
+- `client/src/App.jsx` - mounts `ServerWakeBanner` in the app shell.
+- `client/src/hooks/useVisitBeacon.js` - waits for `ensureServerAwake()` and retries beacon failures quietly.
+- `client/src/components/ServerWakeBanner.jsx` - non-blocking waking indicator and failure refresh notice.
+- `SUMMARY.md`, `CODE_SUMMARY.md` - change log.
+
+## 2026-12-23 22:13:58 +05:30 - Fix CORS/429 wake ping failures with DB-free image wake endpoint
+
+### Overall summary
+- After PR #79 merged, `/` wake pings hit Render free-tier 429s during cold start; Render's edge 429 responses have no CORS headers, so browser `fetch()` surfaced CORS policy errors and retried too aggressively (2s/4s/8s).
+- Switched the wake probe to a tiny 1x1 GIF at `GET /wake.gif` (34 bytes, no Prisma/Neon). Image loads are not CORS-blocked, so Render edge 429/interstitial responses fail as `onerror` without console CORS errors; load only fires once Express responds.
+- Retries are now sparse (5s, 10s, 15s, 20s, 30s) with a 90s budget and 75s per-ping timeout, avoiding Render free-tier inbound rate-limit bursts.
+- Added a compatibility fallback after 4 failed image attempts: fetch the existing root route so Netlify deploy previews or old API deployments without `/wake.gif` still work. Once Render deploys the new route, wake pings use the CORS-free image path.
+- Verification: ESLint clean, Vite build passed, mocked harness verified shared image wake gate (no fetch used on success) and fallback path after 4 failures. Server syntax check passed and GIF bytes validated.
+
+### Code summary
+- `server/index.js` - added DB-free `GET /wake.gif` returning 34-byte transparent GIF with `Cache-Control: no-store`.
+- `client/src/utils/serverWake.js` - wake ping now uses `Image` against `/wake.gif?t=...` (no CORS), sparse retry delays and 90s budget, plus root-route fetch fallback after 4 image failures for older API deployments.
+- `SUMMARY.md`, `CODE_SUMMARY.md` - change log.
+
+## 2026-12-23 22:20:50 +05 - Improve article "On this page" TOC with active section highlight
+
+### Overall summary
+- Reworked the right-hand article TOC rail to match the reference layout: compact "On this page" header with a small list icon, text-only links on a subtle vertical rail, and an active-section indicator instead of boxed buttons.
+- Added scroll-spy tracking in ArticleView: rAF-throttled scroll/resize/card-scroll listener plus ResizeObserver keeps the current heading highlighted as the reader scrolls; last heading activates at the bottom of the article. Clicking a heading sets it active immediately and respects prefers-reduced-motion.
+- Styled active link + rail marker with the EatCode accent (blue; brighter blue in dark mode) and neutral muted links/hover, with accessible aria-current="location" and focus-visible outline.
+- Verification: client build passed; ESLint clean for ArticleView changes when ignoring pre-existing react/prop-types warnings (existing file has 9 prop-types errors unrelated to this change). User to verify UI locally.
+
+### Code summary
+- `client/src/components/ArticleView.jsx` - added activeHeadingId state + scroll-spy effect, new TOC header icon, list/link markup with data-active and aria-current, reduced-motion click scrolling.
+- `client/src/index.css` - appended `.ec-article-toc-*` styles for text-only rail, active marker, hover/focus states, light/dark accent variables.
+- `SUMMARY.md`, `CODE_SUMMARY.md` - change log.
