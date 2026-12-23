@@ -45,7 +45,7 @@ function isSafeSmilValue(name, value) {
 }
 
 function sanitizeSmilTags(markup) {
-  return markup.replace(/<(animate|animateTransform|animateMotion|set)\b([^>]*)\/?\s*>/gi, (whole, rawTag, rawAttrs) => {
+  return markup.replace(/<(animate|animateTransform|animateMotion|set)\b([^>]*?)(?:\/\s*>|>\s*<\/\1\s*>)/gi, (whole, rawTag, rawAttrs) => {
     const tag = rawTag.toLowerCase();
     const outputTag = tag === "animatemotion" ? "animateMotion" : tag === "animatetransform" ? "animateTransform" : tag;
     const allowed = SMIL_TAG_ATTRS[tag];
