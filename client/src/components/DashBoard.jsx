@@ -174,8 +174,8 @@ const UserDashboard = () => {
         label: "Solved",
         data: solvedPerDay,
         fill: true,
-        backgroundColor: "rgba(45, 212, 191, 0.12)",
-        borderColor: "rgb(45, 212, 191)",
+        backgroundColor: "rgba(37, 143, 245, 0.12)",
+        borderColor: "rgb(37, 143, 245)",
         tension: 0.35,
         pointRadius: 0,
       },
@@ -230,9 +230,9 @@ const UserDashboard = () => {
   }
 
   return (
-    <div className="w-full space-y-5">
+    <div className="ec-dashboard-content w-full space-y-5">
       {/* Greeting + streak */}
-      <div className="flex flex-wrap items-center justify-between gap-3">
+      <div className="ec-dashboard-greeting flex flex-wrap items-center justify-between gap-3">
         <div>
           <h2 className="text-2xl font-bold">
             {greeting()}, {firstName}
@@ -255,7 +255,7 @@ const UserDashboard = () => {
       </div>
 
       {/* Stat cards */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+      <div className="ec-dashboard-stats grid grid-cols-2 lg:grid-cols-4 gap-4">
         {[
           { label: "Solved", value: solved, sub: `of ${total} problems` },
           { label: "Completion", value: `${rate}%`, sub: "overall progress" },
@@ -281,8 +281,8 @@ const UserDashboard = () => {
       </div>
 
       {/* Progress + up next */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-        <div className="lg:col-span-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5">
+      <div className="ec-dashboard-analysis grid grid-cols-1 lg:grid-cols-3 gap-4">
+        <div className="ec-dashboard-panel lg:col-span-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5">
           <h3 className="font-semibold mb-1">Mastery by difficulty</h3>
           <p className="text-xs text-slate-500 dark:text-slate-400 mb-4">
             Share of solved problems per level
@@ -320,7 +320,7 @@ const UserDashboard = () => {
           </div>
         </div>
 
-        <div className="bg-emerald-50 dark:bg-emerald-900/40 border border-emerald-200 dark:border-emerald-800 rounded-xl p-5 flex flex-col justify-between">
+        <div className="ec-dashboard-next bg-emerald-50 dark:bg-emerald-900/40 border border-emerald-200 dark:border-emerald-800 rounded-xl p-5 flex flex-col justify-between">
           <div>
             <p className="text-xs uppercase tracking-wide text-emerald-700 dark:text-emerald-300">
               Up next
@@ -361,7 +361,7 @@ const UserDashboard = () => {
       </div>
 
       {/* Activity */}
-      <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5">
+      <div className="ec-dashboard-activity bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5">
         <div className="flex items-baseline justify-between mb-4">
           <h3 className="font-semibold">Activity · {monthName}</h3>
           <span className="text-xs text-slate-500 dark:text-slate-400">
@@ -387,8 +387,8 @@ const UserDashboard = () => {
       </div>
 
       {/* Recent + saved */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5">
+      <div className="ec-dashboard-lists grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <div className="ec-dashboard-panel bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5">
           <h3 className="font-semibold mb-3">Recently solved</h3>
           {recent.length === 0 ? (
             <p className="text-sm text-slate-500 dark:text-slate-400">
@@ -415,7 +415,7 @@ const UserDashboard = () => {
           )}
         </div>
 
-        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5">
+        <div className="ec-dashboard-panel bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5">
           <h3 className="font-semibold mb-3">Saved for later</h3>
           {saved.length === 0 ? (
             <p className="text-sm text-slate-500 dark:text-slate-400">

@@ -60,9 +60,9 @@ const Profile = () => {
       <div className="ec-profile-shell">
         <div className="ec-profile-page-heading">
           <div>
-            <span className="ec-profile-kicker">YOUR SPACE</span>
-            <h1>Profile</h1>
-            <p>Your learning journey, all in one place.</p>
+            <span className="ec-profile-kicker">ACCOUNT / OVERVIEW</span>
+            <h1>Your profile</h1>
+            <p>A clear view of your practice, progress and saved work.</p>
           </div>
           <Link to="/settings" className="ec-profile-settings-link">
             <span aria-hidden="true">⚙</span> Settings
@@ -74,7 +74,7 @@ const Profile = () => {
           <div className="ec-profile-identity">
             <div className="ec-profile-avatar">{initials(displayName)}</div>
             <div className="ec-profile-identity-copy">
-              <span className="ec-profile-member-label">EATCODE MEMBER</span>
+              <span className="ec-profile-member-label">LEARNER PROFILE</span>
               <h2>{displayName}</h2>
               {user.email && <p className="ec-profile-email">{user.email}</p>}
               <div className="ec-profile-meta">
@@ -84,16 +84,19 @@ const Profile = () => {
             </div>
           </div>
           <div className="ec-profile-hero-actions">
+            <div className="ec-profile-next-step">
+              <span className="ec-profile-next-step-icon" aria-hidden="true">↗</span>
+              <span><strong>Keep your momentum</strong><small>Choose one small challenge to work on next.</small></span>
+            </div>
             <Link to="/topics" className="ec-profile-primary-action">Continue learning <span aria-hidden="true">→</span></Link>
-            <Link to="/settings" className="ec-profile-hero-secondary">Manage account</Link>
           </div>
         </section>
 
         <section className="ec-profile-section-heading">
           <div>
-            <span className="ec-profile-kicker">OVERVIEW</span>
-            <h2>Your progress</h2>
-            <p>A snapshot of your consistency, practice and saved work.</p>
+            <span className="ec-profile-kicker">YOUR DASHBOARD</span>
+            <h2>Learning activity</h2>
+            <p>Progress, recent practice and the things you want to revisit.</p>
           </div>
           <Link to="/topics" className="ec-profile-text-link">Explore topics <span aria-hidden="true">↗</span></Link>
         </section>
