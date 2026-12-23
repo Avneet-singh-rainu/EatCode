@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import fetchUserByid from "../utils/fetchUserById";
-import { fetchTopicSummaries, API_THIS_MONTH_QUESTIONS } from "../utils/api";
+import { fetchTopicSummaries } from "../utils/api";
 import { DashboardSkeleton } from "./LoadingSkeletons";
 import { topicSlug, trackSlug } from "../utils/slug";
 
@@ -38,7 +38,6 @@ const UserDashboard = () => {
   const navigate = useNavigate();
   const [userData, setUserData] = useState(null);
   const [topicsData, setTopicsData] = useState([]);
-  const [solvedPerDay, setSolvedPerDay] = useState([]);
   const [loading, setLoading] = useState(true);
   const stored = getStoredUser();
   const uid = stored?._id || stored?.id;
@@ -50,10 +49,9 @@ const UserDashboard = () => {
     }
     (async () => {
       try {
-        const [u, topics, perMonth] = await Promise.all([
+        const [u, topics] = await Promise.all([
           fetchUserByid(uid),
           fetchTopicSummaries(),
-          API_THIS_MONTH_QUESTIONS(uid).catch(() => null),
         ]);
         if (u) setUserData({
           ...u,
@@ -66,9 +64,6 @@ const UserDashboard = () => {
         });
         if (Array.isArray(topics)) {
           setTopicsData(topics.filter((topic) => topic && typeof topic === "object" && (topic._id || topic.id)));
-        }
-        if (Array.isArray(perMonth?.solvedPerDay)) {
-          setSolvedPerDay(perMonth.solvedPerDay.map((count) => Number(count) || 0));
         }
       } catch (e) {
         console.error("Dashboard load failed:", e);
@@ -116,7 +111,7 @@ const UserDashboard = () => {
       d.setDate(d.getDate() - 1);
     }
     return s;
-  }, [completed]);
+  }, [completed, currentDate]);
 
   const diffSplit = useMemo(() => {
     const split = { Easy: { solved: 0, total: 0 }, Medium: { solved: 0, total: 0 }, Hard: { solved: 0, total: 0 } };
@@ -151,17 +146,40 @@ const UserDashboard = () => {
 
   const currentDate = new Date();
   const monthName = currentDate.toLocaleString("default", { month: "long" });
-  const thisMonth = solvedPerDay.reduce((sum, count) => sum + (Number(count) || 0), 0);
-  const activeDays = solvedPerDay.filter((count) => Number(count) > 0).length;
-  const bestDayCount = solvedPerDay.reduce((best, count) => Math.max(best, Number(count) || 0), 0);
-  const bestDay = bestDayCount ? solvedPerDay.findIndex((count) => Number(count) === bestDayCount) + 1 : null;
-  const monthStartOffset = (new Date(currentDate.getFullYear(), currentDate.getMonth(), 1).getDay() + 6) % 7;
-  const calendarWeekCount = Math.ceil((monthStartOffset + solvedPerDay.length) / 7);
+  const activityDays = useMemo(() => {
+    const counts = new Map();
+    completed.forEach((item) => {
+      if (!item.completedAt || Number.isNaN(new Date(item.completedAt).getTime())) return;
+      const key = dayKey(item.completedAt);
+      counts.set(key, (counts.get(key) || 0) + 1);
+    });
+    return Array.from({ length: 365 }, (_, index) => {
+      const date = new Date(currentDate.getFullYear(), currentDate.getMonth(), currentDate.getDate() - 364 + index);
+      return { date, count: counts.get(dayKey(date)) || 0 };
+    });
+  }, [completed]);
+  const thisMonth = activityDays
+    .filter(({ date }) => date.getFullYear() === currentDate.getFullYear() && date.getMonth() === currentDate.getMonth())
+    .reduce((sum, { count }) => sum + count, 0);
+  const yearTotal = activityDays.reduce((sum, { count }) => sum + count, 0);
+  const activeDays = activityDays.filter(({ count }) => count > 0).length;
+  const bestDayCount = activityDays.reduce((best, { count }) => Math.max(best, count), 0);
+  const bestDay = bestDayCount ? activityDays.find(({ count }) => count === bestDayCount)?.date : null;
+  const yearStartOffset = (activityDays[0].date.getDay() + 6) % 7;
+  const calendarWeekCount = Math.ceil((yearStartOffset + activityDays.length) / 7);
   const activityCells = Array.from({ length: calendarWeekCount * 7 }, (_, index) => {
-    const day = index - monthStartOffset + 1;
-    const count = day > 0 && day <= solvedPerDay.length ? Number(solvedPerDay[day - 1]) || 0 : null;
+    const dayIndex = index - yearStartOffset;
+    const entry = dayIndex >= 0 && dayIndex < activityDays.length ? activityDays[dayIndex] : null;
+    const count = entry?.count ?? null;
     const level = count == null || count === 0 ? 0 : count === 1 ? 1 : count <= 3 ? 2 : count <= 6 ? 3 : 4;
-    return { day, count, level };
+    return { date: entry?.date || null, count, level };
+  });
+  const monthLabels = Array(calendarWeekCount).fill("");
+  activityDays.forEach(({ date }, index) => {
+    if (date.getDate() === 1) {
+      const week = Math.floor((yearStartOffset + index) / 7);
+      monthLabels[week] = date.toLocaleString("default", { month: "short" });
+    }
   });
   const firstName = (userData?.name || stored?.name || "coder").split("@")[0];
 
@@ -328,33 +346,37 @@ const UserDashboard = () => {
           <div>
             <span className="ec-activity-kicker">YOUR CONSISTENCY</span>
             <h3>Daily activity</h3>
-            <p>Practice days in {monthName}</p>
+            <p>Every practice day across the past year</p>
           </div>
           <div className="ec-activity-total">
-            <strong>{thisMonth}</strong>
-            <span>solved this month</span>
+            <strong>{yearTotal}</strong>
+            <span>solved in 12 months</span>
           </div>
         </div>
-        <div className="ec-activity-summary" aria-label={`${activeDays} active days${bestDay ? `, best day ${bestDay} with ${bestDayCount} solved` : ""}`}>
+        <div className="ec-activity-summary" aria-label={`${activeDays} active days in the past year${bestDay ? `, best day ${bestDay.toLocaleDateString("default", { month: "short", day: "numeric" })} with ${bestDayCount} solved` : ""}`}>
           <span><strong>{activeDays}</strong> active days</span>
-          {bestDay && <span>Best day <strong>{bestDay}</strong><small> · {bestDayCount} solved</small></span>}
+          {bestDay && <span>Best day <strong>{bestDay.toLocaleDateString("default", { month: "short", day: "numeric" })}</strong><small> · {bestDayCount} solved</small></span>}
+          <span className="ec-activity-month-total">This month <strong>{thisMonth}</strong></span>
         </div>
-        <div className="ec-activity-calendar-wrap">
-          <div className="ec-activity-weekdays" aria-hidden="true">
-            {["M", "T", "W", "T", "F", "S", "S"].map((day, index) => <span key={`${day}-${index}`}>{day}</span>)}
+        <div className="ec-activity-year-scroll" role="region" aria-label="Yearly activity calendar. Scroll horizontally to review dates.">
+        <div className="ec-activity-calendar-wrap" style={{ "--activity-weeks": calendarWeekCount }}>
+          <div className="ec-activity-months" aria-hidden="true">
+            {monthLabels.map((label, index) => <span key={index}>{label}</span>)}
           </div>
-          <div className="ec-activity-calendar" style={{ "--activity-weeks": calendarWeekCount }} role="group" aria-label={`Daily solved problems in ${monthName}`}>
-            {activityCells.map(({ day, count, level }, index) => count == null ? (
+          <div className="ec-activity-weekdays" aria-hidden="true">
+            {["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].map((day) => <span key={day} title={day}>{day[0]}</span>)}
+          </div>
+          <div className="ec-activity-calendar" role="group" aria-label="Daily solved problems in the past 12 months">
+            {activityCells.map(({ date, count, level }, index) => count == null ? (
               <span key={`empty-${index}`} className="ec-activity-cell is-empty" aria-hidden="true" />
             ) : (
-              <span key={day} role="img" className={`ec-activity-cell level-${level}`} title={`${monthName} ${day}: ${count} solved`} aria-label={`${monthName} ${day}: ${count} solved`}>
-                {day}
-              </span>
+              <span key={date.toISOString()} role="img" className={`ec-activity-cell level-${level}`} title={`${date.toLocaleDateString("default", { month: "short", day: "numeric", year: "numeric" })}: ${count} solved`} aria-label={`${date.toLocaleDateString("default", { month: "long", day: "numeric", year: "numeric" })}: ${count} solved`} />
             ))}
           </div>
           <div className="ec-activity-legend" aria-hidden="true">
             <span>Less</span><i className="level-0" /><i className="level-1" /><i className="level-2" /><i className="level-3" /><i className="level-4" /><span>More</span>
           </div>
+        </div>
         </div>
       </div>
 
