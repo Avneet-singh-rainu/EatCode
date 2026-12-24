@@ -142,6 +142,7 @@ const TipTapEditor = ({
   const addImagesRef = useRef(onAddImages);
   addImagesRef.current = onAddImages;
   const fileRef = useRef(null);
+  const articleFileRef = useRef(null);
   const [, setTick] = useState(0);
 
   const initialHtml = useMemo(
@@ -292,6 +293,38 @@ const TipTapEditor = ({
     editor.chain().focus().setImage({ src }).run();
   };
 
+  const importArticleFile = (file) => {
+    if (!file) return;
+    const isMarkdown = /\.(md|markdown)$/i.test(file.name);
+    const isHtml = /\.(html?|htm)$/i.test(file.name);
+    if (!isMarkdown && !isHtml) {
+      toast("Choose a Markdown (.md) or HTML (.html, .htm) file.", { tone: "error" });
+      return;
+    }
+    if (file.size > 8 * 1024 * 1024) {
+      toast(`${file.name} exceeds the 8 MB import limit.`, { tone: "error" });
+      return;
+    }
+    if (editor.getText().trim() && !window.confirm("Replace the current article with this file?")) return;
+
+    const reader = new FileReader();
+    reader.onload = () => {
+      const source = String(reader.result || "");
+      if (!source.trim()) {
+        toast("The selected article is empty.", { tone: "error" });
+        return;
+      }
+      const html = normalizePastedHtml(
+        isMarkdown ? markdownToHtml(source) : source,
+        { allowDataImages: true }
+      );
+      editor.commands.setContent(html);
+      editor.commands.focus("end");
+    };
+    reader.onerror = () => toast("Could not read the selected article.", { tone: "error" });
+    reader.readAsText(file);
+  };
+
   const wordCount = editor.getText().trim().split(/\s+/).filter(Boolean).length;
 
   return (
@@ -351,6 +384,12 @@ const TipTapEditor = ({
             onClick={() => fileRef.current?.click()}
           >
             🖼
+          </Tool>
+          <Tool
+            title="Import an HTML or Markdown article"
+            onClick={() => articleFileRef.current?.click()}
+          >
+            Import
           </Tool>
           <Tool
             title="Insert sample SVG (or choose an .svg file above)"
@@ -467,6 +506,16 @@ const TipTapEditor = ({
         className="hidden"
         onChange={(event) => {
           insertFiles(event.target.files);
+          event.target.value = "";
+        }}
+      />
+      <input
+        ref={articleFileRef}
+        type="file"
+        accept=".md,.markdown,.html,.htm,text/markdown,text/html"
+        className="hidden"
+        onChange={(event) => {
+          importArticleFile(event.target.files?.[0]);
           event.target.value = "";
         }}
       />
