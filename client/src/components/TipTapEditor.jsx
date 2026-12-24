@@ -145,10 +145,14 @@ const TipTapEditor = ({
   const [, setTick] = useState(0);
 
   const initialHtml = useMemo(
-    () =>
-      isHtmlContent(initialContent)
+    () => {
+      const html = isHtmlContent(initialContent)
         ? initialContent
-        : markdownToHtml(initialContent || ""),
+        : markdownToHtml(initialContent || "");
+      // TipTap's schema has no inline SVG node. Convert sanitized SVGs to
+      // image data URLs here so their SMIL animations survive editor loads.
+      return normalizePastedHtml(html, { allowDataImages: true });
+    },
     // Mount-only by design: the parent remounts per article via key.
     []
   );
