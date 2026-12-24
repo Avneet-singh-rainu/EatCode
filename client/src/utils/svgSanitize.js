@@ -68,9 +68,120 @@ const SAFE_CSS_PROPERTIES = new Set([
   "font-family", "font-weight", "font-style", "font-size", "fill", "stroke",
   "stroke-width", "stroke-linecap", "stroke-linejoin", "text-anchor",
   "dominant-baseline", "opacity", "fill-opacity", "stroke-opacity",
+  "stroke-dasharray", "stroke-dashoffset", "visibility", "display", "color",
+  "transform", "animation", "animation-name", "animation-duration",
+  "animation-delay", "animation-iteration-count", "animation-timing-function",
+  "animation-direction", "animation-fill-mode", "animation-play-state",
 ]);
 
-function sanitizeSvgCssDeclarations(source, { fontFace = false } = {}) {
+const CSS_TIME = /^-?(?:\d+(?:\.\d+)?|\.\d+)(?:ms|s)$/i;
+const CSS_NUMBER = /^-?(?:\d+(?:\.\d+)?|\.\d+)$/;
+const CSS_KEYFRAME_NAME = /^[a-z_][\w-]*$/i;
+
+function splitCssList(source) {
+  const values = [];
+  let start = 0;
+  let depth = 0;
+  for (let index = 0; index < source.length; index += 1) {
+    if (source[index] === "(") depth += 1;
+    else if (source[index] === ")") depth -= 1;
+    else if (source[index] === "," && depth === 0) {
+      values.push(source.slice(start, index).trim());
+      start = index + 1;
+    }
+    if (depth < 0) return [];
+  }
+  if (depth !== 0) return [];
+  values.push(source.slice(start).trim());
+  return values;
+}
+
+function readCssRules(source) {
+  const rules = [];
+  let cursor = 0;
+  while (cursor < source.length) {
+    while (/\s/.test(source[cursor] || "")) cursor += 1;
+    if (cursor >= source.length) break;
+    const open = source.indexOf("{", cursor);
+    if (open < 0) return null;
+    const selector = source.slice(cursor, open).trim();
+    if (!selector) return null;
+    let depth = 1;
+    let close = open + 1;
+    for (; close < source.length && depth; close += 1) {
+      if (source[close] === "{") depth += 1;
+      else if (source[close] === "}") depth -= 1;
+    }
+    if (depth !== 0) return null;
+    rules.push({ selector, body: source.slice(open + 1, close - 1).trim() });
+    cursor = close;
+  }
+  return rules;
+}
+
+function safeTimingFunction(value) {
+  return /^(?:linear|ease|ease-in|ease-out|ease-in-out|step-start|step-end)$/i.test(value) ||
+    /^steps\(\s*\d+\s*(?:,\s*(?:start|end|jump-start|jump-end|jump-none|jump-both)\s*)?\)$/i.test(value) ||
+    /^cubic-bezier\(\s*-?(?:\d+(?:\.\d+)?|\.\d+)\s*,\s*-?(?:\d+(?:\.\d+)?|\.\d+)\s*,\s*-?(?:\d+(?:\.\d+)?|\.\d+)\s*,\s*-?(?:\d+(?:\.\d+)?|\.\d+)\s*\)$/i.test(value);
+}
+
+function safeTransform(value) {
+  const source = value.trim();
+  if (!source) return false;
+  const fn = /\s*(translate(?:X|Y)?|scale(?:X|Y)?|rotate|skewX|skewY)\(([^()]*)\)/y;
+  let cursor = 0;
+  while (cursor < source.length) {
+    fn.lastIndex = cursor;
+    const match = fn.exec(source);
+    if (!match) return false;
+    const kind = match[1].toLowerCase();
+    const args = match[2].split(",").map((part) => part.trim());
+    const scale = kind.startsWith("scale");
+    const angle = kind === "rotate" || kind.startsWith("skew");
+    const single = kind.endsWith("x") || kind.endsWith("y") || angle;
+    if (args.length < 1 || args.length > (single ? 1 : 2)) return false;
+    const validArg = (arg) => scale
+      ? CSS_NUMBER.test(arg)
+      : angle
+        ? /^-?(?:\d+(?:\.\d+)?|\.\d+)(?:deg|rad|turn)$/i.test(arg)
+        : /^-?(?:\d+(?:\.\d+)?|\.\d+)(?:px|%|em|rem)?$/i.test(arg);
+    if (!args.every(validArg)) return false;
+    cursor = fn.lastIndex;
+  }
+  return true;
+}
+
+function safeAnimation(value, keyframes) {
+  const animations = splitCssList(value);
+  if (!animations.length || animations.some((item) => !item)) return false;
+  return animations.every((animation) => {
+    const tokens = animation.match(/(?:[a-z-]+\([^)]*\)|[^\s]+)/gi) || [];
+    let name = "";
+    let durationSeen = false;
+    let delaySeen = false;
+    let timingSeen = false;
+    let iterationSeen = false;
+    let directionSeen = false;
+    let fillSeen = false;
+    let playSeen = false;
+    for (const token of tokens) {
+      if (CSS_TIME.test(token)) {
+        if (!durationSeen && !token.startsWith("-")) durationSeen = true;
+        else if (!delaySeen) delaySeen = true;
+        else return false;
+      } else if (safeTimingFunction(token) && !timingSeen) timingSeen = true;
+      else if (/^(?:infinite|\d+(?:\.\d+)?|\.\d+)$/i.test(token) && !iterationSeen) iterationSeen = true;
+      else if (/^(?:normal|reverse|alternate|alternate-reverse)$/i.test(token) && !directionSeen) directionSeen = true;
+      else if (/^(?:none|forwards|backwards|both)$/i.test(token) && !fillSeen) fillSeen = true;
+      else if (/^(?:running|paused)$/i.test(token) && !playSeen) playSeen = true;
+      else if (CSS_KEYFRAME_NAME.test(token) && keyframes.has(token) && !name) name = token;
+      else return false;
+    }
+    return Boolean(name && durationSeen);
+  });
+}
+
+function sanitizeSvgCssDeclarations(source, { fontFace = false, keyframes = new Set(), keyframeFrame = false } = {}) {
   const declarations = [];
   for (const part of String(source || "").split(";")) {
     if (!part.trim()) continue;
@@ -85,6 +196,7 @@ function sanitizeSvgCssDeclarations(source, { fontFace = false } = {}) {
       continue;
     }
     if (!SAFE_CSS_PROPERTIES.has(name)) return "";
+    if (keyframeFrame && name.startsWith("animation")) return "";
     let valid = false;
     if (name === "font-family") {
       valid = /^(?:"[a-z0-9 _-]+"|'[a-z0-9 _-]+'|[a-z][a-z0-9 -]*)(\s*,\s*(?:"[a-z0-9 _-]+"|'[a-z0-9 _-]+'|[a-z][a-z0-9 -]*))*$/i.test(value);
@@ -106,6 +218,32 @@ function sanitizeSvgCssDeclarations(source, { fontFace = false } = {}) {
       valid = /^(?:start|middle|end)$/.test(value);
     } else if (name === "dominant-baseline") {
       valid = /^(?:auto|middle|central|hanging|text-before-edge|text-after-edge)$/.test(value);
+    } else if (name === "stroke-dasharray" || name === "stroke-dashoffset") {
+      valid = /^(?:none|[\d.eE+\-,%\s]+)$/.test(value);
+    } else if (name === "visibility") {
+      valid = /^(?:visible|hidden|collapse)$/i.test(value);
+    } else if (name === "display") {
+      valid = /^(?:inline|block|none|inline-block)$/i.test(value);
+    } else if (name === "color") {
+      valid = /^(?:currentColor|#[0-9a-f]{3,8}|[a-z]{1,20})$/i.test(value);
+    } else if (name === "transform") {
+      valid = safeTransform(value);
+    } else if (name === "animation") {
+      valid = !keyframeFrame && safeAnimation(value, keyframes);
+    } else if (name === "animation-name") {
+      valid = !keyframeFrame && splitCssList(value).every((name) => name === "none" || keyframes.has(name));
+    } else if (name === "animation-duration" || name === "animation-delay") {
+      valid = !keyframeFrame && splitCssList(value).every((time) => CSS_TIME.test(time) && (name !== "animation-duration" || !time.startsWith("-")));
+    } else if (name === "animation-iteration-count") {
+      valid = !keyframeFrame && splitCssList(value).every((count) => /^(?:infinite|\d+(?:\.\d+)?|\.\d+)$/i.test(count));
+    } else if (name === "animation-timing-function") {
+      valid = !keyframeFrame && splitCssList(value).every(safeTimingFunction);
+    } else if (name === "animation-direction") {
+      valid = !keyframeFrame && splitCssList(value).every((direction) => /^(?:normal|reverse|alternate|alternate-reverse)$/i.test(direction));
+    } else if (name === "animation-fill-mode") {
+      valid = !keyframeFrame && splitCssList(value).every((mode) => /^(?:none|forwards|backwards|both)$/i.test(mode));
+    } else if (name === "animation-play-state") {
+      valid = !keyframeFrame && splitCssList(value).every((state) => /^(?:running|paused)$/i.test(state));
     } else {
       valid = /^(?:0|1|0?\.\d+|1\.0+)$/.test(value);
     }
@@ -121,33 +259,47 @@ function sanitizeSvgStyleSheet(css) {
   if (rawSource.includes("\\")) return "";
   const source = rawSource.replace(/\/\*[\s\S]*?\*\//g, "").trim();
   if (!source || /@import|@namespace|@media|@supports|javascript\s*:|expression\s*\(|-moz-binding|behavior\s*:/i.test(source)) return "";
+  const rules = readCssRules(source);
+  if (!rules) return "";
+  const keyframes = new Set();
+  for (const { selector } of rules) {
+    const keyframe = /^@(?:-webkit-)?keyframes\s+([a-z_][\w-]*)$/i.exec(selector);
+    if (keyframe) keyframes.add(keyframe[1]);
+  }
   const output = [];
-  const ruleRe = /([^{}]+)\{([^{}]*)\}/g;
-  let match;
-  let consumed = "";
-  while ((match = ruleRe.exec(source))) {
-    if (source.slice(consumed.length, match.index).trim()) return "";
-    consumed += match[0];
-    const selector = match[1].trim();
-    const body = match[2].trim();
+  for (const { selector, body } of rules) {
     if (/^@font-face$/i.test(selector)) {
       const declarations = sanitizeSvgCssDeclarations(body, { fontFace: true });
       if (!declarations || !/\bfont-family\s*:/i.test(declarations) || !/\bfont-weight\s*:/i.test(declarations) || !/\bsrc\s*:/i.test(declarations)) return "";
       output.push("@font-face { " + declarations + " }");
       continue;
     }
+    const keyframe = /^@(-webkit-)?keyframes\s+([a-z_][\w-]*)$/i.exec(selector);
+    if (keyframe) {
+      const frames = readCssRules(body);
+      if (!frames || !frames.length) return "";
+      const renderedFrames = [];
+      for (const frame of frames) {
+        if (!frame.selector.split(",").every((step) => /^(?:from|to|(?:\d+(?:\.\d+)?|\.\d+)%)$/i.test(step.trim()))) return "";
+        const declarations = sanitizeSvgCssDeclarations(frame.body, { keyframes, keyframeFrame: true });
+        if (!declarations) return "";
+        renderedFrames.push(frame.selector + " { " + declarations + " }");
+      }
+      output.push((keyframe[1] ? "@-webkit-keyframes " : "@keyframes ") + keyframe[2] + " { " + renderedFrames.join(" ") + " }");
+      continue;
+    }
+    if (selector.startsWith("@")) return "";
     const safeSelector = /^(?:svg|text|tspan|g|path|rect|circle|ellipse|line|polyline|polygon)(?:#[a-z_][\w.-]*|\.[a-z_][\w-]*)?$|^#[a-z_][\w.-]*$|^\.[a-z_][\w-]*$/i;
     if (!selector.split(",").every((item) => safeSelector.test(item.trim()))) return "";
-    const declarations = sanitizeSvgCssDeclarations(body);
+    const declarations = sanitizeSvgCssDeclarations(body, { keyframes });
     if (!declarations) return "";
     output.push(selector + " { " + declarations + " }");
   }
-  if (consumed.length !== source.length) return "";
   return output.join("\n");
 }
 
-// SVG is active content (scripts, handlers, external refs). We only allow a
-// static subset and render it as an <img> src, never as inline DOM.
+// SVG is active content (scripts, handlers, external refs). Keep a narrow
+// drawing and declarative-animation subset and render it as an <img> src.
 const FORBID_TAGS = [
   "script",
   "foreignObject",
