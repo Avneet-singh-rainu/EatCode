@@ -130,7 +130,24 @@ const FAQ_ITEMS = [
 ];
 
 function revealDelay(index, step = 70, max = 420) {
-  return { "--ecr-delay": `${Math.min(max, index * step)}ms` };
+  const ms = Math.min(max, index * step);
+  // Delays drive the IntersectionObserver fallback; the entry offsets stagger
+  // the same elements when the browser scrubs the reveal with scroll position.
+  const start = Math.min(18, Math.round(ms / 28));
+  return {
+    "--ecr-delay": `${ms}ms`,
+    "--ecr-entry-start": `${start}%`,
+    "--ecr-entry-end": `${start + 30}%`,
+  };
+}
+
+function supportsViewTimeline() {
+  return (
+    typeof CSS !== "undefined" &&
+    typeof CSS.supports === "function" &&
+    CSS.supports("animation-timeline: view()") &&
+    CSS.supports("animation-range: entry 0% entry 30%")
+  );
 }
 
 function getTrackMeta(raw) {
@@ -177,17 +194,15 @@ const Home = () => {
   const [progressInView, setProgressInView] = useState(false);
   const [motionOn] = useState(() => {
     if (typeof window === "undefined") return false;
-    if (typeof IntersectionObserver === "undefined") return false;
     if (
       typeof window.matchMedia === "function" &&
       window.matchMedia("(prefers-reduced-motion: reduce)").matches
     ) {
       return false;
     }
-    return (
-      document.documentElement.getAttribute("data-reduce-motion") !== "on"
-    );
+    return document.documentElement.getAttribute("data-reduce-motion") !== "on";
   });
+  const [viewTimeline] = useState(supportsViewTimeline);
   const [reduceMotion, setReduceMotion] = useState(() => {
     if (typeof window === "undefined" || typeof window.matchMedia !== "function") {
       return false;
@@ -200,7 +215,11 @@ const Home = () => {
   const storedUser = useMemo(getStoredUser, []);
   const uid = storedUser?._id || storedUser?.id;
   const loading = tracks === null;
-  const canReveal = motionOn && !reduceMotion;
+  const canReveal =
+    motionOn &&
+    !reduceMotion &&
+    (viewTimeline || typeof IntersectionObserver !== "undefined");
+  const useViewTimeline = canReveal && viewTimeline;
 
   useEffect(() => {
     let active = true;
@@ -273,22 +292,41 @@ const Home = () => {
     if (faqRef.current) faqRef.current.open = true;
   }, []);
 
-  // Reveal elements as they scroll into view. A MutationObserver also picks up
-  // path cards that appear after the tracks request or a search filter change.
+  // Reveal elements as they scroll into view. Browsers with CSS scroll-driven
+  // animations scrub the reveal with `animation-timeline: view()` instead, so
+  // this path only runs as the fallback for browsers without view timelines.
+  // A MutationObserver picks up path cards that appear after the tracks
+  // request or a search filter change, and a scroll/resize check acts as a
+  // safety net in case IntersectionObserver callbacks are delayed.
   useEffect(() => {
     const root = rootRef.current;
-    if (!root || !canReveal || typeof IntersectionObserver === "undefined") {
+    if (
+      !root ||
+      !canReveal ||
+      useViewTimeline ||
+      typeof IntersectionObserver === "undefined"
+    ) {
       return undefined;
     }
 
     const frames = new Set();
     const observed = new WeakSet();
+    const scheduled = new WeakSet();
     const revealFrame = (node) => {
+      if (scheduled.has(node) || node.classList.contains("ecr-in")) return;
+      scheduled.add(node);
       const id = requestAnimationFrame(() => {
         frames.delete(id);
         node.classList.add("ecr-in");
       });
       frames.add(id);
+    };
+
+    const inView = (node) => {
+      const rect = node.getBoundingClientRect();
+      const viewportHeight =
+        window.innerHeight || document.documentElement.clientHeight;
+      return rect.top < viewportHeight * 0.92 && rect.bottom > 0;
     };
 
     const observer = new IntersectionObserver(
@@ -307,15 +345,13 @@ const Home = () => {
         !(node instanceof Element) ||
         !node.matches("[data-reveal]") ||
         node.classList.contains("ecr-in") ||
+        scheduled.has(node) ||
         observed.has(node)
       ) {
         return;
       }
       observed.add(node);
-      const rect = node.getBoundingClientRect();
-      const viewportHeight =
-        window.innerHeight || document.documentElement.clientHeight;
-      if (rect.top < viewportHeight * 0.92 && rect.bottom > 0) {
+      if (inView(node)) {
         revealFrame(node);
       } else {
         observer.observe(node);
@@ -333,6 +369,21 @@ const Home = () => {
 
     scan(root);
 
+    let scrollFrame = 0;
+    const checkVisible = () => {
+      scrollFrame = 0;
+      root.querySelectorAll("[data-reveal]:not(.ecr-in)").forEach((node) => {
+        if (!scheduled.has(node) && inView(node)) revealFrame(node);
+      });
+    };
+    const requestCheck = () => {
+      if (scrollFrame) return;
+      scrollFrame = requestAnimationFrame(checkVisible);
+    };
+
+    window.addEventListener("scroll", requestCheck, { passive: true });
+    window.addEventListener("resize", requestCheck);
+
     const mutationObserver = new MutationObserver((records) => {
       records.forEach((record) => {
         record.addedNodes.forEach((node) => {
@@ -346,29 +397,67 @@ const Home = () => {
       observer.disconnect();
       mutationObserver.disconnect();
       frames.forEach((id) => cancelAnimationFrame(id));
+      if (scrollFrame) cancelAnimationFrame(scrollFrame);
+      window.removeEventListener("scroll", requestCheck);
+      window.removeEventListener("resize", requestCheck);
     };
-  }, [canReveal]);
+  }, [canReveal, useViewTimeline]);
 
   // Start the progress-bar count-up only once the section is on screen.
+  // IntersectionObserver plus a scroll/resize check keep this reliable.
   useEffect(() => {
     const node = progressRef.current;
     if (!node) return undefined;
-    if (!canReveal || typeof IntersectionObserver === "undefined") {
+    if (!canReveal) {
       setProgressInView(true);
       return undefined;
     }
 
-    const observer = new IntersectionObserver(
-      (entries) => {
-        if (entries.some((entry) => entry.isIntersecting)) {
-          setProgressInView(true);
-          observer.disconnect();
-        }
-      },
-      { rootMargin: "0px 0px -6% 0px", threshold: 0.18 }
-    );
-    observer.observe(node);
-    return () => observer.disconnect();
+    let done = false;
+    let observer = null;
+    let frame = 0;
+    const check = () => {
+      const rect = node.getBoundingClientRect();
+      const viewportHeight =
+        window.innerHeight || document.documentElement.clientHeight;
+      if (rect.top < viewportHeight * 0.88 && rect.bottom > 0) finish();
+    };
+    const onScroll = () => {
+      if (frame) return;
+      frame = requestAnimationFrame(() => {
+        frame = 0;
+        check();
+      });
+    };
+    function finish() {
+      if (done) return;
+      done = true;
+      if (observer) observer.disconnect();
+      if (frame) cancelAnimationFrame(frame);
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+      setProgressInView(true);
+    }
+
+    if (typeof IntersectionObserver !== "undefined") {
+      observer = new IntersectionObserver(
+        (entries) => {
+          if (entries.some((entry) => entry.isIntersecting)) finish();
+        },
+        { rootMargin: "0px 0px -12% 0px", threshold: 0.18 }
+      );
+      observer.observe(node);
+    }
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll);
+    check();
+
+    return () => {
+      if (observer) observer.disconnect();
+      if (frame) cancelAnimationFrame(frame);
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+    };
   }, [canReveal]);
 
   const paths = useMemo(() => {
@@ -517,7 +606,9 @@ const Home = () => {
   return (
     <div
       ref={rootRef}
-      className={`ecr${canReveal ? " ecr-motion" : ""}`}
+      className={`ecr${canReveal ? " ecr-motion" : ""}${
+        useViewTimeline ? " ecr-view" : ""
+      }`}
     >
       <div className="ecr-shell">
         <section id="top" className="ecr-hero">

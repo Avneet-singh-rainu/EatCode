@@ -1100,3 +1100,9 @@ PR #26 (`feat/resizable-inline-edit`) carries these changes: https://github.com/
 - `client/src/pages/Home.css`: max-width 1360px home and footer shells, fluid padding, scroll-reveal hidden/animation keyframes, reveal direction helpers, reduced-motion overrides, home app-shell background.
 - `client/src/pages/Home.jsx`: reveal observers with MutationObserver for async/filtered path cards, stagger delay helper and `data-reveal` markup, progress bar animation gated on section visibility.
 - `SUMMARY.md`, `CODE_SUMMARY.md`: change log.
+
+## 2026-12-26 - Scroll-scrubbed home reveals + fallback
+
+- `client/src/pages/Home.css`: added `.ecr.ecr-view [data-reveal]` view-timeline animation (`animation-timeline: view()`, `animation-range: entry var(--ecr-entry-start, 0%) entry var(--ecr-entry-end, 30%)`, `backwards` fill so base/hover styles apply after entry); scoped IO hidden/reveal rules to `:not(.ecr-view)`.
+- `client/src/pages/Home.jsx`: added `supportsViewTimeline()`; `ecr-view` class on home root when supported; reveal observer effect is now fallback-only (`!useViewTimeline`), guards duplicate scheduling, and includes a passive scroll/resize visibility safety net; progress-in-view effect uses IO plus scroll/resize checks; `revealDelay()` returns `--ecr-delay`, `--ecr-entry-start`, `--ecr-entry-end`.
+- Verification: isolated headless Chromium check confirmed scrubbed forward/reverse reveals; ESLint clean; `npm run build` passed.

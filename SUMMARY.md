@@ -892,3 +892,16 @@ eondb currently ~15 MB (15,327,232 bytes) per prior DB query; remaining Neon quo
 - `client/src/pages/Home.css` - wider shell/footer, scroll-reveal keyframes and hidden-state rules, home shell background alignment, reduced-motion overrides.
 - `client/src/pages/Home.jsx` - IntersectionObserver + MutationObserver reveal hook, progress-in-view gating, `data-reveal` attributes and staggered delays across sections/footer.
 - `SUMMARY.md`, `CODE_SUMMARY.md` - change log.
+
+## 2026-12-26 - Scroll-scrubbed home reveals with reliable fallback
+
+### Overall summary
+- Fixed home scroll animations not being visible: reveals now use native CSS scroll-driven animations (`animation-timeline: view()`, `animation-range: entry ...`) in supporting browsers such as Brave/Chromium, so cards, method steps, practice panels, progress cards, FAQ rows, CTA and footer rise/fade in direct proportion to scroll position and reverse when scrolling back up; the element is also never left hidden if a JS callback is missed.
+- Kept the IntersectionObserver + MutationObserver reveal as the fallback for browsers without view timelines, hardened with a passive scroll/resize visibility check as a safety net; progress-bar count-up now triggers from IntersectionObserver plus the same scroll/resize check instead of IO alone.
+- Staggering now drives both modes from `revealDelay()`: `--ecr-delay` for the fallback animation delay and `--ecr-entry-start` / `--ecr-entry-end` for view-timeline entry offsets. `prefers-reduced-motion` and `data-reduce-motion="on"` still disable motion and keep content visible; the browser's stored reader setting is `eatcode-reduce-motion = off`.
+- Verified the view-timeline CSS mechanism in an isolated headless Chromium page (hidden before entry, visible after scrolling in, reverses when scrolling back, works with `overflow-x: clip`). ESLint clean on `Home.jsx`; `npm run build` passed; Vite HMR applied and serves the updated modules; local API tracks endpoint returned HTTP 200. Local-only branch `feat/home-redesign`, no push/deploy; user to review UI locally.
+
+### Code summary
+- `client/src/pages/Home.css` - `.ecr.ecr-view [data-reveal]` scroll-timeline reveal inside `@supports (animation-timeline: view())`; IO fallback rules scoped to `:not(.ecr-view)`.
+- `client/src/pages/Home.jsx` - `supportsViewTimeline()` detection and `ecr-view` class; fallback-only IO/MutationObserver effect with duplicate-schedule guard and scroll/resize safety net; robust progress-in-view effect; `revealDelay()` entry-range offsets.
+- `SUMMARY.md`, `CODE_SUMMARY.md` - change log.
