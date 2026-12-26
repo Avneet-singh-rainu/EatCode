@@ -13,11 +13,20 @@
   --ecr-grad: linear-gradient(100deg, #d97706, #e8622f 35%, #d0447f 65%, #8b3cf0);
   --ecr-focus: rgba(21, 87, 214, 0.35);
 
-  min-height: calc(100vh - 3.5rem);
+  min-height: calc(100vh - 4.5rem);
+  overflow-x: clip;
   background: var(--ecr-bg);
   color: var(--ecr-ink);
   font-family: Inter, system-ui, sans-serif;
   transition: background-color 180ms ease, color 180ms ease;
+}
+
+.ec-app-shell:has(.ecr) {
+  background: #f7f6f2;
+}
+
+html.dark .ec-app-shell:has(.ecr) {
+  background: #111318;
 }
 
 html.dark .ecr {
@@ -41,13 +50,14 @@ html.dark .ecr {
 }
 
 .ecr-shell {
-  max-width: 1120px;
+  max-width: 1360px;
   margin: 0 auto;
-  padding: 0 24px;
+  padding: 0 clamp(20px, 3.2vw, 44px);
 }
 
-.ecr section[id] {
-  scroll-margin-top: 84px;
+.ecr section[id],
+.ecr-footer[id] {
+  scroll-margin-top: 104px;
 }
 
 .ecr a {
@@ -84,11 +94,51 @@ html.dark .ecr {
   animation-delay: 0.16s;
 }
 
-@supports (animation-timeline: view()) {
-  .ecr-reveal {
-    animation: ecr-rise linear both;
-    animation-timeline: view();
-    animation-range: entry 0% entry 30%;
+/* Scroll reveals are triggered by IntersectionObserver in Home.jsx so they
+   work consistently across browsers instead of relying on view timelines. */
+.ecr.ecr-motion [data-reveal]:not(.ecr-in) {
+  opacity: 0;
+  transform: translate3d(
+      var(--ecr-reveal-x, 0px),
+      var(--ecr-reveal-y, 28px),
+      0
+    )
+    scale(var(--ecr-reveal-scale, 1));
+}
+
+.ecr.ecr-motion [data-reveal].ecr-in {
+  animation: ecr-reveal-in 0.72s cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
+  animation-delay: var(--ecr-delay, 0ms);
+}
+
+.ecr-reveal-left {
+  --ecr-reveal-x: -36px;
+  --ecr-reveal-y: 0px;
+}
+
+.ecr-reveal-right {
+  --ecr-reveal-x: 36px;
+  --ecr-reveal-y: 0px;
+}
+
+.ecr-reveal-scale {
+  --ecr-reveal-y: 18px;
+  --ecr-reveal-scale: 0.985;
+}
+
+@keyframes ecr-reveal-in {
+  from {
+    opacity: 0;
+    transform: translate3d(
+        var(--ecr-reveal-x, 0px),
+        var(--ecr-reveal-y, 28px),
+        0
+      )
+      scale(var(--ecr-reveal-scale, 1));
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
   }
 }
 
@@ -176,7 +226,7 @@ html.dark .ecr {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 56px;
+  gap: clamp(40px, 5vw, 72px);
   padding: 88px 0 72px;
 }
 
@@ -917,9 +967,9 @@ html.dark .ecr {
 }
 
 .ecr-footer-inner {
-  max-width: 1120px;
+  max-width: 1360px;
   margin: 0 auto;
-  padding: 64px 24px 32px;
+  padding: 64px clamp(20px, 3.2vw, 44px) 32px;
 }
 
 .ecr-footer-top {
@@ -1009,6 +1059,14 @@ html.dark .ecr {
 
   .ecr-shell {
     padding: 0 18px;
+  }
+
+  .ecr-reveal-left {
+    --ecr-reveal-x: -18px;
+  }
+
+  .ecr-reveal-right {
+    --ecr-reveal-x: 18px;
   }
 
   .ecr-hero {
@@ -1110,7 +1168,8 @@ html.dark .ecr {
 
 @media (prefers-reduced-motion: reduce) {
   .ecr-rise,
-  .ecr-reveal,
+  .ecr.ecr-motion [data-reveal],
+  .ecr.ecr-motion [data-reveal].ecr-in,
   .ecr-t,
   .ecr-dash,
   .ecr-rag-arrow-line,
@@ -1124,6 +1183,12 @@ html.dark .ecr {
     animation: none !important;
   }
 
+  .ecr.ecr-motion [data-reveal]:not(.ecr-in),
+  .ecr.ecr-motion [data-reveal].ecr-in {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+
   .ecr-card,
   .ecr-path-mark,
   .ecr-progress-bar {
@@ -1132,7 +1197,8 @@ html.dark .ecr {
 }
 
 html[data-reduce-motion="on"] .ecr-rise,
-html[data-reduce-motion="on"] .ecr-reveal,
+html[data-reduce-motion="on"] .ecr.ecr-motion [data-reveal],
+html[data-reduce-motion="on"] .ecr.ecr-motion [data-reveal].ecr-in,
 html[data-reduce-motion="on"] .ecr-t,
 html[data-reduce-motion="on"] .ecr-dash,
 html[data-reduce-motion="on"] .ecr-rag-arrow-line,
@@ -1144,6 +1210,12 @@ html[data-reduce-motion="on"] .ecr-rag-query,
 html[data-reduce-motion="on"] .ecr-reveal-text,
 html[data-reduce-motion="on"] .ecr-path-skeleton {
   animation: none !important;
+}
+
+html[data-reduce-motion="on"] .ecr.ecr-motion [data-reveal]:not(.ecr-in),
+html[data-reduce-motion="on"] .ecr.ecr-motion [data-reveal].ecr-in {
+  opacity: 1 !important;
+  transform: none !important;
 }
 
 html[data-reduce-motion="on"] .ecr-card,

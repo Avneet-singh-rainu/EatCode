@@ -129,6 +129,10 @@ const FAQ_ITEMS = [
   },
 ];
 
+function revealDelay(index, step = 70, max = 420) {
+  return { "--ecr-delay": `${Math.min(max, index * step)}ms` };
+}
+
 function getTrackMeta(raw) {
   const key = String(raw || "").trim().toLowerCase();
   if (!key) return null;
@@ -170,6 +174,20 @@ const Home = () => {
   const [completedIds, setCompletedIds] = useState(() => new Set());
   const [trackQuery, setTrackQuery] = useState("");
   const [barWidths, setBarWidths] = useState([0, 0, 0]);
+  const [progressInView, setProgressInView] = useState(false);
+  const [motionOn] = useState(() => {
+    if (typeof window === "undefined") return false;
+    if (typeof IntersectionObserver === "undefined") return false;
+    if (
+      typeof window.matchMedia === "function" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    ) {
+      return false;
+    }
+    return (
+      document.documentElement.getAttribute("data-reduce-motion") !== "on"
+    );
+  });
   const [reduceMotion, setReduceMotion] = useState(() => {
     if (typeof window === "undefined" || typeof window.matchMedia !== "function") {
       return false;
@@ -177,9 +195,12 @@ const Home = () => {
     return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   });
   const faqRef = useRef(null);
+  const rootRef = useRef(null);
+  const progressRef = useRef(null);
   const storedUser = useMemo(getStoredUser, []);
   const uid = storedUser?._id || storedUser?.id;
   const loading = tracks === null;
+  const canReveal = motionOn && !reduceMotion;
 
   useEffect(() => {
     let active = true;
@@ -251,6 +272,104 @@ const Home = () => {
   useEffect(() => {
     if (faqRef.current) faqRef.current.open = true;
   }, []);
+
+  // Reveal elements as they scroll into view. A MutationObserver also picks up
+  // path cards that appear after the tracks request or a search filter change.
+  useEffect(() => {
+    const root = rootRef.current;
+    if (!root || !canReveal || typeof IntersectionObserver === "undefined") {
+      return undefined;
+    }
+
+    const frames = new Set();
+    const observed = new WeakSet();
+    const revealFrame = (node) => {
+      const id = requestAnimationFrame(() => {
+        frames.delete(id);
+        node.classList.add("ecr-in");
+      });
+      frames.add(id);
+    };
+
+    const observer = new IntersectionObserver(
+      (entries, currentObserver) => {
+        entries.forEach((entry) => {
+          if (!entry.isIntersecting) return;
+          currentObserver.unobserve(entry.target);
+          revealFrame(entry.target);
+        });
+      },
+      { rootMargin: "0px 0px -8% 0px", threshold: 0.08 }
+    );
+
+    const watch = (node) => {
+      if (
+        !(node instanceof Element) ||
+        !node.matches("[data-reveal]") ||
+        node.classList.contains("ecr-in") ||
+        observed.has(node)
+      ) {
+        return;
+      }
+      observed.add(node);
+      const rect = node.getBoundingClientRect();
+      const viewportHeight =
+        window.innerHeight || document.documentElement.clientHeight;
+      if (rect.top < viewportHeight * 0.92 && rect.bottom > 0) {
+        revealFrame(node);
+      } else {
+        observer.observe(node);
+      }
+    };
+
+    const scan = (scope) => {
+      if (scope instanceof Element && scope.matches("[data-reveal]")) {
+        watch(scope);
+      }
+      if (scope.querySelectorAll) {
+        scope.querySelectorAll("[data-reveal]").forEach(watch);
+      }
+    };
+
+    scan(root);
+
+    const mutationObserver = new MutationObserver((records) => {
+      records.forEach((record) => {
+        record.addedNodes.forEach((node) => {
+          if (node.nodeType === 1) scan(node);
+        });
+      });
+    });
+    mutationObserver.observe(root, { childList: true, subtree: true });
+
+    return () => {
+      observer.disconnect();
+      mutationObserver.disconnect();
+      frames.forEach((id) => cancelAnimationFrame(id));
+    };
+  }, [canReveal]);
+
+  // Start the progress-bar count-up only once the section is on screen.
+  useEffect(() => {
+    const node = progressRef.current;
+    if (!node) return undefined;
+    if (!canReveal || typeof IntersectionObserver === "undefined") {
+      setProgressInView(true);
+      return undefined;
+    }
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          setProgressInView(true);
+          observer.disconnect();
+        }
+      },
+      { rootMargin: "0px 0px -6% 0px", threshold: 0.18 }
+    );
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, [canReveal]);
 
   const paths = useMemo(() => {
     const source = tracks && tracks.length > 0 ? tracks : FALLBACK_TRACKS;
@@ -336,6 +455,11 @@ const Home = () => {
       return undefined;
     }
 
+    if (!progressInView) {
+      setBarWidths(targets.map(() => 0));
+      return undefined;
+    }
+
     setBarWidths(targets.map(() => 0));
     let frame = 0;
     const start = performance.now();
@@ -348,7 +472,7 @@ const Home = () => {
     };
     frame = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(frame);
-  }, [progressRows, reduceMotion]);
+  }, [progressRows, reduceMotion, progressInView]);
 
   const upNext = useMemo(
     () =>
@@ -391,7 +515,10 @@ const Home = () => {
   const year = new Date().getFullYear();
 
   return (
-    <div className="ecr">
+    <div
+      ref={rootRef}
+      className={`ecr${canReveal ? " ecr-motion" : ""}`}
+    >
       <div className="ecr-shell">
         <section id="top" className="ecr-hero">
           <div className="ecr-hero-copy">
@@ -488,7 +615,7 @@ answer  = llm(query, context)`}</code>
           </div>
         </section>
 
-        <div className="ecr-marquee-row">
+        <div className="ecr-marquee-row" data-reveal>
           <span className="ecr-marquee-label">Build skills across</span>
           <div
             className="ecr-marquee-viewport"
@@ -502,14 +629,20 @@ answer  = llm(query, context)`}</code>
           </div>
         </div>
 
-        <section id="about" className="ecr-about ecr-reveal">
-          <h2 className="ecr-title">
+        <section id="about" className="ecr-about">
+          <h2 className="ecr-title" data-reveal>
             Turn what you learn into{" "}
             <span className="ecr-grad">what you can solve.</span>
           </h2>
-          <p className="ecr-lead">Three things in one place.</p>
+          <p className="ecr-lead" data-reveal style={revealDelay(1, 60)}>
+            Three things in one place.
+          </p>
           <div className="ecr-about-grid">
-            <article className="ecr-card ecr-about-card">
+            <article
+              className="ecr-card ecr-about-card"
+              data-reveal
+              style={revealDelay(0, 90)}
+            >
               <span className="ecr-about-index">01 / LEARN</span>
               <h3>Understand the fundamentals</h3>
               <p>
@@ -517,7 +650,11 @@ answer  = llm(query, context)`}</code>
                 easier to understand.
               </p>
             </article>
-            <article className="ecr-card ecr-about-card">
+            <article
+              className="ecr-card ecr-about-card"
+              data-reveal
+              style={revealDelay(1, 90)}
+            >
               <span className="ecr-about-index">02 / SOLVE</span>
               <h3>Put knowledge to work</h3>
               <p>
@@ -525,7 +662,11 @@ answer  = llm(query, context)`}</code>
                 strengthen your understanding.
               </p>
             </article>
-            <article className="ecr-card ecr-about-card">
+            <article
+              className="ecr-card ecr-about-card"
+              data-reveal
+              style={revealDelay(2, 90)}
+            >
               <span className="ecr-about-index">03 / GROW</span>
               <h3>Build lasting progress</h3>
               <p>
@@ -536,9 +677,13 @@ answer  = llm(query, context)`}</code>
           </div>
         </section>
 
-        <section id="paths" className="ecr-paths ecr-reveal">
-          <h2 className="ecr-title">Pick your path</h2>
-          <p className="ecr-lead">Choose a track and move at your own pace.</p>
+        <section id="paths" className="ecr-paths">
+          <h2 className="ecr-title" data-reveal>
+            Pick your path
+          </h2>
+          <p className="ecr-lead" data-reveal style={revealDelay(1, 60)}>
+            Choose a track and move at your own pace.
+          </p>
           <input
             type="search"
             className="ecr-search"
@@ -546,6 +691,8 @@ answer  = llm(query, context)`}</code>
             placeholder="Find a path, like DSA or Azure"
             value={trackQuery}
             onChange={(event) => setTrackQuery(event.target.value)}
+            data-reveal
+            style={revealDelay(2, 60)}
           />
 
           {loading ? (
@@ -561,11 +708,13 @@ answer  = llm(query, context)`}</code>
             </div>
           ) : visiblePaths.length > 0 ? (
             <div className="ecr-paths-grid">
-              {visiblePaths.map((path) => (
+              {visiblePaths.map((path, index) => (
                 <Link
                   key={path.id}
                   to={path.to}
                   className="ecr-card ecr-path-card"
+                  data-reveal
+                  style={revealDelay(index, 55)}
                 >
                   <span className="ecr-path-mark" aria-hidden="true">
                     {path.mark}
@@ -578,7 +727,7 @@ answer  = llm(query, context)`}</code>
               ))}
             </div>
           ) : (
-            <div className="ecr-empty" role="status">
+            <div className="ecr-empty" role="status" data-reveal>
               <p>No paths match &ldquo;{trackQuery.trim()}&rdquo;.</p>
               <button
                 type="button"
@@ -591,16 +740,20 @@ answer  = llm(query, context)`}</code>
           )}
         </section>
 
-        <section id="method" className="ecr-method ecr-reveal">
-          <h2 className="ecr-title">
+        <section id="method" className="ecr-method">
+          <h2 className="ecr-title" data-reveal>
             A repeatable way to solve harder problems
           </h2>
-          <p className="ecr-lead">Clarity first. Code second.</p>
+          <p className="ecr-lead" data-reveal style={revealDelay(1, 60)}>
+            Clarity first. Code second.
+          </p>
           <svg
             className="ecr-method-timeline"
             viewBox="0 0 1072 24"
             width="100%"
             aria-hidden="true"
+            data-reveal
+            style={revealDelay(2, 60)}
           >
             <path
               className="ecr-dash"
@@ -615,8 +768,13 @@ answer  = llm(query, context)`}</code>
             <circle cx="826" cy="12" r="8" fill="var(--ecr-blue)" />
           </svg>
           <div className="ecr-method-grid">
-            {METHOD_STEPS.map((step) => (
-              <div className="ecr-method-step" key={step.name}>
+            {METHOD_STEPS.map((step, index) => (
+              <div
+                className="ecr-method-step"
+                key={step.name}
+                data-reveal
+                style={revealDelay(index + 2, 70)}
+              >
                 <h3>{step.name}</h3>
                 <p>{step.text}</p>
               </div>
@@ -624,8 +782,11 @@ answer  = llm(query, context)`}</code>
           </div>
         </section>
 
-        <section className="ecr-practice ecr-reveal">
-          <div className="ecr-practice-copy">
+        <section className="ecr-practice">
+          <div
+            className="ecr-practice-copy ecr-reveal-left"
+            data-reveal
+          >
             <h2 className="ecr-title">Practise on real problems</h2>
             <p className="ecr-lead">
               Read the problem, think it through, then check yourself. Hints
@@ -635,7 +796,11 @@ answer  = llm(query, context)`}</code>
               Try DSA practice
             </Link>
           </div>
-          <div className="ecr-practice-card">
+          <div
+            className="ecr-practice-card ecr-reveal-right"
+            data-reveal
+            style={revealDelay(1, 100)}
+          >
             <div className="ecr-problem-head">
               <strong>Two Sum</strong>
               <span className="ecr-badge">Easy</span>
@@ -659,15 +824,21 @@ answer = [0, 1]`}</code>
           </div>
         </section>
 
-        <section className="ecr-progress ecr-reveal">
-          <h2 className="ecr-title">Your progress, at a glance</h2>
-          <p className="ecr-lead">
+        <section className="ecr-progress" ref={progressRef}>
+          <h2 className="ecr-title" data-reveal>
+            Your progress, at a glance
+          </h2>
+          <p className="ecr-lead" data-reveal style={revealDelay(1, 60)}>
             {uid
               ? "Your progress across the tracks, updated as you complete topics."
               : "Sample view. Real numbers come from the signed-in learner."}
           </p>
           <div className="ecr-progress-grid">
-            <div className="ecr-progress-card">
+            <div
+              className="ecr-progress-card"
+              data-reveal
+              style={revealDelay(1, 90)}
+            >
               {progressRows.map((row, index) => {
                 const shown = barWidths[index] ?? 0;
                 return (
@@ -702,7 +873,11 @@ answer = [0, 1]`}</code>
                 );
               })}
             </div>
-            <div className="ecr-continue-card">
+            <div
+              className="ecr-continue-card"
+              data-reveal
+              style={revealDelay(2, 90)}
+            >
               <strong>Pick up where you left off</strong>
               <p className="ecr-continue-title">{continueCard.title}</p>
               <p className="ecr-continue-meta">{continueCard.meta}</p>
@@ -713,24 +888,31 @@ answer = [0, 1]`}</code>
           </div>
         </section>
 
-        <section className="ecr-cta ecr-reveal">
-          <div>
+        <section className="ecr-cta">
+          <div data-reveal>
             <h2>Make every session count.</h2>
             <p>One topic. Understand it, practise it, revisit it.</p>
           </div>
-          <a className="ecr-btn ecr-btn-primary" href="#paths">
+          <a
+            className="ecr-btn ecr-btn-primary"
+            href="#paths"
+            data-reveal
+            style={revealDelay(1, 90)}
+          >
             Find your next topic
           </a>
         </section>
 
-        <section id="faq" className="ecr-faq ecr-reveal">
-          <h2>Quick answers</h2>
+        <section id="faq" className="ecr-faq">
+          <h2 data-reveal>Quick answers</h2>
           <div className="ecr-faq-list">
             {FAQ_ITEMS.map((item, index) => (
               <details
                 className="ecr-faq-item"
                 key={item.question}
                 ref={index === 0 ? faqRef : undefined}
+                data-reveal
+                style={revealDelay(index, 80)}
               >
                 <summary>{item.question}</summary>
                 <p>{item.answer}</p>
@@ -744,7 +926,7 @@ answer = [0, 1]`}</code>
         <div className="ecr-footer-stripe" aria-hidden="true" />
         <div className="ecr-footer-inner">
           <div className="ecr-footer-top">
-            <div className="ecr-footer-brand">
+            <div className="ecr-footer-brand" data-reveal>
               <div className="ecr-footer-logo">
                 Eat<span>Code</span>
               </div>
@@ -753,19 +935,34 @@ answer = [0, 1]`}</code>
                 data structures and problem solving.
               </p>
             </div>
-            <nav className="ecr-footer-col" aria-label="Explore EatCode">
+            <nav
+              className="ecr-footer-col"
+              aria-label="Explore EatCode"
+              data-reveal
+              style={revealDelay(1, 70)}
+            >
               <strong>Explore</strong>
               <Link to="/topics">All topics</Link>
               <Link to={practiceTo}>DSA practice</Link>
               <a href="#method">How EatCode works</a>
             </nav>
-            <nav className="ecr-footer-col" aria-label="Your space">
+            <nav
+              className="ecr-footer-col"
+              aria-label="Your space"
+              data-reveal
+              style={revealDelay(2, 70)}
+            >
               <strong>Your space</strong>
               <Link to="/profile">My progress</Link>
               <Link to="/settings">Settings</Link>
               <Link to="/signup">Create account</Link>
             </nav>
-            <nav className="ecr-footer-col" aria-label="Get in touch">
+            <nav
+              className="ecr-footer-col"
+              aria-label="Get in touch"
+              data-reveal
+              style={revealDelay(3, 70)}
+            >
               <strong>Get in touch</strong>
               <Link to="/about">About us</Link>
               <Link to="/contact">Contact</Link>
@@ -779,10 +976,19 @@ answer = [0, 1]`}</code>
               </a>
             </nav>
           </div>
-          <div className="ecr-grad ecr-footer-wordmark" aria-hidden="true">
+          <div
+            className="ecr-grad ecr-footer-wordmark"
+            aria-hidden="true"
+            data-reveal
+            style={revealDelay(1, 90)}
+          >
             Think deeper.
           </div>
-          <div className="ecr-footer-bottom">
+          <div
+            className="ecr-footer-bottom"
+            data-reveal
+            style={revealDelay(2, 90)}
+          >
             <p>Keep learning. Keep building. Keep solving.</p>
             <p>© {year} EatCode</p>
           </div>

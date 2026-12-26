@@ -1092,3 +1092,11 @@ PR #26 (`feat/resizable-inline-edit`) carries these changes: https://github.com/
 - `client/src/App.jsx`: route-specific full-width home wrapper; shared footer suppressed on `/` because Home renders its own.
 - `client/index.html`: added Inter weight 800.
 - Local-only branch `feat/home-redesign`; servers on `localhost:5173` (client) and `localhost:5000` (API, local Postgres).
+
+## 2026-12-26 - Pill navbar, wider home layout, scroll-triggered animations
+
+- `client/src/components/Navbar.jsx`: floating pill navbar markup; text `EatCode` wordmark with custom logo fallback; search/theme pill controls; rounded auth actions; responsive label spans.
+- `client/src/components/Navbar.css`: scoped pill nav styling with light/dark tokens, sticky offset, backdrop blur, nav/button/dropdown states, tablet/mobile sizing.
+- `client/src/pages/Home.css`: max-width 1360px home and footer shells, fluid padding, scroll-reveal hidden/animation keyframes, reveal direction helpers, reduced-motion overrides, home app-shell background.
+- `client/src/pages/Home.jsx`: reveal observers with MutationObserver for async/filtered path cards, stagger delay helper and `data-reveal` markup, progress bar animation gated on section visibility.
+- `SUMMARY.md`, `CODE_SUMMARY.md`: change log.

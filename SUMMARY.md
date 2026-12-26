@@ -877,3 +877,18 @@ eondb currently ~15 MB (15,327,232 bytes) per prior DB query; remaining Neon quo
 - `client/src/App.jsx` - home route uses full-width `ec-home-route` wrapper and renders Home's own footer instead of the shared footer.
 - `client/index.html` - added Inter 800 weight for display headings.
 - `SUMMARY.md`, `CODE_SUMMARY.md` - change log.
+
+## 2026-12-26 - Floating pill navbar, wider home shell, scroll reveals
+
+### Overall summary
+- Restyled the shared Navbar as a floating, sticky pill matching the supplied screenshot/reference: translucent rounded bar with `EatCode` wordmark (custom uploaded logos still supported), pill nav links with soft-blue active state, rounded search/settings/theme controls, and primary pill auth buttons; adapts to light and dark themes and collapses labels on narrower desktop widths.
+- Widened the home content and footer shells from 1120px to 1360px with fluid horizontal padding and a larger hero gap.
+- Replaced view-timeline-only reveals with IntersectionObserver-driven scroll animations in `Home.jsx`: headings, cards, method steps, practice panels, progress cards, FAQ rows, CTA and footer elements fade/slide in as they enter the viewport with staggered delays; filtered/incoming path cards are picked up automatically. Progress bars now count up only when the progress section scrolls into view. Reduced-motion preferences and `data-reduce-motion` keep all content visible without animation.
+- Verification: ESLint clean on `Home.jsx`, `App.jsx`, `Navbar.jsx`; `npm run build` passed. Local client/API still return HTTP 200 on `localhost:5173` / `localhost:5000` (local Postgres). Local-only branch `feat/home-redesign`, no push/deploy; user to review UI locally.
+
+### Code summary
+- `client/src/components/Navbar.jsx` - pill navbar markup, text logo fallback, search/theme pills, auth button classes, responsive labels.
+- `client/src/components/Navbar.css` - new floating pill styles, light/dark tokens, hover/focus states, responsive tweaks.
+- `client/src/pages/Home.css` - wider shell/footer, scroll-reveal keyframes and hidden-state rules, home shell background alignment, reduced-motion overrides.
+- `client/src/pages/Home.jsx` - IntersectionObserver + MutationObserver reveal hook, progress-in-view gating, `data-reveal` attributes and staggered delays across sections/footer.
+- `SUMMARY.md`, `CODE_SUMMARY.md` - change log.
