@@ -28,6 +28,7 @@ import ServerWakeBanner from "./components/ServerWakeBanner";
 const App = () => {
   const location = useLocation();
   const isAuthPage = location.pathname === "/login" || location.pathname === "/signup";
+  const isHomePage = location.pathname === "/";
   const staticSeo = {
     "/": {
       title: "Learn Data Structures, Algorithms and Coding",
@@ -78,7 +79,15 @@ const App = () => {
       <ServerWakeBanner />
       {!isAuthPage && <Navbar />}
       <ScrollToTop />
-      <div className={isAuthPage ? "ec-auth-route min-w-0 flex-1" : "container min-w-full flex-1 p-4"}>
+      <div
+        className={
+          isAuthPage
+            ? "ec-auth-route min-w-0 flex-1"
+            : isHomePage
+              ? "ec-home-route min-w-0 flex-1"
+              : "container min-w-full flex-1 p-4"
+        }
+      >
         <Suspense fallback={<ArticlePageSkeleton />}>
           <Routes>
             <Route path="/" element={<Home />} />
@@ -106,7 +115,7 @@ const App = () => {
           </Routes>
         </Suspense>
       </div>
-      {!isAuthPage && <Footer />}
+      {!isAuthPage && !isHomePage && <Footer />}
       {!isAuthPage && <CommandPalette />}
       <Toaster />
     </div>

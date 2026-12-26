@@ -1084,3 +1084,11 @@ PR #26 (`feat/resizable-inline-edit`) carries these changes: https://github.com/
 
 - `client/src/components/ArticleView.jsx`: scroll-spy active heading tracking (rAF scroll/resize + ResizeObserver, bottom-page last-heading fallback, reduced-motion clicks) and new "On this page" rail markup with aria-current.
 - `client/src/index.css`: text-only TOC rail styling, accent marker/link active state, muted links, dark/light accent vars.
+
+## 2026-12-26 - Home page redesign
+
+- `client/src/pages/Home.jsx`: replaced the home page with the design-reference layout (hero + animated RAG panel, skills marquee, 01/02/03 cards, searchable path cards, method timeline, Two Sum hints, animated progress + continue card, CTA, FAQ, dark footer); wired tracks/topics/progress through existing APIs with design fallbacks.
+- `client/src/pages/Home.css`: new `.ecr-*` scoped styles (warm light/dark tokens, blue accent, gradient display text, animations, responsive and reduced-motion handling).
+- `client/src/App.jsx`: route-specific full-width home wrapper; shared footer suppressed on `/` because Home renders its own.
+- `client/index.html`: added Inter weight 800.
+- Local-only branch `feat/home-redesign`; servers on `localhost:5173` (client) and `localhost:5000` (API, local Postgres).

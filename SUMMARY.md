@@ -861,3 +861,19 @@ eondb currently ~15 MB (15,327,232 bytes) per prior DB query; remaining Neon quo
 - `client/src/components/ArticleView.jsx` - added activeHeadingId state + scroll-spy effect, new TOC header icon, list/link markup with data-active and aria-current, reduced-motion click scrolling.
 - `client/src/index.css` - appended `.ec-article-toc-*` styles for text-only rail, active marker, hover/focus states, light/dark accent variables.
 - `SUMMARY.md`, `CODE_SUMMARY.md` - change log.
+
+## 2026-12-26 - Redesign home page from exported design reference
+
+### Overall summary
+- Built local-only home page redesign on branch `feat/home-redesign` (worktree `eatcode-home-redesign`) from `origin/master` (`674e4f6`); no push/deploy.
+- Recreated the supplied reference: warm off-white light / charcoal dark palette with blue primary accent, warm gradient display text/progress bars/footer stripe, Inter + JetBrains Mono type, hero with animated RAG pipeline panel, skills marquee, 01/02/03 learn-solve-grow cards, searchable path cards, dashed method timeline, Two Sum practice card with hints, animated progress bars + resume card, CTA band, FAQ, and dark footer with giant "Think deeper." wordmark.
+- Wired to live data where available: learning paths from `/api/topics/tracks` (falls back to the design's seven paths when empty), signed-in progress from completed topic IDs (sample 70/45/20 view when signed out), and "Pick up where you left off" links to the next incomplete topic. Home uses a full-bleed route wrapper and its own footer; global Navbar and mobile bottom nav remain.
+- Added Inter weight 800, responsive styles, reduced-motion support (`prefers-reduced-motion` and `data-reduce-motion`), focus-visible states, and accessible labels.
+- Verification: ESLint clean on `Home.jsx` and `App.jsx`; `npm run build` passed. Local servers running: API `http://localhost:5000` (local Postgres, not Neon) and Vite `http://localhost:5173`; both returned HTTP 200. User to inspect UI locally.
+
+### Code summary
+- `client/src/pages/Home.jsx` - rewritten home page with design sections, data loading, path filtering, progress animation, continue card, FAQ, and footer.
+- `client/src/pages/Home.css` - new scoped `.ecr-*` styles, light/dark tokens, animations, responsive/reduced-motion rules.
+- `client/src/App.jsx` - home route uses full-width `ec-home-route` wrapper and renders Home's own footer instead of the shared footer.
+- `client/index.html` - added Inter 800 weight for display headings.
+- `SUMMARY.md`, `CODE_SUMMARY.md` - change log.
