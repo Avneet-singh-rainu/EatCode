@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
 import { useSelector, useDispatch } from "react-redux";
 import { logOut } from "../store/userSlice";
@@ -12,6 +12,7 @@ import ExploreOutlinedIcon from "@mui/icons-material/ExploreOutlined";
 import SearchOutlinedIcon from "@mui/icons-material/SearchOutlined";
 import PersonOutlineOutlinedIcon from "@mui/icons-material/PersonOutlineOutlined";
 import CloseIcon from "@mui/icons-material/Close";
+import "./Navbar.css";
 
 const LINKS = [
   { to: "/", label: "Home", end: true },
@@ -39,7 +40,7 @@ const navLinkClass = ({ isActive }) =>
   `ec-nav-link ${isActive ? "ec-nav-link-active" : ""}`;
 
 const iconButtonClass =
-  "ec-nav-icon-button inline-flex h-9 w-9 items-center justify-center rounded-xl";
+  "ec-nav-icon-button inline-flex h-10 w-10 items-center justify-center rounded-full";
 
 const Navbar = () => {
   const [menuOpen, setMenuOpen] = useState(false);
@@ -114,26 +115,35 @@ const Navbar = () => {
 
   return (
     <>
-      <header
-        data-app-chrome
-        className="ec-navbar sticky top-0 z-30 border-b backdrop-blur-xl"
-      >
-        <div className="ec-navbar-inner mx-auto flex h-14 w-full items-center justify-between gap-3 px-4 sm:px-6">
-          <div className="flex min-w-0 items-center gap-7">
+      <header data-app-chrome className="ec-navbar ec-nav-pill">
+        <div className="ec-navbar-inner ec-nav-pill-inner">
+          <div className="flex min-w-0 items-center gap-5">
             <Link
               to="/"
-              className="flex shrink-0 items-center gap-2.5 rounded-lg focus-visible:outline-none"
+              className="ec-nav-brand focus-visible:outline-none"
               aria-label={brand.name + " home"}
             >
-              <img
-                src={brand.logoUrl}
-                alt={brand.name + " logo"}
-                className={`h-8 w-auto max-w-[156px] object-contain ec-navbar-brand-logo${!brand.logoData ? " ec-navbar-brand-logo-default" : ""}`}
-                onError={(event) => {
-                  event.currentTarget.onerror = null;
-                  event.currentTarget.src = "/eatcode-icon.svg?v=2";
-                }}
-              />
+              {brand.logoData ? (
+                <img
+                  src={brand.logoUrl}
+                  alt={brand.name + " logo"}
+                  className="ec-navbar-brand-logo object-contain"
+                  onError={(event) => {
+                    event.currentTarget.onerror = null;
+                    event.currentTarget.src = "/eatcode-icon.svg?v=2";
+                  }}
+                />
+              ) : (
+                <span className="ec-nav-wordmark">
+                  {brand.name && brand.name !== "EatCode" ? (
+                    brand.name
+                  ) : (
+                    <>
+                      Eat<span>Code</span>
+                    </>
+                  )}
+                </span>
+              )}
             </Link>
 
             <nav aria-label="Main navigation" className="hidden items-center gap-1 md:flex">
@@ -141,20 +151,26 @@ const Navbar = () => {
             </nav>
           </div>
 
-          <div className="hidden items-center gap-1.5 md:flex">
+          <div className="ec-nav-actions hidden items-center gap-2 md:flex">
             <button
               type="button"
               onClick={openPalette}
               title="Search everything (Ctrl/⌘ K)"
               aria-label="Search everything"
-              className="ec-nav-search mr-1 inline-flex h-9 items-center gap-2 rounded-xl border px-3 text-xs"
+              className="ec-nav-search ec-nav-search-pill inline-flex h-10 items-center rounded-full border text-sm"
             >
-              <span aria-hidden="true" className="text-base leading-none">⌕</span>
-              <span>Search</span>
-              <kbd className="ml-3 rounded-md border px-1.5 py-0.5 text-[10px] font-medium">⌘ K</kbd>
+              <SearchOutlinedIcon fontSize="small" />
+              <span className="ec-nav-search-label">Search topics</span>
+              <kbd>⌘K</kbd>
             </button>
 
-            <button type="button" onClick={() => go("/settings")} title="Settings" aria-label="Settings" className={iconButtonClass}>
+            <button
+              type="button"
+              onClick={() => go("/settings")}
+              title="Settings"
+              aria-label="Settings"
+              className={`${iconButtonClass} ec-nav-settings-button`}
+            >
               <SettingsIcon fontSize="small" />
             </button>
             <button
@@ -162,9 +178,10 @@ const Navbar = () => {
               onClick={toggle}
               title={isDark ? "Switch to light mode" : "Switch to dark mode"}
               aria-label={isDark ? "Switch to light mode" : "Switch to dark mode"}
-              className={iconButtonClass}
+              className="ec-nav-theme-button inline-flex h-10 items-center justify-center gap-2 rounded-full border text-sm"
             >
               {isDark ? <LightModeIcon fontSize="small" /> : <DarkModeIcon fontSize="small" />}
+              <span className="ec-nav-theme-label">{isDark ? "Light mode" : "Dark mode"}</span>
             </button>
 
             {isLoggedIn ? (
@@ -175,7 +192,7 @@ const Navbar = () => {
                   title={user?.name || "Account"}
                   aria-label="Open account menu"
                   aria-expanded={menuOpen}
-                  className="ec-nav-avatar flex h-9 w-9 items-center justify-center rounded-full text-xs font-bold"
+                  className="ec-nav-avatar flex h-10 w-10 items-center justify-center rounded-full text-xs font-bold"
                 >
                   {initials(user?.name)}
                 </button>
@@ -194,9 +211,9 @@ const Navbar = () => {
                 )}
               </div>
             ) : (
-              <div className="ml-1 flex items-center gap-2">
-                <button type="button" onClick={() => go("/login")} className="ec-nav-login rounded-xl px-3.5 py-2 text-sm font-semibold">Log in</button>
-                <button type="button" onClick={() => go("/signup")} className="ec-nav-signup rounded-xl px-4 py-2 text-sm font-semibold">Get started</button>
+              <div className="ec-nav-auth-actions ml-1 flex items-center gap-2">
+                <button type="button" onClick={() => go("/login")} className="ec-nav-login inline-flex items-center rounded-full text-sm font-medium">Log in</button>
+                <button type="button" onClick={() => go("/signup")} className="ec-nav-signup inline-flex items-center rounded-full text-sm font-semibold">Get started</button>
               </div>
             )}
           </div>

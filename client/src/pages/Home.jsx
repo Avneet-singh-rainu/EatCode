@@ -1,11 +1,9 @@
-import React, { useEffect, useMemo, useRef, useState } from "react";
-import { motion, useReducedMotion } from "framer-motion";
-import { gsap } from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { Link, useNavigate } from "react-router-dom";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { Link } from "react-router-dom";
 import { fetchTopicSummaries, fetchTracks } from "../utils/api";
 import fetchUserByid from "../utils/fetchUserById";
 import { topicSlug, trackSlug } from "../utils/slug";
+import "./Home.css";
 
 function getStoredUser() {
   try {
@@ -18,637 +16,1053 @@ function getStoredUser() {
   }
 }
 
-function difficultyColor(d) {
-  if (d === "Easy") return "ec-difficulty-easy";
-  if (d === "Medium") return "ec-difficulty-medium";
-  return "ec-difficulty-hard";
-}
-const demoSnippets = {
-  Java: { file: "Solution.java", lines: ["class Solution {", "  int solve(int[] values) {", "    int answer = 0;", "    // build the solution", "    return answer;", "  }", "}"] },
-  Python: { file: "solution.py", lines: ["def solve(values):", "    answer = 0", "    # build the solution", "    return answer", "", "print(solve([1, 2, 3]))"] },
-  JavaScript: { file: "solution.js", lines: ["function solve(values) {", "  let answer = 0;", "  // build the solution", "  return answer;", "}", "", "console.log(solve([1, 2, 3]));"] },
+const TRACK_META = {
+  dsa: {
+    mark: "DSA",
+    name: "Data Structures",
+    text: "Patterns behind interview problems",
+  },
+  "data structures": {
+    mark: "DSA",
+    name: "Data Structures",
+    text: "Patterns behind interview problems",
+  },
+  java: {
+    mark: "Jv",
+    name: "Java",
+    text: "Language fundamentals to problem solving",
+  },
+  python: {
+    mark: "Py",
+    name: "Python",
+    text: "Readable code, quick practice",
+  },
+  javascript: {
+    mark: "JS",
+    name: "JavaScript",
+    text: "The language of the web",
+  },
+  js: {
+    mark: "JS",
+    name: "JavaScript",
+    text: "The language of the web",
+  },
+  cpp: {
+    mark: "C++",
+    name: "C++",
+    text: "Performance and memory basics",
+  },
+  "c++": {
+    mark: "C++",
+    name: "C++",
+    text: "Performance and memory basics",
+  },
+  sql: {
+    mark: "SQL",
+    name: "SQL",
+    text: "Query and reason about data",
+  },
+  azure: {
+    mark: "Az",
+    name: "Azure",
+    text: "Core cloud services and concepts",
+  },
 };
+
+const FALLBACK_TRACKS = [
+  { track: "DSA", topics: 0, problems: 0 },
+  { track: "Java", topics: 0, problems: 0 },
+  { track: "Python", topics: 0, problems: 0 },
+  { track: "JavaScript", topics: 0, problems: 0 },
+  { track: "C++", topics: 0, problems: 0 },
+  { track: "SQL", topics: 0, problems: 0 },
+  { track: "Azure", topics: 0, problems: 0 },
+];
+
+const MARQUEE_ITEMS = [
+  "Java",
+  "Python",
+  "JavaScript",
+  "C++",
+  "SQL",
+  "Data Structures",
+  "Azure",
+];
+
+const SAMPLE_PROGRESS = [
+  { name: "Data Structures", pct: 70, sample: true },
+  { name: "Python", pct: 45, sample: true },
+  { name: "SQL", pct: 20, sample: true },
+];
+
+const METHOD_STEPS = [
+  {
+    name: "1. Understand",
+    text: "Identify inputs, expected output, constraints and edge cases.",
+  },
+  {
+    name: "2. Plan",
+    text: "Start straightforward. Pick the data structures and steps.",
+  },
+  {
+    name: "3. Trace",
+    text: "Walk a small example by hand before the full code.",
+  },
+  {
+    name: "4. Refine",
+    text: "Check time and space, then optimise where it matters.",
+  },
+];
+
+const FAQ_ITEMS = [
+  {
+    question: "Where should I start?",
+    answer: "Choose one topic and keep the goal clear and manageable.",
+  },
+  {
+    question: "Should I read or solve problems first?",
+    answer: "Read enough to understand the idea, then solve to make it stick.",
+  },
+  {
+    question: "Can I continue where I left off?",
+    answer: "Yes. Mark work as complete and pick up where you stopped.",
+  },
+];
+
+function revealDelay(index, step = 70, max = 420) {
+  const ms = Math.min(max, index * step);
+  // The scroll driver in Home.jsx converts this to extra scroll distance so
+  // grouped items reveal one after another as the visitor scrolls.
+  return { "--ecr-delay": `${ms}ms` };
+}
+
+function getTrackMeta(raw) {
+  const key = String(raw || "").trim().toLowerCase();
+  if (!key) return null;
+  if (TRACK_META[key]) return TRACK_META[key];
+  if (/javascript|\bjs\b/.test(key)) return TRACK_META.javascript;
+  if (/python/.test(key)) return TRACK_META.python;
+  if (/java/.test(key)) return TRACK_META.java;
+  if (/dsa|data structure/.test(key)) return TRACK_META.dsa;
+  if (/c\+\+|cpp/.test(key)) return TRACK_META.cpp;
+  if (/sql|database/.test(key)) return TRACK_META.sql;
+  if (/azure|cloud/.test(key)) return TRACK_META.azure;
+  return null;
+}
+
+function buildPath(track) {
+  const raw = String(track?.track || "").trim() || "Track";
+  const meta = getTrackMeta(raw);
+  const topics = Number(track?.topics) || 0;
+  const problems = Number(track?.problems) || 0;
+  const counts = `${topics} topic${topics === 1 ? "" : "s"} · ${problems} problem${
+    problems === 1 ? "" : "s"
+  }`;
+  const fallbackMark =
+    raw.replace(/[^a-z0-9+#]/gi, "").slice(0, 2).toUpperCase() || "EC";
+
+  return {
+    id: raw.toLowerCase(),
+    track: raw,
+    mark: meta?.mark || fallbackMark,
+    name: meta?.name || raw,
+    text: meta?.text || counts,
+    to: `/topics/${trackSlug(raw)}`,
+  };
+}
+
 const Home = () => {
-  const [tracks, setTracks] = useState([]);
+  const [tracks, setTracks] = useState(null);
   const [topics, setTopics] = useState([]);
-  const [completedIds, setCompletedIds] = useState(new Set());
-  const [loading, setLoading] = useState(true);
-  const [demoLanguage, setDemoLanguage] = useState("Java");
+  const [completedIds, setCompletedIds] = useState(() => new Set());
   const [trackQuery, setTrackQuery] = useState("");
-  const homeRef = useRef(null);
-  const shouldReduceMotion = useReducedMotion();
-  const navigate = useNavigate();
-  const stored = getStoredUser();
-  const uid = stored?._id || stored?.id;
+  const [barWidths, setBarWidths] = useState([0, 0, 0]);
+  const [progressInView, setProgressInView] = useState(false);
+  const [motionOn] = useState(() => {
+    if (typeof window === "undefined") return false;
+    if (
+      typeof window.matchMedia === "function" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    ) {
+      return false;
+    }
+    return document.documentElement.getAttribute("data-reduce-motion") !== "on";
+  });
+  const [reduceMotion, setReduceMotion] = useState(() => {
+    if (typeof window === "undefined" || typeof window.matchMedia !== "function") {
+      return false;
+    }
+    return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  });
+  const faqRef = useRef(null);
+  const rootRef = useRef(null);
+  const progressRef = useRef(null);
+  const storedUser = useMemo(getStoredUser, []);
+  const uid = storedUser?._id || storedUser?.id;
+  const loading = tracks === null;
+  const canReveal = motionOn && !reduceMotion;
 
   useEffect(() => {
+    let active = true;
+
     const load = async () => {
       try {
-        const [tr, tp] = await Promise.all([fetchTracks(), fetchTopicSummaries()]);
-        const validTracks = Array.isArray(tr) ? tr.filter((track) => track && typeof track === "object" && track.track) : [];
-        const validTopics = Array.isArray(tp) ? tp.filter((topic) => topic && typeof topic === "object" && (topic._id || topic.id)) : [];
+        const [trackData, topicData] = await Promise.all([
+          fetchTracks(),
+          fetchTopicSummaries(),
+        ]);
+        if (!active) return;
+
+        const validTracks = Array.isArray(trackData)
+          ? trackData.filter(
+              (track) => track && typeof track === "object" && track.track
+            )
+          : [];
+        const validTopics = Array.isArray(topicData)
+          ? topicData.filter(
+              (topic) =>
+                topic && typeof topic === "object" && (topic._id || topic.id)
+            )
+          : [];
+
         setTracks(validTracks);
         setTopics(validTopics);
+
         if (uid) {
-          const u = await fetchUserByid(uid).catch(() => null);
-          const completed = Array.isArray(u?.completed) ? u.completed : [];
-          setCompletedIds(new Set(completed
-            .filter((item) => item && (item.questionId || item.questionId === 0))
-            .map((item) => String(item.questionId))));
+          const user = await fetchUserByid(uid).catch(() => null);
+          if (!active) return;
+          const completed = Array.isArray(user?.completed) ? user.completed : [];
+          setCompletedIds(
+            new Set(
+              completed
+                .filter(
+                  (item) =>
+                    item && (item.questionId || item.questionId === 0)
+                )
+                .map((item) => String(item.questionId))
+            )
+          );
         }
-      } catch (e) {
-        console.error("Error fetching home data:", e);
-      } finally {
-        setLoading(false);
+      } catch (error) {
+        console.error("Error fetching home data:", error);
+        if (active) setTracks([]);
       }
     };
+
     load();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    return () => {
+      active = false;
+    };
   }, [uid]);
 
   useEffect(() => {
-    if (!homeRef.current || shouldReduceMotion) return undefined;
+    if (typeof window === "undefined" || typeof window.matchMedia !== "function") {
+      return undefined;
+    }
+    const query = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const onChange = (event) => setReduceMotion(event.matches);
+    if (typeof query.addEventListener === "function") {
+      query.addEventListener("change", onChange);
+      return () => query.removeEventListener("change", onChange);
+    }
+    query.addListener(onChange);
+    return () => query.removeListener(onChange);
+  }, []);
 
-    gsap.registerPlugin(ScrollTrigger);
-    const ctx = gsap.context(() => {
-      const revealGroups = [
-        [".ec-home-benefits-heading > *", ".ec-home-benefits"],
-        [".ec-home-benefit-card", ".ec-home-benefit-grid"],
-        [".ec-home-paths-heading > *", ".ec-home-paths"],
-        [".ec-home-track-link", ".ec-home-track-grid"],
-        [".ec-home-method-heading > *", ".ec-home-method"],
-        [".ec-home-method-step", ".ec-home-method-grid"],
-        [".ec-home-experience-heading > *", ".ec-home-experience"],
-        [".ec-home-learning-node", ".ec-home-learning-visual"],
-        [".ec-home-study-copy > *", ".ec-home-study"],
-        [".ec-home-study-list > div", ".ec-home-study-list"],
-        [".ec-home-faq-heading > *", ".ec-home-faq"],
-        [".ec-home-faq-list details", ".ec-home-faq-list"],
-      ];
+  useEffect(() => {
+    if (faqRef.current) faqRef.current.open = true;
+  }, []);
 
-      revealGroups.forEach(([items, trigger]) => {
-        const elements = gsap.utils.toArray(items);
-        if (!elements.length) return;
+  // Drive every reveal directly from scroll position. Each element gets an
+  // `--ecr-p` progress value (0 before it enters the viewport, 1 once it has
+  // risen into the upper part of the screen), so the animation visibly scrubs
+  // in both directions and works regardless of browser view-timeline support
+  // or whether an ancestor clips its overflow. A MutationObserver picks up
+  // path cards added after the tracks request or a search filter change.
+  useLayoutEffect(() => {
+    const root = rootRef.current;
+    if (!root || !canReveal) return undefined;
 
-        gsap.fromTo(
-          elements,
-          { autoAlpha: 0, y: 42 },
-          {
-            autoAlpha: 1,
-            y: 0,
-            ease: "none",
-            stagger: 0.12,
-            scrollTrigger: {
-              trigger,
-              start: "top 82%",
-              end: "top 38%",
-              scrub: 0.7,
-              invalidateOnRefresh: true,
-            },
-          }
+    const lastProgress = new WeakMap();
+    let frame = 0;
+
+    // offsetTop ignores transforms, unlike getBoundingClientRect(). Using the
+    // un-transformed document position prevents the reveal's own translate
+    // from feeding back into the progress calculation.
+    const getDocumentTop = (node) => {
+      let top = 0;
+      let current = node;
+      while (current) {
+        top += current.offsetTop;
+        current = current.offsetParent;
+      }
+      return top;
+    };
+
+    const update = () => {
+      frame = 0;
+      const viewportHeight =
+        window.innerHeight || document.documentElement.clientHeight;
+      const scrollY = window.scrollY || window.pageYOffset || 0;
+      // Let the hero's learning trail lag behind the document just slightly,
+      // creating a quiet depth cue while the visitor moves down the page.
+      root.style.setProperty(
+        "--ecr-hero-drift",
+        `${Math.min(scrollY * 0.12, 88).toFixed(1)}px`
+      );
+      const maxScroll = Math.max(
+        0,
+        document.documentElement.scrollHeight - viewportHeight
+      );
+      // Reveal starts as the top edge enters the viewport and finishes around
+      // the upper-middle of the screen: roughly 36% of the viewport of scroll.
+      const baseStart = viewportHeight * 0.96;
+      const baseEnd = viewportHeight * 0.6;
+
+      root.querySelectorAll("[data-reveal]").forEach((node) => {
+        const docTop = getDocumentTop(node);
+        const viewportTop = docTop - scrollY;
+        const minTop = docTop - maxScroll;
+        const delayMs =
+          parseFloat(node.style.getPropertyValue("--ecr-delay")) || 0;
+        const delayOffset = delayMs * 0.22;
+        // Elements near the bottom of the page may never reach the normal end
+        // line, so finish them by the time the page bottoms out, keeping at
+        // least 96px of scroll travel so they still animate visibly.
+        const endTop = Math.max(baseEnd - delayOffset, minTop);
+        const startTop = Math.max(baseStart - delayOffset, endTop + 96);
+        const raw = Math.min(
+          1,
+          Math.max(0, (startTop - viewportTop) / (startTop - endTop))
         );
+        const eased = raw * raw * (3 - 2 * raw);
+        const progress = Math.round(eased * 1000) / 1000;
+        if (lastProgress.get(node) === progress) return;
+        lastProgress.set(node, progress);
+        node.style.setProperty("--ecr-p", String(progress));
+      });
+    };
+
+    const requestUpdate = () => {
+      if (frame) return;
+      frame = requestAnimationFrame(update);
+    };
+
+    update();
+    window.addEventListener("scroll", requestUpdate, { passive: true });
+    window.addEventListener("resize", requestUpdate);
+
+    const mutationObserver = new MutationObserver(requestUpdate);
+    mutationObserver.observe(root, { childList: true, subtree: true });
+
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(requestUpdate).catch(() => {});
+    }
+
+    return () => {
+      mutationObserver.disconnect();
+      if (frame) cancelAnimationFrame(frame);
+      window.removeEventListener("scroll", requestUpdate);
+      window.removeEventListener("resize", requestUpdate);
+    };
+  }, [canReveal]);
+
+  // Start the progress-bar count-up only once the section is on screen.
+  // IntersectionObserver plus a scroll/resize check keep this reliable.
+  useEffect(() => {
+    const node = progressRef.current;
+    if (!node) return undefined;
+    if (!canReveal) {
+      setProgressInView(true);
+      return undefined;
+    }
+
+    let done = false;
+    let observer = null;
+    let frame = 0;
+    const check = () => {
+      const rect = node.getBoundingClientRect();
+      const viewportHeight =
+        window.innerHeight || document.documentElement.clientHeight;
+      if (rect.top < viewportHeight * 0.88 && rect.bottom > 0) finish();
+    };
+    const onScroll = () => {
+      if (frame) return;
+      frame = requestAnimationFrame(() => {
+        frame = 0;
+        check();
+      });
+    };
+    function finish() {
+      if (done) return;
+      done = true;
+      if (observer) observer.disconnect();
+      if (frame) cancelAnimationFrame(frame);
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+      setProgressInView(true);
+    }
+
+    if (typeof IntersectionObserver !== "undefined") {
+      observer = new IntersectionObserver(
+        (entries) => {
+          if (entries.some((entry) => entry.isIntersecting)) finish();
+        },
+        { rootMargin: "0px 0px -12% 0px", threshold: 0.18 }
+      );
+      observer.observe(node);
+    }
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll);
+    check();
+
+    return () => {
+      if (observer) observer.disconnect();
+      if (frame) cancelAnimationFrame(frame);
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+    };
+  }, [canReveal]);
+
+  const paths = useMemo(() => {
+    const source = tracks && tracks.length > 0 ? tracks : FALLBACK_TRACKS;
+    return source.map(buildPath);
+  }, [tracks]);
+
+  const visiblePaths = useMemo(() => {
+    const query = trackQuery.trim().toLowerCase();
+    if (!query) return paths;
+    return paths.filter((path) =>
+      `${path.name} ${path.mark} ${path.text} ${path.track}`
+        .toLowerCase()
+        .includes(query)
+    );
+  }, [paths, trackQuery]);
+
+  const practiceTo = useMemo(() => {
+    const dsaTrack = (tracks || []).find((track) =>
+      /dsa|data structure/i.test(String(track.track || ""))
+    );
+    return dsaTrack ? `/topics/${trackSlug(dsaTrack.track)}` : "/topics";
+  }, [tracks]);
+
+  const progressRows = useMemo(() => {
+    if (!uid || topics.length === 0) return SAMPLE_PROGRESS;
+
+    const byTrack = new Map();
+    topics.forEach((topic) => {
+      const rawTrack = String(topic.track || "").trim();
+      if (!rawTrack) return;
+      const key = rawTrack.toLowerCase();
+      let row = byTrack.get(key);
+      if (!row) {
+        row = {
+          key,
+          name: getTrackMeta(rawTrack)?.name || rawTrack,
+          total: 0,
+          done: 0,
+        };
+        byTrack.set(key, row);
+      }
+      row.total += 1;
+      const id = String(topic._id || topic.id);
+      if (completedIds.has(id)) row.done += 1;
+    });
+
+    const rows = [...byTrack.values()].filter((row) => row.total > 0);
+    if (rows.length === 0) return SAMPLE_PROGRESS;
+
+    const picked = [];
+    const preferred = [/dsa|data structure/, /python/, /sql/];
+    preferred.forEach((pattern) => {
+      const found = rows.find(
+        (row) => pattern.test(row.key) || pattern.test(row.name)
+      );
+      if (found && !picked.includes(found)) picked.push(found);
+    });
+    rows
+      .sort((a, b) => b.total - a.total)
+      .forEach((row) => {
+        if (picked.length < 3 && !picked.includes(row)) picked.push(row);
       });
 
-      const heroArt = homeRef.current.querySelector(".ec-home-hero-art");
-      if (heroArt) {
-        gsap.to(heroArt, {
-          yPercent: 16,
-          rotate: 2,
-          ease: "none",
-          scrollTrigger: {
-            trigger: ".ec-home-hero",
-            start: "top top",
-            end: "bottom top",
-            scrub: 0.8,
-          },
-        });
-      }
+    return picked.slice(0, 3).map((row) => {
+      const pct = Math.min(100, Math.round((row.done / row.total) * 100));
+      return {
+        name: row.name,
+        pct,
+        sample: false,
+        detail: `${row.done} of ${row.total} completed`,
+      };
+    });
+  }, [uid, topics, completedIds]);
 
-      const learningVisual = homeRef.current.querySelector(".ec-home-learning-visual-canvas");
-      if (learningVisual) {
-        gsap.fromTo(
-          learningVisual,
-          { scale: 0.9, rotate: -2 },
-          {
-            scale: 1.04,
-            rotate: 1,
-            ease: "none",
-            scrollTrigger: {
-              trigger: ".ec-home-learning-visual",
-              start: "top bottom",
-              end: "bottom top",
-              scrub: 1,
-            },
-          }
-        );
-      }
+  useEffect(() => {
+    const targets = progressRows.map((row) => row.pct);
+    const reducedBySetting =
+      typeof document !== "undefined" &&
+      document.documentElement.getAttribute("data-reduce-motion") === "on";
 
-      gsap.utils.toArray(".ec-home-rain-drop").forEach((drop, index) => {
-        gsap.to(drop, {
-          y: 180 + (index % 4) * 85,
-          ease: "none",
-          scrollTrigger: {
-            trigger: homeRef.current,
-            start: "top top",
-            end: "bottom bottom",
-            scrub: 1.2,
-          },
-        });
-      });
-    }, homeRef.current);
+    if (reduceMotion || reducedBySetting) {
+      setBarWidths(targets);
+      return undefined;
+    }
 
-    return () => ctx.revert();
-  }, [shouldReduceMotion]);
+    if (!progressInView) {
+      setBarWidths(targets.map(() => 0));
+      return undefined;
+    }
 
-  const topicCount = useMemo(() => {
-    return new Set(
-      topics
-        .map((topic) => (typeof topic.name === "string" ? topic.name.trim() : ""))
-        .filter(Boolean)
-    ).size;
-  }, [topics]);
-
-  const visibleTracks = useMemo(() => {
-    const query = trackQuery.trim().toLocaleLowerCase();
-    if (!query) return tracks;
-    return tracks.filter((track) => track.track.toLocaleLowerCase().includes(query));
-  }, [tracks, trackQuery]);
+    setBarWidths(targets.map(() => 0));
+    let frame = 0;
+    const start = performance.now();
+    const duration = 1100;
+    const tick = (now) => {
+      const progress = Math.min(1, (now - start) / duration);
+      const eased = 1 - Math.pow(1 - progress, 3);
+      setBarWidths(targets.map((target) => Math.round(target * eased)));
+      if (progress < 1) frame = requestAnimationFrame(tick);
+    };
+    frame = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(frame);
+  }, [progressRows, reduceMotion, progressInView]);
 
   const upNext = useMemo(
-    () => topics.find((t) => !completedIds.has(String(t._id || t.id))) || null,
+    () =>
+      topics.find(
+        (topic) => !completedIds.has(String(topic._id || topic.id))
+      ) || null,
     [topics, completedIds]
   );
 
-  const problemIds = useMemo(
-    () => new Set(topics
-      .filter((topic) => topic.kind !== "article")
-      .map((topic) => String(topic._id || topic.id))),
-    [topics]
-  );
-  const solved = completedIds.size;
-  const problemCount = problemIds.size;
-  const rate = problemCount > 0 ? Math.min(100, Math.round((solved / problemCount) * 100)) : 0;
-  const activeDemo = demoSnippets[demoLanguage];
-  const revealInitial = shouldReduceMotion ? false : { opacity: 0, y: 26 };
-  const revealTransition = { duration: 0.65, ease: [0.22, 1, 0.36, 1] };
+  const continueCard = useMemo(() => {
+    if (upNext) {
+      const title = upNext.title || upNext.name || "Untitled topic";
+      return {
+        title,
+        meta: `${
+          getTrackMeta(upNext.track)?.name || upNext.track || "EatCode"
+        } · ${upNext.kind === "article" ? "Article" : "Lesson in progress"}`,
+        action: upNext.kind === "article" ? "Read article" : "Resume lesson",
+        to: `/topics/${trackSlug(upNext.track)}/${topicSlug(
+          upNext.name || upNext.title
+        )}/${upNext._id || upNext.id}`,
+      };
+    }
+    if (topics.length > 0) {
+      return {
+        title: "You're all caught up",
+        meta: "Explore a new track to keep going",
+        action: "Browse topics",
+        to: "/topics",
+      };
+    }
+    return {
+      title: "Binary search",
+      meta: "Data Structures · Lesson in progress",
+      action: "Resume lesson",
+      to: "/topics",
+    };
+  }, [upNext, topics.length]);
 
-  const openTopic = (topic) => {
-    navigate(
-      `/topics/${trackSlug(topic.track)}/${topicSlug(topic.name)}/${topic._id || topic.id}`
-    );
-  };
+  const year = new Date().getFullYear();
 
   return (
-    <main ref={homeRef} className="ec-home-page">
-      <svg className="ec-home-rain-field" viewBox="0 0 1440 2400" preserveAspectRatio="none" fill="none" aria-hidden="true">
-        {/* Data moving through a simple input → process → output pipeline. */}
-        <g className="ec-home-rain-drop ec-home-rain-drop-a" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-          <rect x="105" y="115" width="112" height="54" rx="10" />
-          <text x="161" y="148" textAnchor="middle" fill="currentColor" stroke="none" className="ec-home-rain-label">INPUT</text>
-          <path d="M217 142h76m-10-8 10 8-10 8" />
-          <rect x="293" y="115" width="126" height="54" rx="10" />
-          <text x="356" y="148" textAnchor="middle" fill="currentColor" stroke="none" className="ec-home-rain-label">PROCESS</text>
-          <path d="M419 142h76m-10-8 10 8-10 8" />
-          <rect x="495" y="115" width="112" height="54" rx="10" />
-          <text x="551" y="148" textAnchor="middle" fill="currentColor" stroke="none" className="ec-home-rain-label">OUTPUT</text>
-          <path d="M161 190v32m0 0-6-8m6 8 6-8" opacity=".7" />
-        </g>
-
-        {/* A decision branch: the familiar shape behind if / else logic. */}
-        <g className="ec-home-rain-drop ec-home-rain-drop-b" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-          <path d="M1125 360 1200 410 1125 460 1050 410Z" />
-          <text x="1125" y="416" textAnchor="middle" fill="currentColor" stroke="none" className="ec-home-rain-label">IF</text>
-          <path d="M1050 410h-62v-38m0 0-7 9m7-9 7 9M1200 410h62v38m0 0-7-9m7 9 7-9" />
-          <text x="968" y="355" className="ec-home-rain-label" fill="currentColor" stroke="none">TRUE</text>
-          <text x="1268" y="475" className="ec-home-rain-label" fill="currentColor" stroke="none">ELSE</text>
-        </g>
-
-        {/* Function signature and a compact code block. */}
-        <g className="ec-home-rain-drop ec-home-rain-drop-c" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-          <path d="M285 850h-18v150h18M470 850h18v150h-18" />
-          <text x="310" y="880" fill="currentColor" stroke="none" className="ec-home-rain-code-text">function solve(input) {"{"}</text>
-          <path d="M322 908h116M322 936h84M322 964h132" opacity=".8" />
-          <text x="310" y="1030" fill="currentColor" stroke="none" className="ec-home-rain-code-text">{"}"}</text>
-          <path d="M310 1080h160" strokeDasharray="5 8" opacity=".6" />
-        </g>
-
-        {/* Array indexing and linked data: structures developers work with daily. */}
-        <g className="ec-home-rain-drop ec-home-rain-drop-d" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-          <rect x="870" y="1190" width="66" height="58" rx="7" />
-          <rect x="936" y="1190" width="66" height="58" rx="7" />
-          <rect x="1002" y="1190" width="66" height="58" rx="7" />
-          <text x="903" y="1227" textAnchor="middle" fill="currentColor" stroke="none" className="ec-home-rain-code-text">0</text>
-          <text x="969" y="1227" textAnchor="middle" fill="currentColor" stroke="none" className="ec-home-rain-code-text">1</text>
-          <text x="1035" y="1227" textAnchor="middle" fill="currentColor" stroke="none" className="ec-home-rain-code-text">2</text>
-          <path d="M903 1260v22m66-22v22m66-22v22" opacity=".65" />
-          <text x="870" y="1320" fill="currentColor" stroke="none" className="ec-home-rain-label">ARRAY INDEX</text>
-        </g>
-
-        {/* Database cylinder with a query flowing in and results flowing out. */}
-        <g className="ec-home-rain-drop ec-home-rain-drop-a" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-          <ellipse cx="1170" cy="1760" rx="76" ry="23" />
-          <path d="M1094 1760v92c0 13 34 23 76 23s76-10 76-23v-92M1094 1806c0 13 34 23 76 23s76-10 76-23" />
-          <text x="1170" y="1800" textAnchor="middle" fill="currentColor" stroke="none" className="ec-home-rain-label">DATABASE</text>
-          <path d="M1000 1806h-52m8-8-8 8 8 8M1288 1806h52m-8-8 8 8-8 8" />
-        </g>
-
-        {/* Small code tokens tie the larger diagrams together. */}
-        <g className="ec-home-rain-drop ec-home-rain-code" fill="currentColor">
-          <text x="710" y="570">{"if (ready)"}</text>
-          <text x="180" y="1510">{"O(n log n)"}</text>
-          <text x="690" y="2070">{"return result;"}</text>
-        </g>
-      </svg>
-      <div className="ec-home-container">
-        <motion.section className="ec-home-hero" initial={shouldReduceMotion ? false : { opacity: 0, y: 18 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}>
-          <div className="ec-home-hero-copy">
-            <span className="ec-home-kicker">
-              <span className="ec-home-kicker-dot" />
-              THE DEVELOPER LEARNING PLATFORM
-            </span>
-            <h1>
+    <div
+      ref={rootRef}
+      className={`ecr${canReveal ? " ecr-motion ecr-scroll" : ""}`}
+    >
+      <div className="ecr-shell">
+        <section id="top" className="ecr-hero">
+          <svg
+            className="ecr-hero-trail"
+            viewBox="0 0 1400 720"
+            preserveAspectRatio="none"
+            aria-hidden="true"
+          >
+            <path
+              className="ecr-hero-trail-path"
+              d="M 32 612 C 220 502, 190 260, 420 300 S 690 560, 860 414 S 1110 206, 1370 112"
+            />
+            <circle className="ecr-hero-trail-node" cx="32" cy="612" r="7" />
+            <circle className="ecr-hero-trail-node" cx="420" cy="300" r="7" />
+            <circle className="ecr-hero-trail-node" cx="860" cy="414" r="7" />
+            <circle className="ecr-hero-trail-node" cx="1370" cy="112" r="7" />
+          </svg>
+          <div className="ecr-hero-copy">
+            <h1 className="ecr-rise">
               Think deeper.
               <br />
-              <span>Code with confidence.</span>
+              <span className="ecr-grad">
+                Code with
+                <br />
+                confidence.
+              </span>
             </h1>
-            <p className="ec-home-intro">
-              A focused space to understand programming, master data structures and algorithms, and turn knowledge into problem-solving skills.
+            <p className="ecr-rise ecr-l2 ecr-hero-lead">
+              Understand programming, master data structures and algorithms, and
+              turn knowledge into problem-solving skills.
             </p>
-            <div className="ec-home-actions">
-              <Link to="/topics" className="ec-home-primary-action">
-                Explore the platform <span aria-hidden="true">→</span>
-              </Link>
-              {!uid && (
-                <Link to="/signup" className="ec-home-secondary-action">
-                  Create a free account
-                </Link>
-              )}
+            <div className="ecr-rise ecr-l3 ecr-hero-actions">
+              <a className="ecr-btn ecr-btn-primary" href="#paths">
+                Start a learning path
+              </a>
+              <a className="ecr-btn ecr-btn-ghost" href="#method">
+                See how it works
+              </a>
             </div>
           </div>
 
-          <motion.div className="ec-home-hero-art" aria-label="Interactive code preview. Choose a language to change the example." initial={shouldReduceMotion ? false : { opacity: 0, scale: 0.92, rotate: -2 }} animate={{ opacity: 1, scale: 1, rotate: 0 }} transition={{ duration: 0.9, delay: 0.12, ease: [0.22, 1, 0.36, 1] }}>
-            <svg className="ec-home-hero-network" viewBox="0 0 520 360" fill="none" aria-hidden="true">
-              <path className="ec-home-network-path" d="M42 178 132 72l112 82 104-104 118 100M42 178l102 118 100-142 108 102 114-108M132 72l12 224M244 154l104-104M244 154l100 102" stroke="currentColor" strokeWidth="1.2" strokeDasharray="4 8" />
-              <circle cx="42" cy="178" r="7" fill="var(--ec-accent)" />
-              <circle cx="132" cy="72" r="5" fill="var(--ec-surface)" stroke="var(--ec-accent)" strokeWidth="2" />
-              <circle cx="244" cy="154" r="8" fill="var(--ec-surface)" stroke="var(--ec-accent)" strokeWidth="2" />
-              <circle cx="348" cy="50" r="5" fill="var(--ec-surface)" stroke="var(--ec-accent)" strokeWidth="2" />
-              <circle cx="466" cy="150" r="7" fill="var(--ec-accent)" />
-              <circle cx="144" cy="296" r="5" fill="var(--ec-surface)" stroke="var(--ec-accent)" strokeWidth="2" />
-              <circle cx="344" cy="256" r="6" fill="var(--ec-surface)" stroke="var(--ec-accent)" strokeWidth="2" />
-              <circle className="ec-home-network-pulse" cx="244" cy="154" r="19" stroke="var(--ec-accent)" strokeOpacity=".45" />
-            </svg>
-            <div className="ec-home-art-orbit ec-home-art-orbit-one" />
-            <div className="ec-home-art-orbit ec-home-art-orbit-two" />
-            <div className="ec-home-code-window">
-              <div className="ec-home-code-top"><span /><span /><span /><small>{activeDemo.file}</small></div>
-              <div className="ec-home-code-language-tabs" role="tablist" aria-label="Code language">
-                {Object.keys(demoSnippets).map((language) => <button key={language} type="button" role="tab" aria-selected={demoLanguage === language} className={demoLanguage === language ? "active" : ""} onClick={() => setDemoLanguage(language)}>{language}</button>)}
-              </div>
-              <div className="ec-home-code-lines" role="tabpanel" aria-label={`${demoLanguage} example`}>
-                {activeDemo.lines.map((line, index) => (
-                  <motion.p
-                    key={`${demoLanguage}-${index}`}
-                    initial={shouldReduceMotion ? false : { opacity: 0, x: -7 }}
-                    animate={{ opacity: 1, x: 0 }}
-                    transition={{ duration: 0.24, delay: shouldReduceMotion ? 0 : index * 0.035 }}
-                  >
-                    <i>{String(index + 1).padStart(2, "0")}</i><code>{line || " "}</code>
-                  </motion.p>
-                ))}
-              </div>
-              <div className="ec-home-code-status"><span className="ec-home-status-check">✓</span>Switch languages. Keep learning.</div>
+          <div
+            className="ecr-rag ecr-rise ecr-l2"
+            role="img"
+            aria-label="Animated retrieval augmented generation pipeline: a query retrieves chunks 12, 23 and 38 before the model writes a grounded answer."
+          >
+            <div className="ecr-rag-blob" aria-hidden="true" />
+            <div className="ecr-rag-top" aria-hidden="true">
+              <span>rag_pipeline.py</span>
+              <span>top_k = 3</span>
             </div>
-            <motion.span className="ec-home-art-chip ec-home-art-chip-top" animate={shouldReduceMotion ? {} : { y: [0, -7, 0] }} transition={{ duration: 4.5, repeat: Infinity, ease: "easeInOut" }}>Learn</motion.span>
-            <motion.span className="ec-home-art-chip ec-home-art-chip-bottom" animate={shouldReduceMotion ? {} : { y: [0, 7, 0] }} transition={{ duration: 5.2, repeat: Infinity, ease: "easeInOut" }}>Practice</motion.span>
-            <span className="ec-home-art-badge ec-home-art-badge-terminal" aria-hidden="true">
-              <svg viewBox="0 0 28 28" fill="none"><rect x="3.5" y="4.5" width="21" height="19" rx="4" /><path d="m8 11 3 3-3 3m6 0h6" /></svg>
-              <small>Build</small>
-            </span>
-            <span className="ec-home-art-badge ec-home-art-badge-brackets" aria-hidden="true">
-              <svg viewBox="0 0 28 28" fill="none"><path d="m10 7-6 7 6 7m8-14 6 7-6 7m-2-16-4 18" /></svg>
-              <small>Think</small>
-            </span>
-            <span className="ec-home-art-spark ec-home-art-spark-one" aria-hidden="true">✳</span>
-            <span className="ec-home-art-spark ec-home-art-spark-two" aria-hidden="true">＋</span>
-          </motion.div>
-        </motion.section>
-
-        {!loading && upNext && (
-          <motion.section className="ec-home-continue" aria-label="Recommended next step" initial={revealInitial} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, amount: 0.2 }} transition={revealTransition}>
-            <div className="ec-home-continue-copy">
-              <span className="ec-home-section-kicker">
-                {solved > 0 ? "Keep your momentum" : "A good place to start"}
-              </span>
-              <span className="ec-home-continue-eyebrow">UP NEXT IN YOUR LEARNING PATH</span>
-              <h2>{upNext.title}</h2>
-              <div className="ec-home-continue-meta">
-                <span>{upNext.track}</span>
-                <span>{upNext.name}</span>
-                {upNext.kind !== "article" && (
-                  <span className={difficultyColor(upNext.difficulty)}>
-                    {upNext.difficulty}
-                  </span>
-                )}
-              </div>
-              {uid && (
-                <div
-                  className="ec-home-progress"
-                  role="progressbar"
-                  aria-label="Overall completion"
-                  aria-valuemin={0}
-                  aria-valuemax={100}
-                  aria-valuenow={rate}
-                >
-                  <span style={{ width: `${rate}%` }} />
-                </div>
-              )}
+            <div className="ecr-rag-query" aria-hidden="true">
+              query: &quot;How does binary search work?&quot;
             </div>
-            <button
-              type="button"
-              onClick={() => openTopic(upNext)}
-              className="ec-home-continue-action"
+            <svg
+              className="ecr-rag-arrow"
+              viewBox="0 0 24 20"
+              width="100%"
+              height="20"
+              aria-hidden="true"
             >
-              {upNext.kind === "article" ? "Read article" : "Continue solving"}
-              <span aria-hidden="true">→</span>
-            </button>
-          </motion.section>
-        )}
-
-        <section className={`ec-home-stats${uid ? " has-progress" : ""}`} aria-label="Learning library statistics">
-          <div className="ec-home-stat">
-            <span className="ec-home-stat-value">{loading ? <span className="ec-home-stat-skeleton" aria-hidden="true" /> : topics.length}</span>
-            <span className="ec-home-stat-label">Learning resources</span>
-          </div>
-          <div className="ec-home-stat">
-            <span className="ec-home-stat-value">{loading ? <span className="ec-home-stat-skeleton" aria-hidden="true" /> : topicCount}</span>
-            <span className="ec-home-stat-label">Topics</span>
-          </div>
-          <div className="ec-home-stat">
-            <span className="ec-home-stat-value">{loading ? <span className="ec-home-stat-skeleton" aria-hidden="true" /> : tracks.length}</span>
-            <span className="ec-home-stat-label">Learning paths</span>
-          </div>
-          {uid && (
-            <div className="ec-home-stat">
-              <span className="ec-home-stat-value">{loading ? <span className="ec-home-stat-skeleton" aria-hidden="true" /> : solved}</span>
-              <span className="ec-home-stat-label">Completed</span>
+              <path
+                className="ecr-rag-arrow-line"
+                d="M12 1V19"
+                stroke="#4d5873"
+                strokeWidth="2"
+                fill="none"
+              />
+            </svg>
+            <div className="ecr-rag-caption" aria-hidden="true">
+              retriever · vector search over doc_chunks
             </div>
-          )}
+            <div className="ecr-rag-chunks" aria-hidden="true">
+              <div>#04</div>
+              <div className="ecr-t">#12</div>
+              <div>#19</div>
+              <div className="ecr-t ecr-t2">#23</div>
+              <div>#31</div>
+              <div className="ecr-t ecr-t3">#38</div>
+            </div>
+            <svg
+              className="ecr-rag-arrow"
+              viewBox="0 0 24 20"
+              width="100%"
+              height="20"
+              aria-hidden="true"
+            >
+              <path
+                className="ecr-rag-arrow-line-2"
+                d="M12 1V19"
+                stroke="#4d5873"
+                strokeWidth="2"
+                fill="none"
+              />
+            </svg>
+            <div className="ecr-rag-caption" aria-hidden="true">
+              model · answers only from retrieved chunks
+            </div>
+            <pre className="ecr-rag-code" aria-hidden="true">
+              <code>{`context = chunks[12, 23, 38]
+answer  = llm(query, context)`}</code>
+            </pre>
+            <div className="ecr-rag-status" aria-hidden="true">
+              <span className="ecr-reveal-text">
+                chunks #12, #23, #38 retrieved · grounded answer
+              </span>
+              <span className="ecr-blink">▌</span>
+            </div>
+          </div>
         </section>
 
-        <section className="ec-home-tech-strip" aria-label="Technologies covered">
-          <span>BUILD SKILLS ACROSS</span>
-          <div className="ec-home-tech-list">
-            <b>Java</b><i /> <b>Python</b><i /> <b>JavaScript</b><i /> <b>C++</b><i /> <b>SQL</b><i /> <b>Data Structures</b>
+        <div className="ecr-marquee-row" data-reveal>
+          <span className="ecr-marquee-label">Build skills across</span>
+          <div
+            className="ecr-marquee-viewport"
+            aria-label="Java, Python, JavaScript, C++, SQL, Data Structures and Azure"
+          >
+            <div className="ecr-marquee" aria-hidden="true">
+              {[...MARQUEE_ITEMS, ...MARQUEE_ITEMS].map((item, index) => (
+                <span key={`${item}-${index}`}>{item}</span>
+              ))}
+            </div>
+          </div>
+        </div>
+
+        <section id="about" className="ecr-about">
+          <h2 className="ecr-title" data-reveal>
+            Turn what you learn into{" "}
+            <span className="ecr-grad">what you can solve.</span>
+          </h2>
+          <p className="ecr-lead" data-reveal style={revealDelay(1, 60)}>
+            Three things in one place.
+          </p>
+          <div className="ecr-about-grid">
+            <article
+              className="ecr-card ecr-about-card"
+              data-reveal
+              style={revealDelay(0, 90)}
+            >
+              <span className="ecr-about-index">01 / LEARN</span>
+              <h3>Understand the fundamentals</h3>
+              <p>
+                Explore focused articles that make complex programming concepts
+                easier to understand.
+              </p>
+            </article>
+            <article
+              className="ecr-card ecr-about-card"
+              data-reveal
+              style={revealDelay(1, 90)}
+            >
+              <span className="ecr-about-index">02 / SOLVE</span>
+              <h3>Put knowledge to work</h3>
+              <p>
+                Apply what you know to programming challenges that test and
+                strengthen your understanding.
+              </p>
+            </article>
+            <article
+              className="ecr-card ecr-about-card"
+              data-reveal
+              style={revealDelay(2, 90)}
+            >
+              <span className="ecr-about-index">03 / GROW</span>
+              <h3>Build lasting progress</h3>
+              <p>
+                See what you&apos;ve completed, find what to learn next, and
+                pick up where you left off.
+              </p>
+            </article>
           </div>
         </section>
 
-        <motion.section className="ec-home-benefits" initial={revealInitial} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, amount: 0.15 }} transition={revealTransition} aria-labelledby="ec-home-benefits-title">
-          <div className="ec-home-benefits-heading">
-            <span className="ec-home-section-kicker">The EatCode approach</span>
-            <h2 id="ec-home-benefits-title">Turn what you learn into what you can solve.</h2>
-            <p>
-              Every concept is a starting point. Understand the fundamentals,
-              challenge yourself with problems, and build confidence one topic at a time.
-            </p>
-          </div>
-          <div className="ec-home-benefit-grid">
-            <article className="ec-home-benefit-card">
-              <span className="ec-home-benefit-number">01 / LEARN</span>
-              <span className="ec-home-benefit-icon" aria-hidden="true">
-                <svg viewBox="0 0 40 40" fill="none"><path d="M8 8.5A4.5 4.5 0 0 1 12.5 4H33v27H12.5A4.5 4.5 0 0 0 8 35.5v-27Z" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round"/><path d="M8 9h20M15 14h11M15 19h8M8 31a4.5 4.5 0 0 1 4.5-4.5H33" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round"/></svg>
-              </span>
-<h3>Understand the fundamentals</h3>
-              <p>Explore focused articles that make complex programming concepts easier to understand.</p>
-            </article>
-            <article className="ec-home-benefit-card">
-              <span className="ec-home-benefit-number">02 / SOLVE</span>
-              <span className="ec-home-benefit-icon" aria-hidden="true">
-                <svg viewBox="0 0 40 40" fill="none"><rect x="4" y="6" width="32" height="28" rx="6" stroke="currentColor" strokeWidth="1.7"/><path d="M4 13h32M12 20l4 4-4 4M21 28h8" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"/><circle cx="9" cy="9.5" r="1" fill="currentColor"/></svg>
-              </span>
-<h3>Put knowledge to work</h3>
-              <p>Apply what you know to programming challenges that test and strengthen your understanding.</p>
-            </article>
-            <article className="ec-home-benefit-card">
-              <span className="ec-home-benefit-number">03 / GROW</span>
-              <span className="ec-home-benefit-icon" aria-hidden="true">
-                <svg viewBox="0 0 40 40" fill="none"><path d="M7 32V8M7 32h27" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round"/><path d="m12 26 7-8 5 4 9-12" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/><path d="M26 10h7v7" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/></svg>
-              </span>
-<h3>Build lasting progress</h3>
-              <p>See what you have completed, find what to learn next, and pick up where you left off.</p>
-            </article>
-          </div>
-        </motion.section>
-
-        <motion.section className="ec-home-paths" initial={revealInitial} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, amount: 0.12 }} transition={revealTransition}>
-          <div className="ec-home-section-header">
-            <div className="ec-home-paths-heading">
-              <span className="ec-home-section-kicker">Choose your direction</span>
-              <h2>Explore learning paths</h2>
-              <p>Pick a track and make steady progress at your own pace.</p>
-              <label className="ec-home-track-search">
-                <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><circle cx="8.75" cy="8.75" r="5.5" /><path d="m13 13 4 4" /></svg>
-                <span className="sr-only">Search learning paths</span>
-                <input
-                  type="search"
-                  value={trackQuery}
-                  onChange={(event) => setTrackQuery(event.target.value)}
-                  placeholder="Find a path, like DSA or Azure"
-                />
-                {trackQuery && <button type="button" onClick={() => setTrackQuery("")} aria-label="Clear path search">×</button>}
-              </label>
-            </div>
-            <Link to="/topics" className="ec-home-view-all">
-              Browse all <span aria-hidden="true">→</span>
-            </Link>
-          </div>
+        <section id="paths" className="ecr-paths">
+          <h2 className="ecr-title" data-reveal>
+            Pick your path
+          </h2>
+          <p className="ecr-lead" data-reveal style={revealDelay(1, 60)}>
+            Choose a track and move at your own pace.
+          </p>
+          <input
+            type="search"
+            className="ecr-search"
+            aria-label="Find a path"
+            placeholder="Find a path, like DSA or Azure"
+            value={trackQuery}
+            onChange={(event) => setTrackQuery(event.target.value)}
+            data-reveal
+            style={revealDelay(2, 60)}
+          />
 
           {loading ? (
-            <div className="ec-home-track-grid" role="status" aria-busy="true" aria-label="Loading learning paths">
-              {[1, 2, 3].map((item) => (
-                <div className="ec-home-track-skeleton" key={item}>
-                  <span /><i /><i />
-                </div>
+            <div
+              className="ecr-paths-grid"
+              role="status"
+              aria-busy="true"
+              aria-label="Loading learning paths"
+            >
+              {Array.from({ length: 6 }).map((_, index) => (
+                <div className="ecr-path-skeleton" key={index} />
               ))}
             </div>
-          ) : tracks.length > 0 ? (
-            visibleTracks.length > 0 ? (
-            <div className="ec-home-track-grid">
-              {visibleTracks.map((track) => (
+          ) : visiblePaths.length > 0 ? (
+            <div className="ecr-paths-grid">
+              {visiblePaths.map((path, index) => (
                 <Link
-                  key={track.track}
-                  to={`/topics/${trackSlug(track.track)}`}
-                  className="ec-home-track-link"
+                  key={path.id}
+                  to={path.to}
+                  className="ecr-card ecr-path-card"
+                  data-reveal
+                  style={revealDelay(index, 55)}
                 >
-                  <span className="ec-home-track-link-copy">
-                    <strong>{track.track}</strong>
-                    <span className="ec-home-track-link-meta">
-                      {track.topics} topic{track.topics !== 1 ? "s" : ""}
-                      <span aria-hidden="true">·</span>
-                      {track.problems} problem{track.problems !== 1 ? "s" : ""}
-                    </span>
+                  <span className="ecr-path-mark" aria-hidden="true">
+                    {path.mark}
                   </span>
-                  <span className="ec-home-track-arrow" aria-hidden="true">↗</span>
+                  <span className="ecr-path-copy">
+                    <strong>{path.name}</strong>
+                    <span>{path.text}</span>
+                  </span>
                 </Link>
               ))}
             </div>
-            ) : (
-              <div className="ec-home-empty" aria-live="polite">
-                <p>No paths match “{trackQuery}”.</p>
-                <button type="button" onClick={() => setTrackQuery("")}>Show all paths</button>
-              </div>
-            )
           ) : (
-            <div className="ec-home-empty">
-              <p>No learning paths are available right now.</p>
-              <Link to="/topics">Visit Explore</Link>
+            <div className="ecr-empty" role="status" data-reveal>
+              <p>No paths match &ldquo;{trackQuery.trim()}&rdquo;.</p>
+              <button
+                type="button"
+                className="ecr-btn ecr-btn-ghost"
+                onClick={() => setTrackQuery("")}
+              >
+                Show all paths
+              </button>
             </div>
           )}
-        </motion.section>
+        </section>
 
-        <motion.section className="ec-home-method" initial={revealInitial} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, amount: 0.12 }} transition={revealTransition} aria-labelledby="ec-home-method-title">
-          <div className="ec-home-method-heading">
-            <span className="ec-home-section-kicker">Think before you code</span>
-            <h2 id="ec-home-method-title">A repeatable way to solve harder problems.</h2>
-            <p>Good problem solving is a process. Slow down, make the logic clear, then turn that clarity into code.</p>
+        <section id="method" className="ecr-method">
+          <h2 className="ecr-title" data-reveal>
+            A repeatable way to solve harder problems
+          </h2>
+          <p className="ecr-lead" data-reveal style={revealDelay(1, 60)}>
+            Clarity first. Code second.
+          </p>
+          <svg
+            className="ecr-method-timeline"
+            viewBox="0 0 1072 24"
+            width="100%"
+            aria-hidden="true"
+            data-reveal
+            style={revealDelay(2, 60)}
+          >
+            <path
+              className="ecr-dash"
+              d="M10 12H1060"
+              stroke="var(--ecr-blue)"
+              strokeWidth="2"
+              fill="none"
+            />
+            <circle cx="10" cy="12" r="8" fill="var(--ecr-blue)" />
+            <circle cx="282" cy="12" r="8" fill="var(--ecr-blue)" />
+            <circle cx="554" cy="12" r="8" fill="var(--ecr-blue)" />
+            <circle cx="826" cy="12" r="8" fill="var(--ecr-blue)" />
+          </svg>
+          <div className="ecr-method-grid">
+            {METHOD_STEPS.map((step, index) => (
+              <div
+                className="ecr-method-step"
+                key={step.name}
+                data-reveal
+                style={revealDelay(index + 2, 70)}
+              >
+                <h3>{step.name}</h3>
+                <p>{step.text}</p>
+              </div>
+            ))}
           </div>
-          <div className="ec-home-method-grid">
-            <article className="ec-home-method-step">
-              <span className="ec-home-method-index">01</span>
-              <span className="ec-home-method-label">UNDERSTAND</span>
-              <h3>Define the problem</h3>
-              <p>Identify the inputs, expected output, constraints and the edge cases hidden in the question.</p>
-            </article>
-            <article className="ec-home-method-step">
-              <span className="ec-home-method-index">02</span>
-              <span className="ec-home-method-label">PLAN</span>
-              <h3>Choose an approach</h3>
-              <p>Start with a straightforward solution. Pick the data structures and steps that fit the task.</p>
-            </article>
-            <article className="ec-home-method-step">
-              <span className="ec-home-method-index">03</span>
-              <span className="ec-home-method-label">TRACE</span>
-              <h3>Test the logic</h3>
-              <p>Walk through a small example by hand. Check boundaries before writing the full implementation.</p>
-            </article>
-            <article className="ec-home-method-step">
-              <span className="ec-home-method-index">04</span>
-              <span className="ec-home-method-label">REFINE</span>
-              <h3>Improve with purpose</h3>
-              <p>Review time and space complexity, then optimize only where the constraints call for it.</p>
-            </article>
-          </div>
-          <div className="ec-home-method-footer">
-            <span>Clarity first. Code second.</span>
-            <Link to="/topics" className="ec-home-view-all">Put it into practice <span aria-hidden="true">→</span></Link>
-          </div>
-        </motion.section>
+        </section>
 
-        <motion.section className="ec-home-experience" initial={revealInitial} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, amount: 0.12 }} transition={revealTransition} aria-labelledby="ec-home-experience-title">
-          <div className="ec-home-experience-heading">
-            <span className="ec-home-section-kicker">Learn with intention</span>
-            <h2 id="ec-home-experience-title">Build understanding that lasts.</h2>
-            <p>Move beyond collecting bookmarks. Build understanding through a repeatable learning routine.</p>
-
+        <section className="ecr-practice">
+          <div
+            className="ecr-practice-copy ecr-reveal-left"
+            data-reveal
+          >
+            <h2 className="ecr-title">Practise on real problems</h2>
+            <p className="ecr-lead">
+              Read the problem, think it through, then check yourself. Hints
+              come one at a time.
+            </p>
+            <Link className="ecr-btn ecr-btn-primary" to={practiceTo}>
+              Try DSA practice
+            </Link>
           </div>
-          <div className="ec-home-learning-visual" aria-label="An animated illustration of the learning cycle: read, apply, and revisit">
-            <svg className="ec-home-learning-visual-canvas" viewBox="0 0 1000 270" fill="none" aria-hidden="true">
-              <defs>
-                <linearGradient id="ec-learning-flow" x1="90" y1="135" x2="910" y2="135" gradientUnits="userSpaceOnUse">
-                  <stop stopColor="var(--ec-accent)" stopOpacity=".12" />
-                  <stop offset=".5" stopColor="var(--ec-accent)" />
-                  <stop offset="1" stopColor="var(--ec-accent)" stopOpacity=".12" />
-                </linearGradient>
-                <radialGradient id="ec-learning-glow">
-                  <stop stopColor="var(--ec-accent)" stopOpacity=".24" />
-                  <stop offset="1" stopColor="var(--ec-accent)" stopOpacity="0" />
-                </radialGradient>
-              </defs>
-              <ellipse cx="500" cy="135" rx="390" ry="92" stroke="var(--ec-accent)" strokeOpacity=".12" strokeDasharray="3 10" />
-              <path className="ec-home-learning-flow" d="M105 145C205 25 330 25 500 135S795 245 895 125" stroke="url(#ec-learning-flow)" strokeWidth="3" strokeLinecap="round" />
-              <path className="ec-home-learning-flow ec-home-learning-flow-secondary" d="M105 145C205 265 330 245 500 135S795 25 895 125" stroke="var(--ec-accent)" strokeOpacity=".25" strokeWidth="1.5" strokeDasharray="5 9" />
-              <circle cx="500" cy="135" r="100" fill="url(#ec-learning-glow)" />
-              <circle className="ec-home-learning-orbit" cx="500" cy="135" r="70" stroke="var(--ec-accent)" strokeOpacity=".2" strokeDasharray="2 8" />
-              <circle className="ec-home-learning-orbit-dot" cx="500" cy="65" r="5" fill="var(--ec-accent)" />
-              <circle className="ec-home-learning-particle" cx="300" cy="73" r="4" fill="var(--ec-accent)" />
-              <circle className="ec-home-learning-particle ec-home-learning-particle-two" cx="710" cy="204" r="3" fill="var(--ec-accent)" />
-              <circle className="ec-home-learning-particle ec-home-learning-particle-three" cx="825" cy="72" r="3" fill="var(--ec-accent)" />
-              <circle cx="105" cy="145" r="17" fill="var(--ec-surface)" stroke="var(--ec-accent)" strokeWidth="2" />
-              <circle cx="500" cy="135" r="22" fill="var(--ec-surface)" stroke="var(--ec-accent)" strokeWidth="2" />
-              <circle cx="895" cy="125" r="17" fill="var(--ec-surface)" stroke="var(--ec-accent)" strokeWidth="2" />
-              <path d="m97 145 6 6 11-13M490 135l7 7 14-16M887 125l6 6 11-13" stroke="var(--ec-accent)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-            </svg>
-            <div className="ec-home-learning-node ec-home-learning-node-read"><span>01</span><strong>Read</strong><small>Build the mental model</small></div>
-            <div className="ec-home-learning-node ec-home-learning-node-apply"><span>02</span><strong>Apply</strong><small>Turn ideas into skills</small></div>
-            <div className="ec-home-learning-node ec-home-learning-node-revisit"><span>03</span><strong>Revisit</strong><small>Make knowledge stick</small></div>
-            <div className="ec-home-learning-core"><strong>Learn. Practice. Grow.</strong><small>Progress is a cycle.</small></div>
-          </div>
-          <div className="ec-home-experience-grid">
-            <article className="ec-home-experience-card">
-              <span className="ec-home-experience-icon"><svg viewBox="0 0 36 36" fill="none" aria-hidden="true"><path d="M7 7h22v23H7z" stroke="currentColor" strokeWidth="1.5"/><path d="M12 13h12M12 18h12M12 23h8" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"/></svg></span>
-              <span className="ec-home-experience-index">01 / READ</span>
-              <h3>Start with the why</h3>
-              <p>Read focused explanations, follow examples and understand the idea before jumping into a solution.</p>
-            </article>
-            <article className="ec-home-experience-card">
-              <span className="ec-home-experience-icon"><svg viewBox="0 0 36 36" fill="none" aria-hidden="true"><path d="m7 11 7 7-7 7M18 25h11" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"/><rect x="3" y="4" width="30" height="28" rx="5" stroke="currentColor" strokeWidth="1.4" opacity=".55"/></svg></span>
-              <span className="ec-home-experience-index">02 / APPLY</span>
-              <h3>Learn by solving</h3>
-              <p>Turn concepts into practical skills with programming problems. Try, make mistakes and refine your approach.</p>
-            </article>
-            <article className="ec-home-experience-card">
-              <span className="ec-home-experience-icon"><svg viewBox="0 0 36 36" fill="none" aria-hidden="true"><path d="M6 28V8M6 28h25M11 23l6-7 5 4 8-10" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"/><path d="M24 15h6v6" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"/></svg></span>
-              <span className="ec-home-experience-index">03 / REVISIT</span>
-              <h3>Keep your progress visible</h3>
-              <p>Mark work as complete, revisit important explanations and pick up where you left off.</p>
-            </article>
-          </div>
-        </motion.section>
-
-        <motion.section className="ec-home-study" initial={revealInitial} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, amount: 0.12 }} transition={revealTransition} aria-labelledby="ec-home-study-title">
-          <div className="ec-home-study-copy">
-            <span className="ec-home-section-kicker">Small steps add up</span>
-            <h2 id="ec-home-study-title">Make every session count.</h2>
-            <p>You do not need to master everything in one sitting. Choose one topic, give it your attention and return tomorrow for the next step.</p>
-            <Link to="/topics" className="ec-home-primary-action">Find your next topic <span aria-hidden="true">→</span></Link>
-          </div>
-          <div className="ec-home-study-list" aria-label="A simple learning routine">
-            <svg className="ec-home-study-art" viewBox="0 0 420 54" fill="none" aria-hidden="true">
-              <path d="M12 27H408" stroke="currentColor" strokeWidth="1.5" strokeDasharray="4 7" opacity=".28"/>
-              <circle cx="18" cy="27" r="8" fill="var(--ec-accent)" fillOpacity=".16" stroke="var(--ec-accent)"/>
-              <circle cx="210" cy="27" r="8" fill="var(--ec-accent)" fillOpacity=".16" stroke="var(--ec-accent)"/>
-              <circle cx="402" cy="27" r="8" fill="var(--ec-accent)" fillOpacity=".16" stroke="var(--ec-accent)"/>
-              <path d="m14 27 3 3 5-6M206 27l3 3 5-6M398 27l3 3 5-6" stroke="var(--ec-accent)" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
-            </svg>
-            <div><span>01</span><p><strong>Choose one topic</strong><small>Keep the goal clear and manageable.</small></p></div>
-            <div><span>02</span><p><strong>Understand before moving on</strong><small>Take time with examples and tricky details.</small></p></div>
-            <div><span>03</span><p><strong>Practice and revisit</strong><small>Build confidence through repetition.</small></p></div>
-          </div>
-        </motion.section>
-
-        <motion.section className="ec-home-faq" initial={revealInitial} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, amount: 0.12 }} transition={revealTransition} aria-labelledby="ec-home-faq-title">
-          <div className="ec-home-faq-heading">
-            <span className="ec-home-section-kicker">A few quick answers</span>
-            <h2 id="ec-home-faq-title">Getting started with EatCode</h2>
-          </div>
-          <div className="ec-home-faq-list">
-            <details>
-              <summary>Where should I start?</summary>
-              <p>Open Explore learning paths, choose a subject that matches your goal and begin with its first topic.</p>
+          <div
+            className="ecr-practice-card ecr-reveal-right"
+            data-reveal
+            style={revealDelay(1, 100)}
+          >
+            <div className="ecr-problem-head">
+              <strong>Two Sum</strong>
+              <span className="ecr-badge">Easy</span>
+            </div>
+            <p>
+              Given a list of numbers and a target, return the positions of two
+              numbers that add up to it.
+            </p>
+            <pre className="ecr-code-block">
+              <code>{`nums = [2, 7, 11, 15], target = 9
+answer = [0, 1]`}</code>
+            </pre>
+            <details className="ecr-hint">
+              <summary>Hint 1</summary>
+              <p>For each number, what partner would you need?</p>
             </details>
-            <details>
-              <summary>Should I read or solve problems first?</summary>
-              <p>Start by understanding the concept, then solve a related problem to check whether you can apply it.</p>
-            </details>
-            <details>
-              <summary>Can I continue where I left off?</summary>
-              <p>When you are signed in, EatCode can show your completed work and a suggested next item on the homepage.</p>
+            <details className="ecr-hint">
+              <summary>Hint 2</summary>
+              <p>Remember numbers already seen in a dictionary.</p>
             </details>
           </div>
-        </motion.section>
+        </section>
 
+        <section className="ecr-progress" ref={progressRef}>
+          <h2 className="ecr-title" data-reveal>
+            Your progress, at a glance
+          </h2>
+          <p className="ecr-lead" data-reveal style={revealDelay(1, 60)}>
+            {uid
+              ? "Your progress across the tracks, updated as you complete topics."
+              : "Sample view. Real numbers come from the signed-in learner."}
+          </p>
+          <div className="ecr-progress-grid">
+            <div
+              className="ecr-progress-card"
+              data-reveal
+              style={revealDelay(1, 90)}
+            >
+              {progressRows.map((row, index) => {
+                const shown = barWidths[index] ?? 0;
+                return (
+                  <div key={row.name}>
+                    <div className="ecr-progress-row-head">
+                      <strong>{row.name}</strong>
+                      <span
+                        title={
+                          row.sample
+                            ? "Sample progress shown until you sign in"
+                            : row.detail
+                        }
+                      >
+                        {row.sample ? `Sample ${shown}%` : `${shown}%`}
+                      </span>
+                    </div>
+                    <div
+                      className="ecr-progress-track"
+                      role="progressbar"
+                      aria-label={`${row.name} progress`}
+                      aria-valuemin={0}
+                      aria-valuemax={100}
+                      aria-valuenow={row.pct}
+                      title={row.sample ? undefined : row.detail}
+                    >
+                      <div
+                        className="ecr-progress-bar"
+                        style={{ width: `${shown}%` }}
+                      />
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+            <div
+              className="ecr-continue-card"
+              data-reveal
+              style={revealDelay(2, 90)}
+            >
+              <strong>Pick up where you left off</strong>
+              <p className="ecr-continue-title">{continueCard.title}</p>
+              <p className="ecr-continue-meta">{continueCard.meta}</p>
+              <Link className="ecr-continue-action" to={continueCard.to}>
+                {continueCard.action}
+              </Link>
+            </div>
+          </div>
+        </section>
+
+        <section className="ecr-cta">
+          <div data-reveal>
+            <h2>Make every session count.</h2>
+            <p>One topic. Understand it, practise it, revisit it.</p>
+          </div>
+          <a
+            className="ecr-btn ecr-btn-primary"
+            href="#paths"
+            data-reveal
+            style={revealDelay(1, 90)}
+          >
+            Find your next topic
+          </a>
+        </section>
+
+        <section id="faq" className="ecr-faq">
+          <h2 data-reveal>Quick answers</h2>
+          <div className="ecr-faq-list">
+            {FAQ_ITEMS.map((item, index) => (
+              <details
+                className="ecr-faq-item"
+                key={item.question}
+                ref={index === 0 ? faqRef : undefined}
+                data-reveal
+                style={revealDelay(index, 80)}
+              >
+                <summary>{item.question}</summary>
+                <p>{item.answer}</p>
+              </details>
+            ))}
+          </div>
+        </section>
       </div>
-    </main>
+
+      <footer id="contact" className="ecr-footer">
+        <div className="ecr-footer-stripe" aria-hidden="true" />
+        <div className="ecr-footer-inner">
+          <div className="ecr-footer-top">
+            <div className="ecr-footer-brand" data-reveal>
+              <div className="ecr-footer-logo">
+                Eat<span>Code</span>
+              </div>
+              <p>
+                Learn with intent. Improve with practice. A focused space for
+                data structures and problem solving.
+              </p>
+            </div>
+            <nav
+              className="ecr-footer-col"
+              aria-label="Explore EatCode"
+              data-reveal
+              style={revealDelay(1, 70)}
+            >
+              <strong>Explore</strong>
+              <Link to="/topics">All topics</Link>
+              <Link to={practiceTo}>DSA practice</Link>
+              <a href="#method">How EatCode works</a>
+            </nav>
+            <nav
+              className="ecr-footer-col"
+              aria-label="Your space"
+              data-reveal
+              style={revealDelay(2, 70)}
+            >
+              <strong>Your space</strong>
+              <Link to="/profile">My progress</Link>
+              <Link to="/settings">Settings</Link>
+              <Link to="/signup">Create account</Link>
+            </nav>
+            <nav
+              className="ecr-footer-col"
+              aria-label="Get in touch"
+              data-reveal
+              style={revealDelay(3, 70)}
+            >
+              <strong>Get in touch</strong>
+              <Link to="/about">About us</Link>
+              <Link to="/contact">Contact</Link>
+              <a href="mailto:avneetsingh.8979@gmail.com">Email EatCode</a>
+              <a
+                href="https://github.com/Avneet-singh-rainu/EatCode"
+                target="_blank"
+                rel="noreferrer"
+              >
+                GitHub repository
+              </a>
+            </nav>
+          </div>
+          <div
+            className="ecr-grad ecr-footer-wordmark"
+            aria-hidden="true"
+            data-reveal
+            style={revealDelay(1, 90)}
+          >
+            Think deeper.
+          </div>
+          <div
+            className="ecr-footer-bottom"
+            data-reveal
+            style={revealDelay(2, 90)}
+          >
+            <p>Keep learning. Keep building. Keep solving.</p>
+            <p>© {year} EatCode</p>
+          </div>
+        </div>
+      </footer>
+    </div>
   );
 };
 

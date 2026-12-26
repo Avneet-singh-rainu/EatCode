@@ -861,3 +861,61 @@ eondb currently ~15 MB (15,327,232 bytes) per prior DB query; remaining Neon quo
 - `client/src/components/ArticleView.jsx` - added activeHeadingId state + scroll-spy effect, new TOC header icon, list/link markup with data-active and aria-current, reduced-motion click scrolling.
 - `client/src/index.css` - appended `.ec-article-toc-*` styles for text-only rail, active marker, hover/focus states, light/dark accent variables.
 - `SUMMARY.md`, `CODE_SUMMARY.md` - change log.
+
+## 2026-12-26 - Redesign home page from exported design reference
+
+### Overall summary
+- Built local-only home page redesign on branch `feat/home-redesign` (worktree `eatcode-home-redesign`) from `origin/master` (`674e4f6`); no push/deploy.
+- Recreated the supplied reference: warm off-white light / charcoal dark palette with blue primary accent, warm gradient display text/progress bars/footer stripe, Inter + JetBrains Mono type, hero with animated RAG pipeline panel, skills marquee, 01/02/03 learn-solve-grow cards, searchable path cards, dashed method timeline, Two Sum practice card with hints, animated progress bars + resume card, CTA band, FAQ, and dark footer with giant "Think deeper." wordmark.
+- Wired to live data where available: learning paths from `/api/topics/tracks` (falls back to the design's seven paths when empty), signed-in progress from completed topic IDs (sample 70/45/20 view when signed out), and "Pick up where you left off" links to the next incomplete topic. Home uses a full-bleed route wrapper and its own footer; global Navbar and mobile bottom nav remain.
+- Added Inter weight 800, responsive styles, reduced-motion support (`prefers-reduced-motion` and `data-reduce-motion`), focus-visible states, and accessible labels.
+- Verification: ESLint clean on `Home.jsx` and `App.jsx`; `npm run build` passed. Local servers running: API `http://localhost:5000` (local Postgres, not Neon) and Vite `http://localhost:5173`; both returned HTTP 200. User to inspect UI locally.
+
+### Code summary
+- `client/src/pages/Home.jsx` - rewritten home page with design sections, data loading, path filtering, progress animation, continue card, FAQ, and footer.
+- `client/src/pages/Home.css` - new scoped `.ecr-*` styles, light/dark tokens, animations, responsive/reduced-motion rules.
+- `client/src/App.jsx` - home route uses full-width `ec-home-route` wrapper and renders Home's own footer instead of the shared footer.
+- `client/index.html` - added Inter 800 weight for display headings.
+- `SUMMARY.md`, `CODE_SUMMARY.md` - change log.
+
+## 2026-12-26 - Floating pill navbar, wider home shell, scroll reveals
+
+### Overall summary
+- Restyled the shared Navbar as a floating, sticky pill matching the supplied screenshot/reference: translucent rounded bar with `EatCode` wordmark (custom uploaded logos still supported), pill nav links with soft-blue active state, rounded search/settings/theme controls, and primary pill auth buttons; adapts to light and dark themes and collapses labels on narrower desktop widths.
+- Widened the home content and footer shells from 1120px to 1360px with fluid horizontal padding and a larger hero gap.
+- Replaced view-timeline-only reveals with IntersectionObserver-driven scroll animations in `Home.jsx`: headings, cards, method steps, practice panels, progress cards, FAQ rows, CTA and footer elements fade/slide in as they enter the viewport with staggered delays; filtered/incoming path cards are picked up automatically. Progress bars now count up only when the progress section scrolls into view. Reduced-motion preferences and `data-reduce-motion` keep all content visible without animation.
+- Verification: ESLint clean on `Home.jsx`, `App.jsx`, `Navbar.jsx`; `npm run build` passed. Local client/API still return HTTP 200 on `localhost:5173` / `localhost:5000` (local Postgres). Local-only branch `feat/home-redesign`, no push/deploy; user to review UI locally.
+
+### Code summary
+- `client/src/components/Navbar.jsx` - pill navbar markup, text logo fallback, search/theme pills, auth button classes, responsive labels.
+- `client/src/components/Navbar.css` - new floating pill styles, light/dark tokens, hover/focus states, responsive tweaks.
+- `client/src/pages/Home.css` - wider shell/footer, scroll-reveal keyframes and hidden-state rules, home shell background alignment, reduced-motion overrides.
+- `client/src/pages/Home.jsx` - IntersectionObserver + MutationObserver reveal hook, progress-in-view gating, `data-reveal` attributes and staggered delays across sections/footer.
+- `SUMMARY.md`, `CODE_SUMMARY.md` - change log.
+
+## 2026-12-26 - Scroll-scrubbed home reveals with reliable fallback
+
+### Overall summary
+- Fixed home scroll animations not being visible: reveals now use native CSS scroll-driven animations (`animation-timeline: view()`, `animation-range: entry ...`) in supporting browsers such as Brave/Chromium, so cards, method steps, practice panels, progress cards, FAQ rows, CTA and footer rise/fade in direct proportion to scroll position and reverse when scrolling back up; the element is also never left hidden if a JS callback is missed.
+- Kept the IntersectionObserver + MutationObserver reveal as the fallback for browsers without view timelines, hardened with a passive scroll/resize visibility check as a safety net; progress-bar count-up now triggers from IntersectionObserver plus the same scroll/resize check instead of IO alone.
+- Staggering now drives both modes from `revealDelay()`: `--ecr-delay` for the fallback animation delay and `--ecr-entry-start` / `--ecr-entry-end` for view-timeline entry offsets. `prefers-reduced-motion` and `data-reduce-motion="on"` still disable motion and keep content visible; the browser's stored reader setting is `eatcode-reduce-motion = off`.
+- Verified the view-timeline CSS mechanism in an isolated headless Chromium page (hidden before entry, visible after scrolling in, reverses when scrolling back, works with `overflow-x: clip`). ESLint clean on `Home.jsx`; `npm run build` passed; Vite HMR applied and serves the updated modules; local API tracks endpoint returned HTTP 200. Local-only branch `feat/home-redesign`, no push/deploy; user to review UI locally.
+
+### Code summary
+- `client/src/pages/Home.css` - `.ecr.ecr-view [data-reveal]` scroll-timeline reveal inside `@supports (animation-timeline: view())`; IO fallback rules scoped to `:not(.ecr-view)`.
+- `client/src/pages/Home.jsx` - `supportsViewTimeline()` detection and `ecr-view` class; fallback-only IO/MutationObserver effect with duplicate-schedule guard and scroll/resize safety net; robust progress-in-view effect; `revealDelay()` entry-range offsets.
+- `SUMMARY.md`, `CODE_SUMMARY.md` - change log.
+
+## 2026-12-26 - JS scroll-driven home reveals + theme-matched background and footer
+
+### Overall summary
+- Replaced the native `animation-timeline: view()` reveal (which skipped elements inside clipped/overflow-hidden ancestors and finished too quickly over a 30% entry range) with a direct scroll-position driver in `Home.jsx`. Every `[data-reveal]` item now receives an `--ecr-p` progress value from 0 to 1 as it travels through a fixed ~36%-of-viewport scroll range, with per-item `--ecr-delay` stagger, smoothstep easing, MutationObserver pickup for async/filtered path cards, font-load recheck, and bottom-of-page clamping. Reveals run forward and backward with scroll and no longer depend on browser view-timeline support or IntersectionObserver callbacks.
+- Fixed the homepage dark-mode background mismatch: dark home now uses the app-wide palette from `index.css` (`--ec-bg` `#0b1120` page, `--ec-surface` `#111a2b` cards, `--ec-border` `#26344a` lines, `--ec-accent` `#60a5fa`, etc.) and the shell behind the home route uses the same `--ec-bg`, so dark mode matches every other page.
+- Fixed the always-dark footer: footer now uses theme-aware variables — light surface (`--ec-surface-muted` `#f0f4f8`) with dark ink and muted links in light mode, raised dark surface (`--ec-surface` `#111a2b`) with app dark text in dark mode; logo span, link hovers, focus outline, and bottom divider all follow the active theme.
+- Reduced motion (`prefers-reduced-motion` and `html[data-reduce-motion="on"]`) now also forces `translate`/`scale` to none alongside opacity/transform overrides so scroll-driven reveals stay fully visible. Progress bars keep their IntersectionObserver + scroll/resize count-up trigger.
+- Verified in an isolated headless Chromium page with the same driver and CSS: hidden at rest, partially revealed mid-scroll (staggered siblings at different progress), fully visible in range, reverses when scrolling back, works inside an `overflow: hidden` parent, and bottoms out at 1. ESLint clean on `Home.jsx`; `npm run build` passed; Vite HMR applied and serves the updated modules; local API tracks endpoint returned HTTP 200. Local-only branch `feat/home-redesign`, no push/deploy; user to hard-refresh and review locally.
+
+### Code summary
+- `client/src/pages/Home.jsx` - removed view-timeline detection/`ecr-view` class and IntersectionObserver reveal effect; added `useLayoutEffect` scroll driver (`getDocumentTop` via `offsetTop` chain to ignore the reveal's own translate, fixed start/end viewport lines, delay offset, 96px minimum travel for bottom elements, smoothstep progress written to `--ecr-p`, rAF-throttled passive scroll/resize, MutationObserver, font-ready recheck); root class `ecr-scroll`; simplified `revealDelay()` to `--ecr-delay`.
+- `client/src/pages/Home.css` - added footer theme variables in `.ecr` and `html.dark .ecr`; dark home variables now reference app `--ec-*` tokens; `.ecr.ecr-scroll [data-reveal]` uses `opacity`/`translate`/`scale` driven by `--ecr-p` (leaves `transform` free for card hover lifts); footer backgrounds/text/links use footer variables; reduced-motion overrides update `translate`/`scale` and remove stale `.ecr-in` selectors.
+- `SUMMARY.md`, `CODE_SUMMARY.md` - change log.

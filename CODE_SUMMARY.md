@@ -1084,3 +1084,31 @@ PR #26 (`feat/resizable-inline-edit`) carries these changes: https://github.com/
 
 - `client/src/components/ArticleView.jsx`: scroll-spy active heading tracking (rAF scroll/resize + ResizeObserver, bottom-page last-heading fallback, reduced-motion clicks) and new "On this page" rail markup with aria-current.
 - `client/src/index.css`: text-only TOC rail styling, accent marker/link active state, muted links, dark/light accent vars.
+
+## 2026-12-26 - Home page redesign
+
+- `client/src/pages/Home.jsx`: replaced the home page with the design-reference layout (hero + animated RAG panel, skills marquee, 01/02/03 cards, searchable path cards, method timeline, Two Sum hints, animated progress + continue card, CTA, FAQ, dark footer); wired tracks/topics/progress through existing APIs with design fallbacks.
+- `client/src/pages/Home.css`: new `.ecr-*` scoped styles (warm light/dark tokens, blue accent, gradient display text, animations, responsive and reduced-motion handling).
+- `client/src/App.jsx`: route-specific full-width home wrapper; shared footer suppressed on `/` because Home renders its own.
+- `client/index.html`: added Inter weight 800.
+- Local-only branch `feat/home-redesign`; servers on `localhost:5173` (client) and `localhost:5000` (API, local Postgres).
+
+## 2026-12-26 - Pill navbar, wider home layout, scroll-triggered animations
+
+- `client/src/components/Navbar.jsx`: floating pill navbar markup; text `EatCode` wordmark with custom logo fallback; search/theme pill controls; rounded auth actions; responsive label spans.
+- `client/src/components/Navbar.css`: scoped pill nav styling with light/dark tokens, sticky offset, backdrop blur, nav/button/dropdown states, tablet/mobile sizing.
+- `client/src/pages/Home.css`: max-width 1360px home and footer shells, fluid padding, scroll-reveal hidden/animation keyframes, reveal direction helpers, reduced-motion overrides, home app-shell background.
+- `client/src/pages/Home.jsx`: reveal observers with MutationObserver for async/filtered path cards, stagger delay helper and `data-reveal` markup, progress bar animation gated on section visibility.
+- `SUMMARY.md`, `CODE_SUMMARY.md`: change log.
+
+## 2026-12-26 - Scroll-scrubbed home reveals + fallback
+
+- `client/src/pages/Home.css`: added `.ecr.ecr-view [data-reveal]` view-timeline animation (`animation-timeline: view()`, `animation-range: entry var(--ecr-entry-start, 0%) entry var(--ecr-entry-end, 30%)`, `backwards` fill so base/hover styles apply after entry); scoped IO hidden/reveal rules to `:not(.ecr-view)`.
+- `client/src/pages/Home.jsx`: added `supportsViewTimeline()`; `ecr-view` class on home root when supported; reveal observer effect is now fallback-only (`!useViewTimeline`), guards duplicate scheduling, and includes a passive scroll/resize visibility safety net; progress-in-view effect uses IO plus scroll/resize checks; `revealDelay()` returns `--ecr-delay`, `--ecr-entry-start`, `--ecr-entry-end`.
+- Verification: isolated headless Chromium check confirmed scrubbed forward/reverse reveals; ESLint clean; `npm run build` passed.
+
+## 2026-12-26 - JS scroll driver + home theme/footer colors
+
+- `client/src/pages/Home.jsx`: removed `supportsViewTimeline()`/`viewTimeline`/`useViewTimeline` and the IntersectionObserver reveal effect; added `useLayoutEffect` scroll driver that reads document top via `offsetTop` chain, computes progress from viewport position (`baseStart = 0.96 * vh`, `baseEnd = 0.6 * vh`, delay offset `0.22px/ms`, minimum 96px travel near page bottom), eases with smoothstep, and writes `--ecr-p` to `[data-reveal]`; passive scroll/resize + rAF + MutationObserver + `document.fonts.ready` trigger updates; root class now `ecr-motion ecr-scroll`; `revealDelay()` returns only `--ecr-delay`. Progress-bar visibility effect unchanged.
+- `client/src/pages/Home.css`: added `--ecr-footer-bg/ink/mute/line` defaults and dark overrides; dark `.ecr` palette now maps to app `--ec-bg`/`--ec-surface`/`--ec-text`/`--ec-border`/`--ec-accent` tokens; `html.dark .ec-app-shell:has(.ecr)` uses `var(--ec-bg)`; replaced view-timeline/IO reveal block with `.ecr.ecr-scroll [data-reveal] { --ecr-p: 0; opacity: var(--ecr-p); translate: calc(...); scale: calc(...); }`; footer switched from hard-coded dark colors to theme variables; reduced-motion blocks now force opacity 1 and `translate`/`scale`/`transform` none.
+- Verification: isolated headless Chromium scroll-driver test showed partial/staggered progress, non-clipped behavior inside `overflow: hidden`, reverse scrolling, and full progress at page bottom; ESLint clean; `npm run build` passed.
