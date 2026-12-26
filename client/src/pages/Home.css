@@ -12,6 +12,10 @@
   --ecr-on: #ffffff;
   --ecr-grad: linear-gradient(100deg, #d97706, #e8622f 35%, #d0447f 65%, #8b3cf0);
   --ecr-focus: rgba(21, 87, 214, 0.35);
+  --ecr-footer-bg: var(--ec-surface-muted, #f0f4f8);
+  --ecr-footer-ink: var(--ec-text, #172033);
+  --ecr-footer-mute: var(--ec-text-secondary, #526078);
+  --ecr-footer-line: var(--ec-border, #e3e8f0);
 
   min-height: calc(100vh - 4.5rem);
   overflow-x: clip;
@@ -26,21 +30,27 @@
 }
 
 html.dark .ec-app-shell:has(.ecr) {
-  background: #111318;
+  background: var(--ec-bg, #0b1120);
 }
 
+/* Dark mode reuses the app-wide palette so the home page matches every other
+   route (#0b1120 page, #111a2b cards, #26344a borders). */
 html.dark .ecr {
-  --ecr-bg: #111318;
-  --ecr-card: #191c23;
-  --ecr-ink: #f0f1f4;
-  --ecr-mute: #a7adbb;
-  --ecr-line: #2b2f39;
-  --ecr-blue: #6ea2ff;
-  --ecr-blue-hover: #8abaff;
-  --ecr-soft: #1b2740;
-  --ecr-on: #0b1020;
+  --ecr-bg: var(--ec-bg, #0b1120);
+  --ecr-card: var(--ec-surface, #111a2b);
+  --ecr-ink: var(--ec-text, #edf2f8);
+  --ecr-mute: var(--ec-text-secondary, #b4c0d1);
+  --ecr-line: var(--ec-border, #26344a);
+  --ecr-blue: var(--ec-accent, #60a5fa);
+  --ecr-blue-hover: var(--ec-accent-hover, #93c5fd);
+  --ecr-soft: var(--ec-accent-soft, rgba(37, 99, 235, 0.16));
+  --ecr-on: var(--ec-accent-contrast, #081a31);
   --ecr-grad: linear-gradient(100deg, #ffb11f, #f7773d 35%, #e0649a 65%, #a96bff);
-  --ecr-focus: rgba(110, 162, 255, 0.42);
+  --ecr-focus: var(--ec-focus, rgba(96, 165, 250, 0.46));
+  --ecr-footer-bg: var(--ec-surface, #111a2b);
+  --ecr-footer-ink: var(--ec-text, #edf2f8);
+  --ecr-footer-mute: var(--ec-text-secondary, #b4c0d1);
+  --ecr-footer-line: var(--ec-border, #26344a);
 }
 
 .ecr *,
@@ -94,33 +104,16 @@ html.dark .ecr {
   animation-delay: 0.16s;
 }
 
-/* Scroll reveals.
-   Browsers with CSS scroll-driven animations (`ecr-view`) tie the reveal to
-   scroll position through a view() timeline, so it scrubs forward and backward
-   as you scroll. Other browsers use IntersectionObserver in Home.jsx, which
-   adds `.ecr-in` to play the same reveal once as elements enter the viewport. */
-.ecr.ecr-motion:not(.ecr-view) [data-reveal]:not(.ecr-in) {
-  opacity: 0;
-  transform: translate3d(
-      var(--ecr-reveal-x, 0px),
-      var(--ecr-reveal-y, 28px),
-      0
-    )
-    scale(var(--ecr-reveal-scale, 1));
-}
-
-.ecr.ecr-motion:not(.ecr-view) [data-reveal].ecr-in {
-  animation: ecr-reveal-in 0.72s cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
-  animation-delay: var(--ecr-delay, 0ms);
-}
-
-@supports (animation-timeline: view()) {
-  .ecr.ecr-view [data-reveal] {
-    animation: ecr-reveal-in linear backwards;
-    animation-timeline: view();
-    animation-range: entry var(--ecr-entry-start, 0%)
-      entry var(--ecr-entry-end, 30%);
-  }
+/* Scroll reveals. Home.jsx writes `--ecr-p` (0 -> 1) for each `[data-reveal]`
+   element from its position in the viewport, so reveals scrub with scroll in
+   every browser. `translate`/`scale` are used instead of `transform` so card
+   hover lifts keep working on top of the reveal. */
+.ecr.ecr-scroll [data-reveal] {
+  --ecr-p: 0;
+  opacity: var(--ecr-p);
+  translate: calc(var(--ecr-reveal-x, 0px) * (1 - var(--ecr-p)))
+    calc(var(--ecr-reveal-y, 32px) * (1 - var(--ecr-p)));
+  scale: calc(1 + (var(--ecr-reveal-scale, 1) - 1) * (1 - var(--ecr-p)));
 }
 
 .ecr-reveal-left {
@@ -136,22 +129,6 @@ html.dark .ecr {
 .ecr-reveal-scale {
   --ecr-reveal-y: 18px;
   --ecr-reveal-scale: 0.985;
-}
-
-@keyframes ecr-reveal-in {
-  from {
-    opacity: 0;
-    transform: translate3d(
-        var(--ecr-reveal-x, 0px),
-        var(--ecr-reveal-y, 28px),
-        0
-      )
-      scale(var(--ecr-reveal-scale, 1));
-  }
-  to {
-    opacity: 1;
-    transform: translate3d(0, 0, 0) scale(1);
-  }
 }
 
 @keyframes ecr-rise {
@@ -966,11 +943,13 @@ html.dark .ecr {
   color: var(--ecr-mute);
 }
 
-/* Footer (always dark, like the reference). */
+/* Footer follows the page theme: light surface in light mode, raised dark
+   surface in dark mode. */
 .ecr-footer {
   margin-top: 24px;
-  background: #101420;
-  color: #f0f1f4;
+  background: var(--ecr-footer-bg);
+  color: var(--ecr-footer-ink);
+  transition: background-color 180ms ease, color 180ms ease;
 }
 
 .ecr-footer-stripe {
@@ -1002,13 +981,13 @@ html.dark .ecr {
 }
 
 .ecr-footer-logo span {
-  color: #6ea2ff;
+  color: var(--ecr-blue);
 }
 
 .ecr-footer-brand p {
   max-width: 320px;
   margin: 16px 0 0;
-  color: #a7adbb;
+  color: var(--ecr-footer-mute);
   line-height: 1.7;
 }
 
@@ -1026,17 +1005,17 @@ html.dark .ecr {
 }
 
 .ecr-footer-col a {
-  color: #a7adbb;
+  color: var(--ecr-footer-mute);
   transition: color 150ms ease;
 }
 
 .ecr-footer-col a:hover {
-  color: #ffffff;
+  color: var(--ecr-footer-ink);
   opacity: 1;
 }
 
 .ecr-footer-col a:focus-visible {
-  outline-color: #6ea2ff;
+  outline-color: var(--ecr-blue);
 }
 
 .ecr-footer-wordmark {
@@ -1054,8 +1033,8 @@ html.dark .ecr {
   justify-content: space-between;
   gap: 12px;
   padding-top: 24px;
-  border-top: 1px solid #2b2f39;
-  color: #a7adbb;
+  border-top: 1px solid var(--ecr-footer-line);
+  color: var(--ecr-footer-mute);
   font-size: 14px;
 }
 
@@ -1181,7 +1160,6 @@ html.dark .ecr {
 @media (prefers-reduced-motion: reduce) {
   .ecr-rise,
   .ecr.ecr-motion [data-reveal],
-  .ecr.ecr-motion [data-reveal].ecr-in,
   .ecr-t,
   .ecr-dash,
   .ecr-rag-arrow-line,
@@ -1195,10 +1173,11 @@ html.dark .ecr {
     animation: none !important;
   }
 
-  .ecr.ecr-motion [data-reveal]:not(.ecr-in),
-  .ecr.ecr-motion [data-reveal].ecr-in {
+  .ecr.ecr-motion [data-reveal] {
     opacity: 1 !important;
     transform: none !important;
+    translate: none !important;
+    scale: none !important;
   }
 
   .ecr-card,
@@ -1210,7 +1189,6 @@ html.dark .ecr {
 
 html[data-reduce-motion="on"] .ecr-rise,
 html[data-reduce-motion="on"] .ecr.ecr-motion [data-reveal],
-html[data-reduce-motion="on"] .ecr.ecr-motion [data-reveal].ecr-in,
 html[data-reduce-motion="on"] .ecr-t,
 html[data-reduce-motion="on"] .ecr-dash,
 html[data-reduce-motion="on"] .ecr-rag-arrow-line,
@@ -1224,10 +1202,11 @@ html[data-reduce-motion="on"] .ecr-path-skeleton {
   animation: none !important;
 }
 
-html[data-reduce-motion="on"] .ecr.ecr-motion [data-reveal]:not(.ecr-in),
-html[data-reduce-motion="on"] .ecr.ecr-motion [data-reveal].ecr-in {
+html[data-reduce-motion="on"] .ecr.ecr-motion [data-reveal] {
   opacity: 1 !important;
   transform: none !important;
+  translate: none !important;
+  scale: none !important;
 }
 
 html[data-reduce-motion="on"] .ecr-card,

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { fetchTopicSummaries, fetchTracks } from "../utils/api";
 import fetchUserByid from "../utils/fetchUserById";
@@ -131,23 +131,9 @@ const FAQ_ITEMS = [
 
 function revealDelay(index, step = 70, max = 420) {
   const ms = Math.min(max, index * step);
-  // Delays drive the IntersectionObserver fallback; the entry offsets stagger
-  // the same elements when the browser scrubs the reveal with scroll position.
-  const start = Math.min(18, Math.round(ms / 28));
-  return {
-    "--ecr-delay": `${ms}ms`,
-    "--ecr-entry-start": `${start}%`,
-    "--ecr-entry-end": `${start + 30}%`,
-  };
-}
-
-function supportsViewTimeline() {
-  return (
-    typeof CSS !== "undefined" &&
-    typeof CSS.supports === "function" &&
-    CSS.supports("animation-timeline: view()") &&
-    CSS.supports("animation-range: entry 0% entry 30%")
-  );
+  // The scroll driver in Home.jsx converts this to extra scroll distance so
+  // grouped items reveal one after another as the visitor scrolls.
+  return { "--ecr-delay": `${ms}ms` };
 }
 
 function getTrackMeta(raw) {
@@ -202,7 +188,6 @@ const Home = () => {
     }
     return document.documentElement.getAttribute("data-reduce-motion") !== "on";
   });
-  const [viewTimeline] = useState(supportsViewTimeline);
   const [reduceMotion, setReduceMotion] = useState(() => {
     if (typeof window === "undefined" || typeof window.matchMedia !== "function") {
       return false;
@@ -215,11 +200,7 @@ const Home = () => {
   const storedUser = useMemo(getStoredUser, []);
   const uid = storedUser?._id || storedUser?.id;
   const loading = tracks === null;
-  const canReveal =
-    motionOn &&
-    !reduceMotion &&
-    (viewTimeline || typeof IntersectionObserver !== "undefined");
-  const useViewTimeline = canReveal && viewTimeline;
+  const canReveal = motionOn && !reduceMotion;
 
   useEffect(() => {
     let active = true;
@@ -292,116 +273,93 @@ const Home = () => {
     if (faqRef.current) faqRef.current.open = true;
   }, []);
 
-  // Reveal elements as they scroll into view. Browsers with CSS scroll-driven
-  // animations scrub the reveal with `animation-timeline: view()` instead, so
-  // this path only runs as the fallback for browsers without view timelines.
-  // A MutationObserver picks up path cards that appear after the tracks
-  // request or a search filter change, and a scroll/resize check acts as a
-  // safety net in case IntersectionObserver callbacks are delayed.
-  useEffect(() => {
+  // Drive every reveal directly from scroll position. Each element gets an
+  // `--ecr-p` progress value (0 before it enters the viewport, 1 once it has
+  // risen into the upper part of the screen), so the animation visibly scrubs
+  // in both directions and works regardless of browser view-timeline support
+  // or whether an ancestor clips its overflow. A MutationObserver picks up
+  // path cards added after the tracks request or a search filter change.
+  useLayoutEffect(() => {
     const root = rootRef.current;
-    if (
-      !root ||
-      !canReveal ||
-      useViewTimeline ||
-      typeof IntersectionObserver === "undefined"
-    ) {
-      return undefined;
-    }
+    if (!root || !canReveal) return undefined;
 
-    const frames = new Set();
-    const observed = new WeakSet();
-    const scheduled = new WeakSet();
-    const revealFrame = (node) => {
-      if (scheduled.has(node) || node.classList.contains("ecr-in")) return;
-      scheduled.add(node);
-      const id = requestAnimationFrame(() => {
-        frames.delete(id);
-        node.classList.add("ecr-in");
-      });
-      frames.add(id);
+    const lastProgress = new WeakMap();
+    let frame = 0;
+
+    // offsetTop ignores transforms, unlike getBoundingClientRect(). Using the
+    // un-transformed document position prevents the reveal's own translate
+    // from feeding back into the progress calculation.
+    const getDocumentTop = (node) => {
+      let top = 0;
+      let current = node;
+      while (current) {
+        top += current.offsetTop;
+        current = current.offsetParent;
+      }
+      return top;
     };
 
-    const inView = (node) => {
-      const rect = node.getBoundingClientRect();
+    const update = () => {
+      frame = 0;
       const viewportHeight =
         window.innerHeight || document.documentElement.clientHeight;
-      return rect.top < viewportHeight * 0.92 && rect.bottom > 0;
-    };
+      const scrollY = window.scrollY || window.pageYOffset || 0;
+      const maxScroll = Math.max(
+        0,
+        document.documentElement.scrollHeight - viewportHeight
+      );
+      // Reveal starts as the top edge enters the viewport and finishes around
+      // the upper-middle of the screen: roughly 36% of the viewport of scroll.
+      const baseStart = viewportHeight * 0.96;
+      const baseEnd = viewportHeight * 0.6;
 
-    const observer = new IntersectionObserver(
-      (entries, currentObserver) => {
-        entries.forEach((entry) => {
-          if (!entry.isIntersecting) return;
-          currentObserver.unobserve(entry.target);
-          revealFrame(entry.target);
-        });
-      },
-      { rootMargin: "0px 0px -8% 0px", threshold: 0.08 }
-    );
-
-    const watch = (node) => {
-      if (
-        !(node instanceof Element) ||
-        !node.matches("[data-reveal]") ||
-        node.classList.contains("ecr-in") ||
-        scheduled.has(node) ||
-        observed.has(node)
-      ) {
-        return;
-      }
-      observed.add(node);
-      if (inView(node)) {
-        revealFrame(node);
-      } else {
-        observer.observe(node);
-      }
-    };
-
-    const scan = (scope) => {
-      if (scope instanceof Element && scope.matches("[data-reveal]")) {
-        watch(scope);
-      }
-      if (scope.querySelectorAll) {
-        scope.querySelectorAll("[data-reveal]").forEach(watch);
-      }
-    };
-
-    scan(root);
-
-    let scrollFrame = 0;
-    const checkVisible = () => {
-      scrollFrame = 0;
-      root.querySelectorAll("[data-reveal]:not(.ecr-in)").forEach((node) => {
-        if (!scheduled.has(node) && inView(node)) revealFrame(node);
+      root.querySelectorAll("[data-reveal]").forEach((node) => {
+        const docTop = getDocumentTop(node);
+        const viewportTop = docTop - scrollY;
+        const minTop = docTop - maxScroll;
+        const delayMs =
+          parseFloat(node.style.getPropertyValue("--ecr-delay")) || 0;
+        const delayOffset = delayMs * 0.22;
+        // Elements near the bottom of the page may never reach the normal end
+        // line, so finish them by the time the page bottoms out, keeping at
+        // least 96px of scroll travel so they still animate visibly.
+        const endTop = Math.max(baseEnd - delayOffset, minTop);
+        const startTop = Math.max(baseStart - delayOffset, endTop + 96);
+        const raw = Math.min(
+          1,
+          Math.max(0, (startTop - viewportTop) / (startTop - endTop))
+        );
+        const eased = raw * raw * (3 - 2 * raw);
+        const progress = Math.round(eased * 1000) / 1000;
+        if (lastProgress.get(node) === progress) return;
+        lastProgress.set(node, progress);
+        node.style.setProperty("--ecr-p", String(progress));
       });
     };
-    const requestCheck = () => {
-      if (scrollFrame) return;
-      scrollFrame = requestAnimationFrame(checkVisible);
+
+    const requestUpdate = () => {
+      if (frame) return;
+      frame = requestAnimationFrame(update);
     };
 
-    window.addEventListener("scroll", requestCheck, { passive: true });
-    window.addEventListener("resize", requestCheck);
+    update();
+    window.addEventListener("scroll", requestUpdate, { passive: true });
+    window.addEventListener("resize", requestUpdate);
 
-    const mutationObserver = new MutationObserver((records) => {
-      records.forEach((record) => {
-        record.addedNodes.forEach((node) => {
-          if (node.nodeType === 1) scan(node);
-        });
-      });
-    });
+    const mutationObserver = new MutationObserver(requestUpdate);
     mutationObserver.observe(root, { childList: true, subtree: true });
 
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(requestUpdate).catch(() => {});
+    }
+
     return () => {
-      observer.disconnect();
       mutationObserver.disconnect();
-      frames.forEach((id) => cancelAnimationFrame(id));
-      if (scrollFrame) cancelAnimationFrame(scrollFrame);
-      window.removeEventListener("scroll", requestCheck);
-      window.removeEventListener("resize", requestCheck);
+      if (frame) cancelAnimationFrame(frame);
+      window.removeEventListener("scroll", requestUpdate);
+      window.removeEventListener("resize", requestUpdate);
     };
-  }, [canReveal, useViewTimeline]);
+  }, [canReveal]);
 
   // Start the progress-bar count-up only once the section is on screen.
   // IntersectionObserver plus a scroll/resize check keep this reliable.
@@ -606,9 +564,7 @@ const Home = () => {
   return (
     <div
       ref={rootRef}
-      className={`ecr${canReveal ? " ecr-motion" : ""}${
-        useViewTimeline ? " ecr-view" : ""
-      }`}
+      className={`ecr${canReveal ? " ecr-motion ecr-scroll" : ""}`}
     >
       <div className="ecr-shell">
         <section id="top" className="ecr-hero">
