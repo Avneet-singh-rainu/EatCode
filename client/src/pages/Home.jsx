@@ -304,6 +304,12 @@ const Home = () => {
       const viewportHeight =
         window.innerHeight || document.documentElement.clientHeight;
       const scrollY = window.scrollY || window.pageYOffset || 0;
+      // Let the hero's learning trail lag behind the document just slightly,
+      // creating a quiet depth cue while the visitor moves down the page.
+      root.style.setProperty(
+        "--ecr-hero-drift",
+        `${Math.min(scrollY * 0.12, 88).toFixed(1)}px`
+      );
       const maxScroll = Math.max(
         0,
         document.documentElement.scrollHeight - viewportHeight
@@ -568,6 +574,21 @@ const Home = () => {
     >
       <div className="ecr-shell">
         <section id="top" className="ecr-hero">
+          <svg
+            className="ecr-hero-trail"
+            viewBox="0 0 1400 720"
+            preserveAspectRatio="none"
+            aria-hidden="true"
+          >
+            <path
+              className="ecr-hero-trail-path"
+              d="M 32 612 C 220 502, 190 260, 420 300 S 690 560, 860 414 S 1110 206, 1370 112"
+            />
+            <circle className="ecr-hero-trail-node" cx="32" cy="612" r="7" />
+            <circle className="ecr-hero-trail-node" cx="420" cy="300" r="7" />
+            <circle className="ecr-hero-trail-node" cx="860" cy="414" r="7" />
+            <circle className="ecr-hero-trail-node" cx="1370" cy="112" r="7" />
+          </svg>
           <div className="ecr-hero-copy">
             <h1 className="ecr-rise">
               Think deeper.

@@ -60,7 +60,7 @@ html.dark .ecr {
 }
 
 .ecr-shell {
-  max-width: 1360px;
+  max-width: 1480px;
   margin: 0 auto;
   padding: 0 clamp(20px, 3.2vw, 44px);
 }
@@ -212,32 +212,98 @@ html.dark .ecr {
 
 /* Hero. */
 .ecr-hero {
-  display: flex;
-  flex-wrap: wrap;
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: minmax(0, 1.08fr) minmax(19rem, 0.92fr);
   align-items: center;
-  gap: clamp(40px, 5vw, 72px);
-  padding: 88px 0 72px;
+  gap: clamp(2rem, 4vw, 3rem);
+  min-height: max(42rem, calc(100vh - 4rem));
+  min-height: max(42rem, calc(100svh - 4rem));
+  padding: clamp(5rem, 9vh, 8rem) 0 clamp(4rem, 8vh, 7rem);
+}
+
+.ecr-hero::before {
+  position: absolute;
+  z-index: -1;
+  top: 0;
+  left: 50%;
+  width: 100vw;
+  height: 100%;
+  background:
+    radial-gradient(ellipse at 73% 44%, rgba(37, 99, 235, 0.11), transparent 38%),
+    radial-gradient(ellipse at 13% 68%, rgba(245, 158, 11, 0.07), transparent 31%),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.18), transparent 74%);
+  content: "";
+  pointer-events: none;
+  transform: translate3d(-50%, var(--ecr-hero-drift, 0px), 0);
+  will-change: transform;
+}
+
+html.dark .ecr-hero::before {
+  background:
+    radial-gradient(ellipse at 73% 44%, rgba(59, 130, 246, 0.13), transparent 38%),
+    radial-gradient(ellipse at 13% 68%, rgba(245, 158, 11, 0.05), transparent 31%),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.018), transparent 74%);
+}
+
+.ecr-hero-trail {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  color: var(--ecr-blue);
+  opacity: 0.19;
+  pointer-events: none;
+  transform: translate3d(0, var(--ecr-hero-drift, 0px), 0);
+  will-change: transform;
+}
+
+.ecr-hero-trail-path {
+  fill: none;
+  stroke: currentColor;
+  stroke-dasharray: 2 14;
+  stroke-linecap: round;
+  stroke-width: 2;
+}
+
+.ecr-motion .ecr-hero-trail-path {
+  animation: ecr-trail-flow 24s linear infinite;
+}
+
+.ecr-hero-trail-node {
+  fill: var(--ecr-bg);
+  stroke: currentColor;
+  stroke-width: 2;
+}
+
+.ecr-hero-copy,
+.ecr-rag {
+  position: relative;
+  z-index: 1;
 }
 
 .ecr-hero-copy {
-  flex: 1 1 440px;
   min-width: 0;
 }
 
 .ecr-hero h1 {
-  margin: 0 0 24px;
-  font-size: clamp(42px, 6.4vw, 68px);
+  max-width: 50rem;
+  margin: 1.35rem 0 0;
+  font-size: clamp(3.4rem, 6.3vw, 5.55rem);
   font-weight: 800;
-  line-height: 1.04;
-  letter-spacing: -0.035em;
+  line-height: 1.01;
+  letter-spacing: -0.065em;
 }
 
 .ecr-hero-lead {
-  max-width: 480px;
-  margin: 0 0 32px;
+  max-width: 38rem;
+  margin: 1.55rem 0 2rem;
   color: var(--ecr-mute);
-  font-size: 19px;
-  line-height: 1.6;
+  font-size: clamp(1.1rem, 1.45vw, 1.25rem);
+  line-height: 1.72;
 }
 
 .ecr-hero-actions {
@@ -246,10 +312,15 @@ html.dark .ecr {
   gap: 12px;
 }
 
+@keyframes ecr-trail-flow {
+  to {
+    stroke-dashoffset: -256;
+  }
+}
+
 /* RAG pipeline illustration. */
 .ecr-rag {
   position: relative;
-  flex: 1 1 440px;
   min-width: 0;
   overflow: hidden;
   padding: 24px;
@@ -1043,6 +1114,15 @@ html.dark .ecr {
 }
 
 /* Responsive refinements. */
+@media (max-width: 900px) {
+  .ecr-hero {
+    grid-template-columns: minmax(0, 1fr);
+    min-height: max(42rem, calc(100vh - 4rem));
+    min-height: max(42rem, calc(100svh - 4rem));
+    gap: 36px;
+  }
+}
+
 @media (max-width: 767px) {
   .ec-app-shell:has(.ecr) {
     padding-bottom: 0 !important;
@@ -1061,13 +1141,17 @@ html.dark .ecr {
   }
 
   .ecr-hero {
-    gap: 36px;
-    padding: 48px 0;
+    gap: 32px;
+    padding: 3rem 0;
+  }
+
+  .ecr-hero h1 {
+    font-size: clamp(3rem, 12vw, 4.5rem);
   }
 
   .ecr-hero-lead {
     margin-bottom: 26px;
-    font-size: 17px;
+    font-size: 1.1rem;
   }
 
   .ecr-rag {
@@ -1165,6 +1249,7 @@ html.dark .ecr {
   .ecr-rag-arrow-line,
   .ecr-rag-arrow-line-2,
   .ecr-rag-blob,
+  .ecr-hero-trail-path,
   .ecr-blink,
   .ecr-marquee,
   .ecr-rag-query,
@@ -1194,6 +1279,7 @@ html[data-reduce-motion="on"] .ecr-dash,
 html[data-reduce-motion="on"] .ecr-rag-arrow-line,
 html[data-reduce-motion="on"] .ecr-rag-arrow-line-2,
 html[data-reduce-motion="on"] .ecr-rag-blob,
+html[data-reduce-motion="on"] .ecr-hero-trail-path,
 html[data-reduce-motion="on"] .ecr-blink,
 html[data-reduce-motion="on"] .ecr-marquee,
 html[data-reduce-motion="on"] .ecr-rag-query,
