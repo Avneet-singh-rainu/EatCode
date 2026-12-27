@@ -966,3 +966,20 @@ eondb currently ~15 MB (15,327,232 bytes) per prior DB query; remaining Neon quo
 - `client/src/components/ArticleView.jsx`, `TrackDocs.jsx`, `CodeEditor.jsx` - `goToLogin` dispatches `logOut()`, passes `state.from`, and surfaces expired-session/save-failure toasts.
 - `client/src/pages/Login.jsx` - redirects back to `state.from` after login when present.
 - Verification: `npx vite build` passed; tokenizer and markdown-to-HTML checks passed; local client/API respond 200.
+
+## 2026-12-27 - Redesign About/Contact and reader hierarchy rail
+
+### Overall summary
+- Redesigned the About page to match the EatCode redesign reference: blue "About EatCode" eyebrow, "Practice DSA the way interviews test it." heading with gradient accent, lead copy, primary/secondary actions, three "How it works" cards with icon chips and arrow links, and a real-data stats strip (curated problems, tracks, in-browser Java editor).
+- Redesigned the Contact page: "Get in touch" hero, contact cards for email / phone / GitHub, reply-time note, and a "Send a message" form card that keeps the existing mailto workflow with inline email validation and a success state with a "Send another message" action.
+- Added a guide hierarchy (Track / Topic / Guide) to the reader. On desktop it sits above the sidebar card inside the same sticky left rail so the space above the sidebar is never empty while scrolling; when the sidebar is collapsed or on smaller screens the breadcrumb moves inline above the article.
+- About/Contact now get full-width route wrappers without the old `container p-4` padding.
+
+### Code summary
+- `client/src/pages/InfoPages.css` - new scoped styles for `.ec-info-page` (light warm-paper + app dark palette, gradient display text, cards, buttons, form fields, responsive + reduced motion).
+- `client/src/pages/About.jsx` - rewritten with icon cards, CTA links and live problem/track counts via `fetchTracks` / `fetchTopicSummaries` (fallback 131 / 10).
+- `client/src/pages/Contact.jsx` - rewritten with contact rows, inline-validated form, mailto submit and thank-you state.
+- `client/src/App.jsx` - `isInfoPage` route wrapper (`ec-info-route`) for `/about` and `/contact`.
+- `client/src/components/TrackDocs.jsx` - added `ec-rd-rail` wrapper (hierarchy + sidebar), `ec-rd-hierarchy` breadcrumb, inline breadcrumb for mobile/collapsed; imported `trackSlug`.
+- `client/src/components/TrackDocs.css` - sticky rail styling; sidebar card now flexes inside the rail; breadcrumb typography and mobile/collapsed display rules.
+- Verification: `npx vite build` passed (1069 modules); local client/API render 200; dev server hot-reloaded.
