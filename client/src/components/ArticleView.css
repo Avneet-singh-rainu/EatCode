@@ -1,0 +1,335 @@
+/* Reader article: editorial header, summary callout, meta chips and rail card. */
+.ec-article-reading-grid {
+  width: 100%;
+  max-width: 1040px;
+  margin-inline: auto;
+}
+
+.ec-article-reading-grid .ec-article-surface {
+  padding: 0.25rem 0 0;
+  background: transparent !important;
+  background-color: transparent !important;
+  box-shadow: none;
+}
+
+.ec-article-reading-grid .ec-article-header {
+  padding-bottom: 0;
+}
+
+.ec-article-reading-grid .ec-article-header::after {
+  display: none;
+}
+
+.ec-article-reading-grid .ec-article-title {
+  margin: 0;
+  color: var(--ec-text);
+  font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+  font-size: clamp(2.15rem, 3.9vw, 3.05rem);
+  font-weight: 820;
+  letter-spacing: -0.05em;
+  line-height: 1.05;
+  text-wrap: balance;
+}
+
+.ec-article-reading-grid .ec-article-title-accent {
+  display: inline;
+  background: linear-gradient(100deg, #f59e0b, #f97316 24%, #ec4899 62%, #8b5cf6);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+}
+
+/* Action row */
+.ec-article-reading-grid .ec-article-actions {
+  align-items: center;
+  gap: 0.55rem;
+  margin-top: 1.15rem;
+  padding: 0;
+  border: 0;
+}
+
+.ec-article-reading-grid .ec-article-actions-spacer {
+  flex: 1 1 auto;
+}
+
+.ec-article-reading-grid .ec-article-actions .ec-article-action-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-height: 2.5rem;
+  padding: 0.5rem 0.95rem;
+  border: 1px solid var(--ec-border);
+  border-radius: 0.7rem;
+  background: var(--ec-surface);
+  color: var(--ec-text-secondary);
+  font-size: 0.76rem;
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+  transition: border-color 150ms ease, background-color 150ms ease, color 150ms ease;
+}
+
+.ec-article-reading-grid .ec-article-actions .ec-article-action-btn > span:first-child {
+  font-size: 0.92rem;
+  line-height: 1;
+}
+
+.ec-article-reading-grid .ec-article-actions .ec-article-action-btn:hover {
+  border-color: var(--ec-border-strong, var(--ec-border));
+  background: var(--ec-surface-muted);
+  color: var(--ec-text);
+}
+
+.ec-article-reading-grid .ec-article-actions .ec-article-action-btn:focus-visible {
+  outline: 2px solid var(--ec-focus);
+  outline-offset: 2px;
+}
+
+.ec-article-reading-grid .ec-article-actions .ec-article-action-btn.is-save.is-on {
+  border-color: color-mix(in srgb, #d97706 45%, var(--ec-border));
+  background: color-mix(in srgb, #f59e0b 13%, var(--ec-surface));
+  color: #b45309;
+}
+
+html.dark .ec-article-reading-grid .ec-article-actions .ec-article-action-btn.is-save.is-on {
+  color: #fbbf24;
+}
+
+.ec-article-reading-grid .ec-article-actions .ec-article-action-btn.is-done.is-on {
+  border-color: color-mix(in srgb, var(--ec-accent) 50%, var(--ec-border));
+  background: var(--ec-accent-soft);
+  color: var(--ec-accent);
+}
+
+.ec-article-reading-grid .ec-article-actions .ec-article-icon-btn {
+  display: inline-grid;
+  width: 2.5rem;
+  height: 2.5rem;
+  min-width: 2.5rem;
+  min-height: 2.5rem;
+  place-items: center;
+  border: 1px solid var(--ec-border);
+  border-radius: 0.7rem;
+  background: var(--ec-surface);
+  color: var(--ec-text-muted);
+  font-size: 1rem;
+  line-height: 1;
+  cursor: pointer;
+  transition: border-color 150ms ease, background-color 150ms ease, color 150ms ease;
+}
+
+.ec-article-reading-grid .ec-article-actions .ec-article-icon-btn:hover {
+  border-color: var(--ec-border-strong, var(--ec-border));
+  background: var(--ec-surface-muted);
+  color: var(--ec-text);
+}
+
+.ec-article-reading-grid .ec-article-actions .ec-article-icon-btn:focus-visible {
+  outline: 2px solid var(--ec-focus);
+  outline-offset: 2px;
+}
+
+/* Meta chips */
+.ec-article-reading-grid .ec-article-tags {
+  color: var(--ec-text-secondary);
+}
+
+.ec-article-reading-grid .ec-article-tags .ec-article-meta-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.24rem 0.6rem;
+  border: 1px solid var(--ec-border);
+  border-radius: 999px;
+  background: var(--ec-surface);
+  color: var(--ec-text-secondary);
+  font-size: 0.66rem;
+  font-weight: 650;
+  letter-spacing: 0.01em;
+  line-height: 1.35;
+}
+
+.ec-article-reading-grid .ec-article-tags .ec-article-meta-chip + .ec-article-meta-chip::before {
+  content: none;
+}
+
+.ec-article-reading-grid .ec-article-tags .ec-article-meta-chip.is-primary {
+  border-color: transparent;
+  background: var(--ec-accent-soft);
+  color: var(--ec-accent);
+}
+
+/* "In one line" summary callout */
+.ec-article-reading-grid .ec-article-callout {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.7rem;
+  padding: 0.85rem 1rem;
+  border: 1px solid color-mix(in srgb, var(--ec-accent) 24%, var(--ec-border));
+  border-radius: 0.9rem;
+  background: var(--ec-accent-soft);
+}
+
+.ec-article-reading-grid .ec-article-callout-icon {
+  display: grid;
+  flex: none;
+  width: 1.25rem;
+  height: 1.25rem;
+  margin-top: 0.1rem;
+  place-items: center;
+  border-radius: 999px;
+  background: var(--ec-accent);
+  color: #fff;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 0.72rem;
+  font-style: italic;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.ec-article-reading-grid .ec-article-callout-body {
+  min-width: 0;
+}
+
+.ec-article-reading-grid .ec-article-callout-kicker {
+  display: block;
+  margin-bottom: 0.2rem;
+  color: var(--ec-accent);
+  font-size: 0.6rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.ec-article-reading-grid .ec-article-callout .ec-article-description {
+  max-width: 46rem;
+  margin: 0;
+  color: var(--ec-text);
+  font-size: 0.9rem;
+  line-height: 1.6;
+}
+
+/* Note hint stays quiet below the header */
+.ec-article-reading-grid .ec-article-note-hint {
+  margin-top: 1.25rem;
+  color: var(--ec-text-muted);
+  font-size: 0.7rem;
+}
+
+/* Article body blockquotes become blue "Key term" callouts */
+.ec-article-reading-grid .reader-surface .markdown-body blockquote {
+  margin: 1.35rem 0;
+  padding: 0.8rem 1.05rem;
+  border-left: 3px solid var(--ec-accent);
+  border-radius: 0 0.8rem 0.8rem 0;
+  background: var(--ec-accent-soft);
+  color: var(--ec-text-secondary);
+  font-style: normal;
+}
+
+.ec-article-reading-grid .reader-surface .markdown-body blockquote p {
+  margin-bottom: 0;
+}
+
+.ec-article-reading-grid .reader-surface .markdown-body blockquote p + p {
+  margin-top: 0.5rem;
+}
+
+.ec-article-reading-grid .reader-surface .markdown-body blockquote strong:first-child {
+  color: var(--ec-text);
+}
+
+/* Right rail */
+.ec-article-reading-grid .ec-article-toc-rail {
+  padding-top: 0.25rem;
+}
+
+.ec-article-reading-grid .ec-article-toc-rail .ec-article-toc-title {
+  font-size: 0.63rem;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.ec-article-reading-grid .ec-article-toc-rail .ec-article-toc-list {
+  padding-left: 0.85rem;
+}
+
+.ec-article-reading-grid .ec-article-toc-rail .ec-toc-item::before {
+  left: -0.85rem;
+  width: 2px;
+}
+
+.ec-article-reading-grid .ec-article-toc-rail .ec-toc-link {
+  padding: 0.32rem 0;
+  font-size: 0.76rem;
+  line-height: 1.45;
+}
+
+.ec-article-reading-grid .ec-article-rail-card {
+  display: grid;
+  gap: 0.55rem;
+  margin-top: 1.25rem;
+  padding: 0.8rem 0.9rem;
+  border: 1px solid var(--ec-border);
+  border-radius: 0.8rem;
+  background: var(--ec-surface);
+}
+
+.ec-article-reading-grid .ec-article-rail-card > div {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.6rem;
+}
+
+.ec-article-reading-grid .ec-article-rail-card span {
+  color: var(--ec-text-muted);
+  font-size: 0.65rem;
+  font-weight: 600;
+}
+
+.ec-article-reading-grid .ec-article-rail-card strong {
+  color: var(--ec-text);
+  font-size: 0.74rem;
+  font-weight: 780;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Reading mark and resume pill follow the blue/neutral accent */
+.ec-article-reading-grid .ec-resume-button {
+  border-color: color-mix(in srgb, var(--ec-accent) 35%, var(--ec-border));
+  background: var(--ec-surface);
+  color: var(--ec-accent);
+}
+
+/* Links under the article */
+.ec-article-reading-grid .ec-article-surface a.text-emerald-700,
+.ec-article-reading-grid .ec-article-surface button.text-emerald-700 {
+  color: var(--ec-accent);
+}
+
+html.dark .ec-article-reading-grid .ec-article-surface a.text-emerald-700,
+html.dark .ec-article-reading-grid .ec-article-surface button.text-emerald-700 {
+  color: var(--ec-accent-hover, var(--ec-accent));
+}
+
+@media (max-width: 640px) {
+  .ec-article-reading-grid .ec-article-title {
+    font-size: clamp(1.95rem, 8.5vw, 2.4rem);
+  }
+  .ec-article-reading-grid .ec-article-actions .ec-article-action-btn {
+    padding-inline: 0.8rem;
+  }
+  .ec-article-reading-grid .ec-article-callout {
+    padding: 0.75rem 0.85rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ec-article-reading-grid .ec-article-action-btn,
+  .ec-article-reading-grid .ec-article-icon-btn {
+    transition: none;
+  }
+}

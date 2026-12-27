@@ -85,7 +85,7 @@ const Profile = () => {
           </div>
           <div className="ec-profile-hero-actions">
             <div className="ec-profile-next-step">
-              <span className="ec-profile-next-step-icon" aria-hidden="true">↗</span>
+              <span className="ec-profile-next-step-icon" aria-hidden="true">✧</span>
               <span><strong>Keep your momentum</strong><small>Choose one small challenge to work on next.</small></span>
             </div>
             <Link to="/topics" className="ec-profile-primary-action">Continue learning <span aria-hidden="true">→</span></Link>

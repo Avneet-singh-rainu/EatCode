@@ -8,6 +8,7 @@ import { API_BASE } from "../utils/apiBase";
 import { toast } from "../utils/toast";
 import { fetchTopicById } from "../utils/api";
 import { ArticlePageSkeleton } from "./LoadingSkeletons";
+import "./TrackDocs.css";
 
 function getStoredUser() {
   try {
@@ -43,7 +44,7 @@ const readProgressFor = (id) => {
 // Docs layout for article tracks: organised, collapsible topic sidebar + article.
 // groups: [{ name, items: [{...article}] }]
 const clampWidth = (width) =>
-  Math.min(460, Math.max(340, Math.min(width, window.innerWidth * 0.42)));
+  Math.min(440, Math.max(260, Math.min(width, window.innerWidth * 0.42)));
 
 const SHORTCUTS = [
   ["J / K", "Next / previous guide"],
@@ -93,9 +94,9 @@ const TrackDocs = ({ groups = [], initialId = null, trackTitle = "", topicCount 
   const [sidebarWidth, setSidebarWidth] = useState(() => {
     try {
       const saved = Number(localStorage.getItem("eatcode-docs-sidebar-width"));
-      return clampWidth(Number.isFinite(saved) && saved > 0 ? Math.max(saved, 340) : 340);
+      return clampWidth(Number.isFinite(saved) && saved > 0 ? Math.max(saved, 260) : 280);
     } catch {
-      return clampWidth(320);
+      return clampWidth(280);
     }
   });
   // Desktop users can fold the sidebar away; the choice is remembered.
@@ -454,33 +455,41 @@ const TrackDocs = ({ groups = [], initialId = null, trackTitle = "", topicCount 
       : null;
 
   const sidebar = (
-    <div className="flex h-full min-h-0 flex-col pt-[4rem] text-[0.8125rem] lg:pt-0">
-      <div className="shrink-0 px-4 pb-3 pt-2">
-        <div className="mb-3 flex items-center justify-between">
+    <div className="ec-rd-sidebar-inner flex h-full min-h-0 flex-col pt-[4rem] text-[0.8125rem] lg:pt-0">
+      <div className="ec-rd-sidebar-head shrink-0 px-4 pb-3 pt-3">
+        <div className="mb-4 flex items-center justify-between">
           <Link to="/topics" className="ec-reader-back-link"><span aria-hidden="true">←</span> All tracks</Link>
           <div className="flex items-center gap-1">
-            <button type="button" aria-label="Keyboard shortcuts" title="Keyboard shortcuts (?)" onClick={() => setShowHelp(true)} className="flex h-7 w-7 items-center justify-center rounded-lg text-xs text-slate-400 transition hover:bg-slate-100 hover:text-slate-700 dark:text-slate-500 dark:hover:bg-slate-800 dark:hover:text-slate-200">?</button>
-            <button type="button" aria-label="Close topics" onClick={() => setMobileOpen(false)} className="flex h-7 w-7 items-center justify-center rounded-lg text-xs text-slate-400 transition hover:bg-slate-100 hover:text-slate-700 dark:text-slate-500 dark:hover:bg-slate-800 dark:hover:text-slate-200 lg:hidden">✕</button>
-            <button type="button" aria-label="Collapse topics sidebar" title="Collapse sidebar" onClick={() => setCollapsed(true)} className="hidden h-7 w-7 items-center justify-center rounded-lg text-xs text-slate-400 transition hover:bg-slate-100 hover:text-slate-700 dark:text-slate-500 dark:hover:bg-slate-800 dark:hover:text-slate-200 lg:flex">«</button>
+            <button type="button" aria-label="Keyboard shortcuts" title="Keyboard shortcuts (?)" onClick={() => setShowHelp(true)} className="ec-rd-icon-btn flex h-7 w-7 items-center justify-center rounded-lg text-xs transition">?</button>
+            <button type="button" aria-label="Close topics" onClick={() => setMobileOpen(false)} className="ec-rd-icon-btn flex h-7 w-7 items-center justify-center rounded-lg text-xs transition lg:hidden">✕</button>
+            <button type="button" aria-label="Collapse topics sidebar" title="Collapse sidebar" onClick={() => setCollapsed(true)} className="ec-rd-icon-btn hidden h-7 w-7 items-center justify-center rounded-lg text-xs transition lg:flex">«</button>
           </div>
         </div>
-        <div className="flex items-center gap-2">
-          <span className="ec-reader-track-icon"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className="h-4 w-4"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21.5z"/><path d="M4 5.5v16M8 7h8M8 11h8"/></svg></span>
-          <div className="min-w-0 flex-1"><h2 className="truncate text-[0.82rem] font-bold capitalize tracking-tight text-slate-900 dark:text-slate-100" title={trackTitle}>{trackTitle}</h2><p className="mt-0.5 text-[0.6875rem] text-slate-500 dark:text-slate-400">{topicCount} topics · {guideCount} guides</p></div>
+        <div className="ec-rd-track">
+          <span className="ec-rd-track-kicker">TRACK</span>
+          <h2 className="ec-rd-track-title" title={trackTitle}>{trackTitle}</h2>
+          <p className="ec-rd-track-meta">{topicCount} topics · {guideCount} guides</p>
+        </div>
+        <div className="ec-rd-progress">
+          <div className="ec-rd-progress-row">
+            <span>Your progress</span>
+            <strong className="tabular-nums">{doneCount}/{all.length}</strong>
+          </div>
+          <div className="ec-rd-progress-track" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={donePercent} aria-label="Track progress">
+            <div className="ec-rd-progress-fill" style={{ width: `${donePercent}%` }} />
+          </div>
         </div>
       </div>
-      <div className="shrink-0 px-5 pb-4">
+      <div className="ec-rd-sidebar-search shrink-0 px-4 pb-3">
         <div className="relative">
-          <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-          <input ref={searchRef} type="search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search topics and guides..." className="w-full rounded-xl border-0 bg-slate-100/80 py-2.5 pl-9 pr-3 text-[0.75rem] text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/50 dark:bg-slate-800/70 dark:text-slate-100 dark:placeholder:text-slate-500"/>
+          <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          <input ref={searchRef} type="search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search topics and guides..." className="w-full rounded-xl border py-2.5 pl-9 pr-3 text-[0.75rem] focus:outline-none focus:ring-2" />
         </div>
-        <div className="mt-4 flex items-center justify-between text-[0.6875rem]"><span className="font-medium text-slate-500 dark:text-slate-400">YOUR PROGRESS</span><span className="tabular-nums font-semibold text-slate-700 dark:text-slate-300">{doneCount}/{all.length}</span></div>
-        <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800"><div className="h-full rounded-full bg-emerald-500 transition-[width] duration-300" style={{ width: `${donePercent}%` }}/></div>
       </div>
-      <div className="mx-5 h-px shrink-0 bg-slate-100 dark:bg-slate-800"/>
+      <div className="ec-rd-divider mx-4 h-px shrink-0" />
       <nav
         ref={navRef}
-        className="ec-reader-sidebar-scroll min-h-0 flex-1 overflow-y-auto overscroll-contain px-2 pb-8 pt-3"
+        className="ec-reader-sidebar-scroll min-h-0 flex-1 overflow-y-auto overscroll-contain px-3 pb-8 pt-3"
         aria-label="Guide topics"
       >
         {visibleGroups.length === 0 ? (
@@ -488,37 +497,33 @@ const TrackDocs = ({ groups = [], initialId = null, trackTitle = "", topicCount 
             No guides match “{query}”.
           </p>
         ) : (
-          visibleGroups.map((group) => {
+          visibleGroups.map((group, groupIndex) => {
             const expanded =
               Boolean(query) ||
               group.name === selected.group ||
               openGroups.has(group.name);
+            const groupActive = group.name === selected.group;
             return (
-              <section key={group.name} className="mb-1.5">
+              <section key={group.name} className="ec-rd-group mb-0.5">
                 <button
                   type="button"
                   onClick={() => toggleGroup(group.name)}
                   aria-expanded={expanded}
-                  className="flex w-full min-w-0 items-center justify-between gap-2 rounded-lg px-2 py-2 text-left text-[0.75rem] font-semibold tracking-normal text-slate-700 transition hover:bg-slate-50 dark:text-slate-200 dark:hover:bg-slate-800/60"
+                  className={`ec-rd-group-btn flex w-full min-w-0 items-center justify-between gap-2 rounded-lg px-2 py-2 text-left text-[0.78rem] transition ${groupActive ? "is-active" : ""}`}
                 >
-                  <span className="flex min-w-0 items-center gap-1.5">
-                    <span
-                      aria-hidden="true"
-                      className={`inline-block shrink-0 text-[0.625rem] leading-none text-slate-400 transition-transform duration-200 dark:text-slate-500 ${
-                        expanded ? "rotate-90" : ""
-                      }`}
-                    >
-                      ▸
+                  <span className="flex min-w-0 items-center gap-2">
+                    <span aria-hidden="true" className="ec-rd-group-index shrink-0 text-[0.7rem] tabular-nums">
+                      {groupIndex + 1}
                     </span>
                     <span className="min-w-0 flex-1 whitespace-normal break-words [overflow-wrap:anywhere]">{group.name}</span>
                   </span>
-                  <span className="shrink-0 rounded-full bg-slate-100 px-1.5 py-0.5 text-[0.6875rem] font-medium tabular-nums text-slate-500 dark:bg-slate-800 dark:text-slate-400">
+                  <span className="ec-rd-group-count shrink-0 text-[0.7rem] tabular-nums">
                     {group.items.length}
                   </span>
                 </button>
 
                 {expanded && (
-                  <div className="ml-3 mt-0.5 space-y-0.5 pl-2">
+                  <div className="ec-rd-items ml-3 mt-0.5 space-y-0.5 pb-1 pl-2">
                     {group.items.map((item, index) => {
                       const id = item._id || item.id;
                       const active = (selected._id || selected.id) === id;
@@ -528,36 +533,22 @@ const TrackDocs = ({ groups = [], initialId = null, trackTitle = "", topicCount 
                       const hasProgress =
                         progress && progress.percent > 0 && progress.percent <= 100;
                       const revealOnHover =
-                        "transition-opacity duration-150 lg:opacity-0 lg:group-hover:opacity-100 lg:group-focus-within:opacity-100";
+                        "ec-rd-row-action transition-opacity duration-150 lg:opacity-0 lg:group-hover:opacity-100 lg:group-focus-within:opacity-100";
                       return (
                         <div
                           key={id}
                           data-guide-id={id}
                           data-active={active ? "true" : undefined}
-                          className={`group relative flex min-w-0 items-start rounded-lg transition-colors ${
-                            active
-                              ? "bg-[#dceafa] dark:bg-[#26364a]"
-                              : "bg-transparent hover:bg-[#e9edf3] dark:bg-transparent dark:hover:bg-[#2a2d34]"
-                          }`}
+                          className={`ec-rd-item group relative flex min-w-0 items-start rounded-lg transition-colors ${active ? "is-active" : ""}`}
                         >
-                          {active && (
-                            <span
-                              aria-hidden="true"
-                              className="absolute inset-y-1.5 left-0 w-[3px] rounded-full bg-[#247fe0]"
-                            />
-                          )}
                           <button
                             type="button"
                             onClick={() => choose(id)}
                             aria-current={active ? "page" : undefined}
-                            className={`flex min-w-0 flex-1 items-start gap-1.5 rounded-lg px-2 py-2 text-left text-[0.75rem] leading-snug ${
-                              active
-                                ? "font-medium text-[#252629] dark:text-[#e6e6e6]"
-                                : "font-normal text-slate-700 dark:text-slate-200"
-                            }`}
+                            className="ec-rd-item-btn flex min-w-0 flex-1 items-start gap-1.5 rounded-lg px-2 py-2 text-left text-[0.75rem] leading-snug"
                           >
                             {group.items.length > 1 && (
-                              <span className={`min-w-4 shrink-0 text-right text-[0.6875rem] font-medium tabular-nums text-slate-500 dark:text-slate-400 ${revealOnHover}`}>
+                              <span className={`ec-rd-item-index min-w-4 shrink-0 text-right text-[0.6875rem] font-medium tabular-nums ${revealOnHover}`}>
                                 {index + 1}.
                               </span>
                             )}
@@ -566,7 +557,7 @@ const TrackDocs = ({ groups = [], initialId = null, trackTitle = "", topicCount 
                             </span>
                           </button>
                           {hasProgress && (
-                            <span className={`ml-1 shrink-0 self-center rounded-full bg-slate-200 px-1.5 py-0.5 text-[0.625rem] font-semibold tabular-nums text-slate-700 dark:bg-slate-700 dark:text-slate-200 ${revealOnHover}`}>
+                            <span className={`ec-rd-progress-badge ml-1 shrink-0 self-center rounded-full px-1.5 py-0.5 text-[0.625rem] font-semibold tabular-nums ${revealOnHover}`}>
                               {Math.round(progress.percent)}%
                             </span>
                           )}
@@ -578,10 +569,8 @@ const TrackDocs = ({ groups = [], initialId = null, trackTitle = "", topicCount 
                               done ? "Mark as not done" : "Mark as done"
                             }
                             aria-pressed={done}
-                            className={`shrink-0 self-center rounded-md p-1.5 text-[0.875rem] leading-none transition ${
-                              done
-                                ? "text-slate-600 hover:text-[#247fe0] dark:text-slate-300 dark:hover:text-[#62b5ff]"
-                                : "text-slate-400 hover:text-[#247fe0] dark:text-slate-500 dark:hover:text-[#62b5ff]"
+                            className={`ec-rd-item-action shrink-0 self-center rounded-md p-1.5 text-[0.875rem] leading-none transition ${
+                              done ? "is-done" : ""
                             } ${revealOnHover}`}
                           >
                             {done ? "✓" : "○"}
@@ -592,10 +581,8 @@ const TrackDocs = ({ groups = [], initialId = null, trackTitle = "", topicCount 
                             title={saved ? "Remove bookmark" : "Bookmark this guide"}
                             aria-label={saved ? "Remove bookmark" : "Bookmark this guide"}
                             aria-pressed={saved}
-                            className={`mr-1 shrink-0 self-center rounded-md p-1.5 text-[0.9375rem] leading-none transition ${
-                              saved
-                                ? "text-amber-500 hover:text-amber-600"
-                                : "text-slate-300 hover:text-amber-500 dark:text-slate-600 dark:hover:text-amber-400"
+                            className={`ec-rd-item-action mr-1 shrink-0 self-center rounded-md p-1.5 text-[0.9375rem] leading-none transition ${
+                              saved ? "is-saved" : ""
                             } ${revealOnHover}`}
                           >
                             {saved ? "★" : "☆"}
@@ -653,7 +640,7 @@ const TrackDocs = ({ groups = [], initialId = null, trackTitle = "", topicCount 
           onPointerDown={startResize}
           className="group absolute right-1 top-0 hidden h-full w-1 cursor-col-resize touch-none lg:block"
         >
-          <span className="absolute right-1 top-1/2 h-12 w-1 -translate-y-1/2 rounded-full bg-slate-300/60 transition-colors group-hover:bg-emerald-500 dark:bg-slate-600/60 dark:group-hover:bg-emerald-500" />
+          <span className="ec-rd-resize-handle absolute right-1 top-1/2 h-12 w-1 -translate-y-1/2 rounded-full transition-colors" />
         </div>
       </aside>
 
@@ -679,6 +666,8 @@ const TrackDocs = ({ groups = [], initialId = null, trackTitle = "", topicCount 
           <ArticleView
             key={selectedKey}
             data={selectedArticle}
+            lessonIndex={selectedIndex + 1}
+            lessonTotal={all.length}
             bookmarked={isBookmarked(selected._id || selected.id)}
             onToggleBookmark={toggleArticleBookmark}
           />
@@ -703,7 +692,7 @@ const TrackDocs = ({ groups = [], initialId = null, trackTitle = "", topicCount 
         )}
         {all.length > 1 && (
           <nav
-            className="mt-3 flex items-center gap-2"
+            className="ec-reader-pager"
             aria-label="Guide navigation"
           >
             <button
@@ -713,15 +702,13 @@ const TrackDocs = ({ groups = [], initialId = null, trackTitle = "", topicCount 
               }
               disabled={!prevItem}
               title={prevItem?.title}
-              className="flex min-w-0 flex-1 items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-2 text-left text-sm text-slate-700 transition hover:border-slate-300 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:border-slate-600 dark:hover:bg-slate-800"
+              className="ec-reader-pager-card is-prev"
             >
-              <span aria-hidden="true">←</span>
-              <span className="truncate">
-                {prevItem ? prevItem.title : "Previous"}
-              </span>
+              <span className="ec-reader-pager-label"><span aria-hidden="true">←</span> Previous</span>
+              <span className="ec-reader-pager-title">{prevItem ? prevItem.title : "Previous guide"}</span>
             </button>
-            <span className="shrink-0 text-xs tabular-nums text-slate-500 dark:text-slate-400">
-              {Math.max(1, selectedIndex + 1)} / {all.length}
+            <span className="sr-only">
+              Lesson {Math.max(1, selectedIndex + 1)} of {all.length}
             </span>
             <button
               type="button"
@@ -730,12 +717,10 @@ const TrackDocs = ({ groups = [], initialId = null, trackTitle = "", topicCount 
               }
               disabled={!nextItem}
               title={nextItem?.title}
-              className="flex min-w-0 flex-1 items-center justify-end gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-2 text-right text-sm text-slate-700 transition hover:border-slate-300 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:border-slate-600 dark:hover:bg-slate-800"
+              className="ec-reader-pager-card is-next"
             >
-              <span className="truncate">
-                {nextItem ? nextItem.title : "Next"}
-              </span>
-              <span aria-hidden="true">→</span>
+              <span className="ec-reader-pager-label">Next <span aria-hidden="true">→</span></span>
+              <span className="ec-reader-pager-title">{nextItem ? nextItem.title : "Next guide"}</span>
             </button>
           </nav>
         )}

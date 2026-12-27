@@ -14,6 +14,7 @@ import api from "../utils/authApi";
 import fetchUserByid from "../utils/fetchUserById";
 import { API_BASE } from "../utils/apiBase";
 import InlineArticleEditor from "./InlineArticleEditor";
+import "./ArticleView.css";
 
 const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
 
@@ -37,7 +38,13 @@ function getStoredUser() {
 // Body comes from `content` (markdown); diagrams from `exampleImages`.
 // Place an image mid-article with ![](image:N) — unreferenced images
 // are appended as figures at the end.
-const ArticleView = ({ data: initialData, bookmarked, onToggleBookmark }) => {
+const ArticleView = ({
+  data: initialData,
+  bookmarked,
+  onToggleBookmark,
+  lessonIndex = 0,
+  lessonTotal = 0,
+}) => {
   const navigate = useNavigate();
   // Keep a local copy so an inline admin edit re-renders the article in place
   // without waiting for (or redirecting through) the admin page.
@@ -126,6 +133,25 @@ const ArticleView = ({ data: initialData, bookmarked, onToggleBookmark }) => {
       ),
     [tocState, key]
   );
+
+  // Reading time comes from the article body itself so it stays accurate when
+  // authors edit a guide. ~200 words per minute, rounded up to whole minutes.
+  const readingMinutes = useMemo(() => {
+    const text = String(data?.content || "")
+      .replace(/<[^>]+>/g, " ")
+      .replace(/[#>*_`~[\]()!|-]/g, " ");
+    const words = text.trim() ? text.trim().split(/\s+/).length : 0;
+    return Math.max(1, Math.ceil(words / 200));
+  }, [data?.content]);
+
+  // Editorial titles like "Short-term vs long-term memory" carry a gradient on
+  // the contrast half; every other title stays plain.
+  const titleParts = useMemo(() => {
+    const title = String(data?.title || "");
+    const match = /^(.+?\bvs\.?)\s+(.+)$/i.exec(title);
+    if (!match) return { lead: title, accent: "" };
+    return { lead: match[1], accent: match[2] };
+  }, [data?.title]);
 
   // Highlight the section currently being read in the right-hand TOC rail.
   // Headings are normal page flow, so their viewport position works for both
@@ -624,70 +650,81 @@ const ArticleView = ({ data: initialData, bookmarked, onToggleBookmark }) => {
         >
       <header className="ec-article-header mb-8">
         <h1 className="ec-article-title break-words text-3xl font-bold sm:text-4xl">
-          {data.title}
-        </h1>
-        {(data.tags || []).length > 0 && (
-          <div className="ec-article-tags mt-3 flex flex-wrap gap-x-2 gap-y-1 text-xs">
-            {(data.tags || []).map((tag) => (
-              <span key={tag}>{tag}</span>
-            ))}
-          </div>
-        )}
-        {data.desc && (
-          <p className="ec-article-description mt-4 max-w-[46rem] text-base leading-relaxed sm:text-lg">
-            {data.desc}
-          </p>
-        )}
-        <div className="ec-article-actions mt-6 flex flex-wrap items-center gap-1 border-y py-2">
-          {isAdmin && (
-            <button
-              type="button"
-              onClick={() => setIsEditingArticle(true)}
-              title="Edit this article in place"
-              aria-label="Edit this article"
-              className="rounded-full p-2 text-xl leading-none text-emerald-600 transition hover:bg-emerald-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 dark:text-emerald-400 dark:hover:bg-emerald-950/40"
-            >
-              <span aria-hidden="true">✎</span>
-            </button>
+          {titleParts.lead}
+          {titleParts.accent && (
+            <>
+              {" "}
+              <span className="ec-article-title-accent">{titleParts.accent}</span>
+            </>
           )}
-          <button
-            type="button"
-            onClick={toggleDone}
-            title={isDone ? "Mark as not done" : "Mark as done"}
-            aria-label={isDone ? "Mark as not done" : "Mark as done"}
-            aria-pressed={isDone}
-            className={`rounded-full p-2 text-xl leading-none transition focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 ${
-              isDone
-                ? "text-emerald-600 hover:bg-emerald-50 dark:text-emerald-400 dark:hover:bg-emerald-950/40"
-                : "text-slate-300 hover:bg-slate-100 hover:text-emerald-600 dark:text-slate-600 dark:hover:bg-slate-800 dark:hover:text-emerald-400"
-            }`}
-          >
-            <span aria-hidden="true">{isDone ? "✓" : "○"}</span>
-          </button>
+        </h1>
+        <div className="ec-article-actions mt-5 flex flex-wrap items-center gap-2">
           <button
             type="button"
             onClick={toggleBookmark}
             title={isSaved ? "Remove bookmark" : "Bookmark this article"}
             aria-label={isSaved ? "Remove bookmark" : "Bookmark this article"}
             aria-pressed={isSaved}
-            className={`rounded-full p-2 text-xl leading-none transition focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 ${
-              isSaved
-                ? "text-amber-500 hover:bg-amber-50 dark:hover:bg-amber-950/40"
-                : "text-slate-300 hover:bg-slate-100 hover:text-amber-500 dark:text-slate-600 dark:hover:bg-slate-800 dark:hover:text-amber-400"
-            }`}
+            className={`ec-article-action-btn is-save ${isSaved ? "is-on" : ""}`}
           >
             <span aria-hidden="true">{isSaved ? "★" : "☆"}</span>
+            <span>{isSaved ? "Saved" : "Save"}</span>
           </button>
+          <button
+            type="button"
+            onClick={toggleDone}
+            title={isDone ? "Mark as not done" : "Mark as done"}
+            aria-label={isDone ? "Mark as not done" : "Mark as done"}
+            aria-pressed={isDone}
+            className={`ec-article-action-btn is-done ${isDone ? "is-on" : ""}`}
+          >
+            <span aria-hidden="true">{isDone ? "✓" : "○"}</span>
+            <span>{isDone ? "Completed" : "Mark complete"}</span>
+          </button>
+          <span className="ec-article-actions-spacer" aria-hidden="true" />
+          {isAdmin && (
+            <button
+              type="button"
+              onClick={() => setIsEditingArticle(true)}
+              title="Edit this article in place"
+              aria-label="Edit this article"
+              className="ec-article-icon-btn is-edit"
+            >
+              <span aria-hidden="true">✎</span>
+            </button>
+          )}
           <button
             type="button"
             onClick={toggleZen}
             title="Zen mode (Z)"
             aria-label="Toggle zen mode"
-            className="rounded-full p-2 text-xl leading-none text-slate-400 transition hover:bg-slate-100 hover:text-slate-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 dark:text-slate-500 dark:hover:bg-slate-800 dark:hover:text-slate-200"
+            className="ec-article-icon-btn"
           >
             <span aria-hidden="true">⤢</span>
           </button>
         </div>
+        <div className="ec-article-tags mt-4 flex flex-wrap gap-2 text-xs">
+          <span className="ec-article-meta-chip is-primary">
+            {readingMinutes} min read
+          </span>
+          {lessonTotal > 1 && lessonIndex > 0 && (
+            <span className="ec-article-meta-chip">
+              Lesson {lessonIndex} of {lessonTotal}
+            </span>
+          )}
+          {(data.tags || []).map((tag) => (
+            <span key={tag} className="ec-article-meta-chip">{tag}</span>
+          ))}
+        </div>
+        {data.desc && (
+          <div className="ec-article-callout is-summary mt-6">
+            <span className="ec-article-callout-icon" aria-hidden="true">i</span>
+            <div className="ec-article-callout-body">
+              <span className="ec-article-callout-kicker">In one line</span>
+              <p className="ec-article-description">{data.desc}</p>
+            </div>
+          </div>
+        )}
       </header>
 
       {data.content && (
@@ -902,6 +939,18 @@ const ArticleView = ({ data: initialData, bookmarked, onToggleBookmark }) => {
               })}
             </ol>
           </nav>
+          <div className="ec-article-rail-card">
+            <div>
+              <span>Reading time</span>
+              <strong>{readingMinutes} min</strong>
+            </div>
+            {lessonTotal > 1 && lessonIndex > 0 && (
+              <div>
+                <span>Lesson</span>
+                <strong>{lessonIndex} of {lessonTotal}</strong>
+              </div>
+            )}
+          </div>
         </aside>
       )}
     </div>
