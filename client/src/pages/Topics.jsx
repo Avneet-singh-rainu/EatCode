@@ -46,7 +46,31 @@ function trackMark(name) {
   return initials || "EC";
 }
 
-function trackKind(track) {
+const TRACK_CATEGORIES = {
+  dsa: "Problem solving",
+  "data structures": "Problem solving",
+  "agentic ai": "AI",
+  ai: "AI",
+  solid: "Architecture",
+  azure: "Cloud & DevOps",
+  devops: "Cloud & DevOps",
+  oauth2: "Security",
+  security: "Security",
+  "sql server": "Database",
+  sql: "Database",
+  database: "Database",
+  java: "Languages",
+  python: "Languages",
+  javascript: "Languages",
+  "c++": "Languages",
+  "system design": "Architecture",
+};
+
+const PAGE_SIZE = 4;
+
+function trackCategory(track) {
+  const key = (track.name || "").trim().toLowerCase();
+  if (TRACK_CATEGORIES[key]) return TRACK_CATEGORIES[key];
   if (track.problems > 0 && track.articles > 0) return "Guides + practice";
   if (track.articles > 0) return "Guides";
   return "Problem solving";
@@ -60,6 +84,7 @@ const Topics = () => {
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState("all");
   const [sort, setSort] = useState("default");
+  const [page, setPage] = useState(1);
   const searchRef = useRef(null);
   const stored = getStoredUser();
   const uid = stored?._id || stored?.id;
@@ -101,6 +126,7 @@ const Topics = () => {
       }
       if (event.key === "Escape" && document.activeElement === searchRef.current) {
         setQuery("");
+        setPage(1);
         searchRef.current?.blur();
       }
     };
@@ -152,6 +178,25 @@ const Topics = () => {
   const totalArticles = trackCards.reduce((sum, track) => sum + track.articles, 0);
   const inProgress = trackCards.filter((track) => track.progress > 0 && track.progress < 100).length;
 
+  const totalPages = Math.max(1, Math.ceil(filteredTracks.length / PAGE_SIZE));
+  const safePage = Math.min(page, totalPages);
+  const pageStart = filteredTracks.length ? (safePage - 1) * PAGE_SIZE : 0;
+  const pagedTracks = filteredTracks.slice(pageStart, pageStart + PAGE_SIZE);
+  const pageEnd = Math.min(pageStart + PAGE_SIZE, filteredTracks.length);
+
+  const changeFilter = (next) => {
+    setFilter(next);
+    setPage(1);
+  };
+  const changeSort = (next) => {
+    setSort(next);
+    setPage(1);
+  };
+  const changeQuery = (next) => {
+    setQuery(next);
+    setPage(1);
+  };
+
   return (
     <main className="ec-explore-page ec-topics-page min-h-screen">
       <div className="ec-topics-container">
@@ -195,7 +240,7 @@ const Topics = () => {
               ref={searchRef}
               type="search"
               value={query}
-              onChange={(event) => setQuery(event.target.value)}
+              onChange={(event) => changeQuery(event.target.value)}
               placeholder="Search by topic, e.g. Azure"
               aria-label="Search learning paths"
             />
@@ -213,7 +258,7 @@ const Topics = () => {
             </div>
             <label className="ec-explore-sort">
               <span>Sort</span>
-              <select value={sort} onChange={(event) => setSort(event.target.value)} aria-label="Sort learning paths">
+              <select value={sort} onChange={(event) => changeSort(event.target.value)} aria-label="Sort learning paths">
                 <option value="default">Recommended</option>
                 <option value="name">Name: A–Z</option>
                 <option value="problems">Most problems</option>
@@ -226,24 +271,23 @@ const Topics = () => {
           <div className="ec-explore-toolbar">
             <div className="ec-explore-filters" role="group" aria-label="Filter learning paths">
               {[{ key: "all", label: "All" }, { key: "practice", label: "Problem solving" }, { key: "guides", label: "Guides" }, ...(uid ? [{ key: "progress", label: "In progress" }] : [])].map((item) => (
-                <button key={item.key} type="button" className={filter === item.key ? "active" : ""} aria-pressed={filter === item.key} onClick={() => setFilter(item.key)}>{item.label}</button>
+                <button key={item.key} type="button" className={filter === item.key ? "active" : ""} aria-pressed={filter === item.key} onClick={() => changeFilter(item.key)}>{item.label}</button>
               ))}
             </div>
-            <span className="ec-explore-result-count">{loading ? <span className="ec-inline-count-skeleton" aria-label="Loading path count" /> : "Showing " + filteredTracks.length + " of " + trackCards.length + (trackCards.length === 1 ? " path" : " paths")}</span>
           </div>
 
           {loading ? (
-            <div className="ec-explore-list ec-explore-list-skeleton" role="status" aria-busy="true" aria-label="Loading learning paths">
-              {Array.from({ length: 4 }).map((_, index) => (
-                <div className="ec-explore-skeleton-row" key={index}>
-                  <span className="ec-explore-skeleton-mark" />
-                  <span className="ec-explore-skeleton-main">
-                    <i />
-                    <i />
+            <div className="ec-explore-grid ec-explore-grid-skeleton" role="status" aria-busy="true" aria-label="Loading learning paths">
+              {Array.from({ length: 6 }).map((_, index) => (
+                <div className="ec-explore-skeleton-card" key={index}>
+                  <span className="ec-explore-skeleton-top">
+                    <i className="ec-explore-skeleton-mark" />
+                    <i className="ec-explore-skeleton-tag" />
                   </span>
-                  <span className="ec-explore-skeleton-metrics">
-                    <i /><i /><i />
-                  </span>
+                  <i className="ec-explore-skeleton-title" />
+                  <i className="ec-explore-skeleton-line" />
+                  <i className="ec-explore-skeleton-line is-short" />
+                  <i className="ec-explore-skeleton-cta" />
                 </div>
               ))}
             </div>
@@ -252,42 +296,70 @@ const Topics = () => {
               <span aria-hidden="true">⌕</span>
               <h3>No learning paths found</h3>
               <p>Try another search or switch to a different filter.</p>
-              <button type="button" onClick={() => { setQuery(""); setFilter("all"); }}>Clear filters</button>
+              <button type="button" onClick={() => { changeQuery(""); changeFilter("all"); }}>Clear filters</button>
             </div>
           ) : (
-            <div className="ec-explore-list" role="list">
-              {filteredTracks.map((track) => (
-                <Link key={track.slug || track.name} to={"/topics/" + track.slug} className="ec-explore-row" role="listitem">
-                  <span className="ec-explore-row-mark" aria-hidden="true">{trackMark(track.name)}</span>
-                  <span className="ec-explore-row-main">
-                    <span className="ec-explore-row-title">
-                      <strong>{track.name}</strong>
-                      <em className="ec-explore-row-kind">{trackKind(track)}</em>
-                    </span>
-                    <span>{track.problems > 0 && track.articles > 0 ? "Concepts, guides and hands-on problem solving" : track.articles > 0 ? "Structured guides and explanations" : "Build problem-solving skills through practice"}</span>
-                  </span>
-                  <span className="ec-explore-row-metrics">
-                    <span><strong>{track.topics}</strong> topics</span>
-                    <span><strong>{track.problems}</strong> problems</span>
-                    {track.articles > 0 && <span><strong>{track.articles}</strong> guides</span>}
-                  </span>
-                  {(track.easy + track.medium + track.hard) > 0 && (
-                    <span className="ec-explore-row-difficulty" aria-label={track.easy + " easy, " + track.medium + " medium, " + track.hard + " hard"}>
-                      <i className="easy">{track.easy}E</i><i className="medium">{track.medium}M</i><i className="hard">{track.hard}H</i>
-                    </span>
-                  )}
-                  {uid && track.problems > 0 ? (
-                    <span className="ec-explore-row-progress" aria-label={track.progress + "% completed"}>
-                      <span><i style={{ width: track.progress + "%" }} /></span>
-                      <strong>{track.progress}%</strong>
-                    </span>
-                  ) : (
-                    <span className="ec-explore-row-progress is-placeholder" aria-hidden="true" />
-                  )}
-                  <span className="ec-explore-row-cta">View track <span aria-hidden="true">→</span></span>
-                </Link>
-              ))}
-            </div>
+            <>
+              <div className="ec-explore-grid" role="list">
+                {pagedTracks.map((track) => (
+                  <Link key={track.slug || track.name} to={"/topics/" + track.slug} className="ec-explore-card" role="listitem">
+                    <div className="ec-explore-card-top">
+                      <span className="ec-explore-card-mark" aria-hidden="true">{trackMark(track.name)}</span>
+                      <span className="ec-explore-card-tag">{trackCategory(track)}</span>
+                    </div>
+                    <h3>{track.name}</h3>
+                    <p className="ec-explore-card-desc">{track.problems > 0 && track.articles > 0 ? "Concepts, guides and hands-on problem solving" : track.articles > 0 ? "Structured guides and explanations" : "Build problem-solving skills through practice"}</p>
+                    <div className="ec-explore-card-metrics">
+                      <span><strong>{track.topics}</strong> topics</span>
+                      <span><strong>{track.problems}</strong> problems</span>
+                      <span><strong>{track.articles}</strong> guides</span>
+                    </div>
+                    {(track.easy + track.medium + track.hard) > 0 && (
+                      <div className="ec-explore-card-progress">
+                        <span className="ec-explore-row-difficulty" aria-label={track.easy + " easy, " + track.medium + " medium, " + track.hard + " hard"}>
+                          <i className="easy">{track.easy}E</i><i className="medium">{track.medium}M</i><i className="hard">{track.hard}H</i>
+                        </span>
+                        {uid && track.problems > 0 && (
+                          <>
+                            <span className="ec-explore-card-bar" aria-hidden="true"><i style={{ width: track.progress + "%" }} /></span>
+                            <strong className="ec-explore-card-pct" aria-label={track.progress + "% completed"}>{track.progress}%</strong>
+                          </>
+                        )}
+                      </div>
+                    )}
+                    <span className="ec-explore-card-cta">View track <span aria-hidden="true">→</span></span>
+                  </Link>
+                ))}
+              </div>
+
+              <div className="ec-explore-pagination">
+                <span className="ec-explore-result-count">
+                  Showing {filteredTracks.length ? pageStart + 1 : 0}–{pageEnd} of {filteredTracks.length} {filteredTracks.length === 1 ? "path" : "paths"}
+                </span>
+                {totalPages > 1 && (
+                  <nav className="ec-explore-pages" aria-label="Learning paths pagination">
+                    <button type="button" disabled={safePage === 1} onClick={() => setPage((current) => Math.max(1, Math.min(current, totalPages) - 1))}>
+                      <span aria-hidden="true">‹</span> Prev
+                    </button>
+                    {Array.from({ length: totalPages }, (_, index) => index + 1).map((number) => (
+                      <button
+                        key={number}
+                        type="button"
+                        className={number === safePage ? "active" : ""}
+                        aria-current={number === safePage ? "page" : undefined}
+                        aria-label={"Page " + number}
+                        onClick={() => setPage(number)}
+                      >
+                        {number}
+                      </button>
+                    ))}
+                    <button type="button" disabled={safePage === totalPages} onClick={() => setPage((current) => Math.min(totalPages, Math.min(current, totalPages) + 1))}>
+                      Next <span aria-hidden="true">›</span>
+                    </button>
+                  </nav>
+                )}
+              </div>
+            </>
           )}
         </section>
       </div>

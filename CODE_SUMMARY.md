@@ -1119,3 +1119,9 @@ PR #26 (`feat/resizable-inline-edit`) carries these changes: https://github.com/
 - `client/src/components/ArticleView.jsx`, `client/src/components/ArticleView.css`: gradient-accent editorial title, Save/Mark complete buttons + zen/edit icons, read-time/lesson/tag chips, "In one line" summary callout, keys-from-description, blue key-term blockquotes, TOC rail card with reading time/lesson; lesson props added from TrackDocs.
 - `client/src/components/DashBoard.jsx`, `client/src/pages/Profile.css`, `client/src/pages/Profile.jsx`: gradient avatar, tinted momentum panel, blue-outlined Up next card with solid full-width Solve now button, neutral/accent streak pill, semantic difficulty text/mastery fills/pill tags, 6-month (182-day) activity calendar with right-side total and bottom summary.
 - Verification: `npx vite build` passed; ESLint on touched files shows only pre-existing repo-wide issues (unused React imports, prop-types, hook warnings). Local-only branch `feat/explore-reader-profile-redesign`; no push/deploy.
+
+## 2026-12-27 - Explore card grid with pagination
+
+- `client/src/pages/Topics.jsx`: added track category mapping, 4-per-page pagination state/slicing, PDF-style track cards (mark, category pill, title, desc, metrics, difficulty pills, progress bar, CTA), pagination footer, card skeletons; search/filter/sort reset page.
+- `client/src/pages/Explore.css`: replaced list-row styles with responsive 3/2/1-column card grid, progress row, pagination, skeleton cards and dark-mode bright-blue active states.
+- Verification: `npx vite build` passed.
