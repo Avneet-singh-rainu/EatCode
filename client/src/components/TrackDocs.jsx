@@ -9,6 +9,7 @@ import api from "../utils/authApi";
 import { API_BASE } from "../utils/apiBase";
 import { toast } from "../utils/toast";
 import { fetchTopicById } from "../utils/api";
+import { trackSlug } from "../utils/slug";
 import { ArticlePageSkeleton } from "./LoadingSkeletons";
 import "./TrackDocs.css";
 
@@ -477,6 +478,28 @@ const TrackDocs = ({ groups = [], initialId = null, trackTitle = "", topicCount 
       ? all[selectedIndex + 1]
       : null;
 
+  // Track / topic / guide hierarchy. On desktop it sits above the sidebar
+  // card inside the same sticky rail, so the space above the sidebar stays
+  // occupied while the article scrolls.
+  const displayTrack =
+    groups[0]?.items?.[0]?.track || trackTitle || "Learning track";
+  const hierarchy = (
+    <nav className="ec-rd-hierarchy" aria-label="Guide hierarchy">
+      <Link
+        to={`/topics/${trackSlug(trackTitle || displayTrack)}`}
+        className="ec-rd-hierarchy-track"
+      >
+        {displayTrack}
+      </Link>
+      <span className="ec-rd-hierarchy-sep" aria-hidden="true">/</span>
+      <span className="ec-rd-hierarchy-group">{selected.group}</span>
+      <span className="ec-rd-hierarchy-sep" aria-hidden="true">/</span>
+      <span className="ec-rd-hierarchy-current" aria-current="page">
+        {selected.title}
+      </span>
+    </nav>
+  );
+
   const sidebar = (
     <div className="ec-rd-sidebar-inner flex h-full min-h-0 flex-col pt-[4rem] text-[0.8125rem] lg:pt-0">
       <div className="ec-rd-sidebar-head shrink-0 px-4 pb-3 pt-3">
@@ -648,30 +671,34 @@ const TrackDocs = ({ groups = [], initialId = null, trackTitle = "", topicCount 
         />
       )}
 
-      <aside
-        data-docs-sidebar
-        className={`ec-reader-sidebar fixed inset-y-0 left-0 z-50 w-[min(88vw,360px)] overflow-y-auto overscroll-contain transform bg-white shadow-xl transition-transform duration-200 dark:bg-slate-900 lg:sticky lg:top-16 lg:z-auto lg:h-[calc(100vh-4rem)] lg:max-h-[calc(100vh-4rem)] lg:flex-col lg:w-[var(--sidebar-w)] lg:translate-x-0 lg:overflow-hidden lg:rounded-2xl lg:shadow-none ${
-          collapsed ? "lg:hidden" : "lg:flex"
-        } ${mobileOpen ? "translate-x-0" : "-translate-x-full"}`}
-      >
-        {sidebar}
-        <div
-          role="separator"
-          aria-orientation="vertical"
-          aria-label="Drag to resize topics sidebar"
-          title="Drag to resize"
-          onPointerDown={startResize}
-          className="group absolute right-1 top-0 hidden h-full w-1 cursor-col-resize touch-none lg:block"
+      <div className={`ec-rd-rail ${collapsed ? "is-collapsed" : ""}`}>
+        {hierarchy}
+        <aside
+          data-docs-sidebar
+          className={`ec-reader-sidebar fixed inset-y-0 left-0 z-50 w-[min(88vw,360px)] overflow-y-auto overscroll-contain transform bg-white shadow-xl transition-transform duration-200 dark:bg-slate-900 lg:relative lg:z-auto lg:flex-col lg:w-[var(--sidebar-w)] lg:translate-x-0 lg:overflow-hidden lg:rounded-2xl lg:shadow-none ${
+            collapsed ? "lg:hidden" : "lg:flex"
+          } ${mobileOpen ? "translate-x-0" : "-translate-x-full"}`}
         >
-          <span className="ec-rd-resize-handle absolute right-1 top-1/2 h-12 w-1 -translate-y-1/2 rounded-full transition-colors" />
-        </div>
-      </aside>
+          {sidebar}
+          <div
+            role="separator"
+            aria-orientation="vertical"
+            aria-label="Drag to resize topics sidebar"
+            title="Drag to resize"
+            onPointerDown={startResize}
+            className="group absolute right-1 top-0 hidden h-full w-1 cursor-col-resize touch-none lg:block"
+          >
+            <span className="ec-rd-resize-handle absolute right-1 top-1/2 h-12 w-1 -translate-y-1/2 rounded-full transition-colors" />
+          </div>
+        </aside>
+      </div>
 
       <div
         data-docs-main
         className="ec-reader-main min-w-0"
         style={{ "--reader-sidebar-width": collapsed ? "0px" : `${sidebarWidth}px` }}
       >
+        <div className="ec-rd-inline-hierarchy">{hierarchy}</div>
         {collapsed && (
           <button
             type="button"

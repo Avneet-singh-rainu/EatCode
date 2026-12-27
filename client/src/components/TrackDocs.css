@@ -425,3 +425,99 @@ html.dark .ec-track-page .ec-rd-item-action.is-saved {
     transition: none;
   }
 }
+
+/* Guide hierarchy + sticky sidebar rail: the breadcrumb fills the space above
+   the sidebar card and sticks with it while the article scrolls. */
+.ec-track-page .ec-rd-rail {
+  min-width: 0;
+}
+
+.ec-track-page .ec-rd-hierarchy {
+  display: none;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.1rem 0.4rem;
+  margin: 0;
+  color: var(--ec-text-muted);
+  font-size: 0.7rem;
+  font-weight: 550;
+  line-height: 1.45;
+}
+
+.ec-track-page .ec-rd-hierarchy-track {
+  color: var(--ec-accent);
+  font-weight: 750;
+  text-decoration: none;
+}
+
+.ec-track-page .ec-rd-hierarchy-track:hover {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.ec-track-page .ec-rd-hierarchy-sep {
+  color: var(--ec-text-muted);
+  opacity: 0.6;
+}
+
+.ec-track-page .ec-rd-hierarchy-group {
+  color: var(--ec-text-secondary);
+  font-weight: 650;
+}
+
+.ec-track-page .ec-rd-hierarchy-current {
+  color: var(--ec-text);
+  font-weight: 650;
+}
+
+.ec-track-page .ec-rd-inline-hierarchy {
+  display: block;
+  margin-bottom: 0.65rem;
+  padding-inline: 0.15rem;
+}
+
+.ec-track-page .ec-rd-inline-hierarchy .ec-rd-hierarchy {
+  display: flex;
+}
+
+@media (min-width: 1024px) {
+  .ec-track-page .ec-rd-rail {
+    position: sticky;
+    top: 4.5rem;
+    align-self: start;
+    display: flex;
+    flex-direction: column;
+    gap: 0.55rem;
+    width: var(--sidebar-w);
+    height: calc(100vh - 5.25rem);
+    max-height: calc(100vh - 5.25rem);
+  }
+
+  .ec-track-page .ec-rd-rail.is-collapsed {
+    display: none;
+  }
+
+  .ec-track-page .ec-rd-rail > .ec-rd-hierarchy {
+    display: flex;
+    flex: none;
+    padding: 0.1rem 0.2rem 0;
+  }
+
+  .ec-track-page .ec-rd-rail .ec-reader-sidebar {
+    position: relative !important;
+    top: auto !important;
+    flex: 1 1 0;
+    width: 100% !important;
+    min-height: 0;
+    height: auto !important;
+    max-height: none !important;
+  }
+
+  .ec-track-page .ec-rd-inline-hierarchy {
+    display: none;
+  }
+
+  .ec-track-page .ec-reader-layout.is-sidebar-collapsed .ec-rd-inline-hierarchy {
+    display: block;
+  }
+}
