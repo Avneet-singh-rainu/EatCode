@@ -1134,3 +1134,13 @@ PR #26 (`feat/resizable-inline-edit`) carries these changes: https://github.com/
 - `client/src/components/ArticleView.jsx`, `TrackDocs.jsx`, `CodeEditor.jsx`: stale 401/missing-user paths dispatch `logOut()` and navigate to `/login` with `state.from`; toast feedback for expired sessions and failed updates.
 - `client/src/pages/Login.jsx`: honors safe `state.from` redirect after login.
 - Verification: `npx vite build` passed.
+
+## 2026-12-27 - About/Contact redesign + reader hierarchy rail
+
+- `client/src/pages/InfoPages.css`: new shared scoped stylesheet for About and Contact pages.
+- `client/src/pages/About.jsx`: reference layout (hero, how-it-works cards, stats) with live counts from `fetchTracks`/`fetchTopicSummaries`.
+- `client/src/pages/Contact.jsx`: reference layout (hero, contact cards, reply note, message form, success state) with mailto submit + inline validation.
+- `client/src/App.jsx`: `/about` and `/contact` wrapped in `ec-info-route` instead of padded container.
+- `client/src/components/TrackDocs.jsx`: sticky `ec-rd-rail` containing the `ec-rd-hierarchy` breadcrumb above the sidebar; inline breadcrumb fallback for collapsed sidebar and <1024px.
+- `client/src/components/TrackDocs.css`: rail sticky/top/height, sidebar flex sizing inside rail, hierarchy styles.
+- Verification: `npx vite build` passed.

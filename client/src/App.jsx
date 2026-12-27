@@ -29,6 +29,7 @@ const App = () => {
   const location = useLocation();
   const isAuthPage = location.pathname === "/login" || location.pathname === "/signup";
   const isHomePage = location.pathname === "/";
+  const isInfoPage = location.pathname === "/about" || location.pathname === "/contact";
   const staticSeo = {
     "/": {
       title: "Learn Data Structures, Algorithms and Coding",
@@ -85,7 +86,9 @@ const App = () => {
             ? "ec-auth-route min-w-0 flex-1"
             : isHomePage
               ? "ec-home-route min-w-0 flex-1"
-              : "container min-w-full flex-1 p-4"
+              : isInfoPage
+                ? "ec-info-route min-w-0 flex-1"
+                : "container min-w-full flex-1 p-4"
         }
       >
         <Suspense fallback={<ArticlePageSkeleton />}>
