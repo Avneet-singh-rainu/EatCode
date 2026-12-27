@@ -940,3 +940,14 @@ eondb currently ~15 MB (15,327,232 bytes) per prior DB query; remaining Neon quo
 - `client/src/pages/Profile.css` - gradient avatar, momentum panel, dark primary CTA, Up next outline/solid button, streak pill, activity body/total/summary, difficulty pills/mastery fills, responsive updates.
 - `client/src/pages/Profile.jsx` - momentum star glyph.
 - `SUMMARY.md`, `CODE_SUMMARY.md` - change log.
+
+## 2026-12-27 - Explore switched to PDF card grid with pagination
+
+### Overall summary
+- Replaced the Explore catalogue list with the PDF pages 9-10 card grid: 3-column responsive track cards (4 per page) showing soft-blue icon mark, category pill (Problem solving / AI / Architecture / Cloud & DevOps / Security / Database), title, description, topic/problem/guide counts, semantic difficulty pills, progress bar + percent for signed-in users, and "View track ->" CTA.
+- Added pagination footer ("Showing 1-4 of 7 paths", Prev / numbered pages / Next) with page resets on search, filter and sort changes; existing search, `/` shortcut, filters, sort, loading and empty states are preserved. Skeleton now mirrors card cards. Light/dark styles match PDF (bright blue active pills/buttons in dark mode).
+
+### Code summary
+- `client/src/pages/Topics.jsx` - category mapping, page state/slicing helpers, card grid markup, pagination controls, card skeleton.
+- `client/src/pages/Explore.css` - card grid/card/progress/pagination styles, dark accent states, responsive breakpoints, reduced motion.
+- Verification: `npx vite build` passed; local Vite dev server on http://localhost:5173 hot-reloaded the changes.
