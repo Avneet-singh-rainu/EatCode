@@ -983,3 +983,13 @@ eondb currently ~15 MB (15,327,232 bytes) per prior DB query; remaining Neon quo
 - `client/src/components/TrackDocs.jsx` - added `ec-rd-rail` wrapper (hierarchy + sidebar), `ec-rd-hierarchy` breadcrumb, inline breadcrumb for mobile/collapsed; imported `trackSlug`.
 - `client/src/components/TrackDocs.css` - sticky rail styling; sidebar card now flexes inside the rail; breadcrumb typography and mobile/collapsed display rules.
 - Verification: `npx vite build` passed (1069 modules); local client/API render 200; dev server hot-reloaded.
+
+## 2026-12-27 - Keep reader hierarchy on one line within sidebar width
+
+### Overall summary
+- Fixed the reader hierarchy wrapping onto two lines above the sidebar. In the desktop rail it now stays on a single line constrained to the sidebar width; track, topic and guide labels ellipsize cleanly and reveal more text as the sidebar is resized wider. Full labels are available on hover via `title` tooltips. Mobile/collapsed inline breadcrumb still wraps freely.
+
+### Code summary
+- `client/src/components/TrackDocs.jsx` - added `title` attributes on the topic and guide hierarchy segments.
+- `client/src/components/TrackDocs.css` - desktop rail hierarchy is nowrap with `text-overflow: ellipsis`, max-width caps per segment and flex sizing so the current guide takes the remaining width.
+- Verification: `npx vite build` passed.

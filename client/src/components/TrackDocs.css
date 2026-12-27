@@ -500,7 +500,39 @@ html.dark .ec-track-page .ec-rd-item-action.is-saved {
   .ec-track-page .ec-rd-rail > .ec-rd-hierarchy {
     display: flex;
     flex: none;
+    flex-wrap: nowrap;
+    overflow: hidden;
     padding: 0.1rem 0.2rem 0;
+    white-space: nowrap;
+  }
+
+  /* Keep the hierarchy on one line inside the sidebar width: longer track,
+     topic or guide names ellipsize and reveal more as the sidebar is widened. */
+  .ec-track-page .ec-rd-rail > .ec-rd-hierarchy .ec-rd-hierarchy-track,
+  .ec-track-page .ec-rd-rail > .ec-rd-hierarchy .ec-rd-hierarchy-group,
+  .ec-track-page .ec-rd-rail > .ec-rd-hierarchy .ec-rd-hierarchy-current {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .ec-track-page .ec-rd-rail > .ec-rd-hierarchy .ec-rd-hierarchy-track {
+    flex: 0 1 auto;
+    max-width: 40%;
+  }
+
+  .ec-track-page .ec-rd-rail > .ec-rd-hierarchy .ec-rd-hierarchy-sep {
+    flex: 0 0 auto;
+  }
+
+  .ec-track-page .ec-rd-rail > .ec-rd-hierarchy .ec-rd-hierarchy-group {
+    flex: 0 1 auto;
+    max-width: 38%;
+  }
+
+  .ec-track-page .ec-rd-rail > .ec-rd-hierarchy .ec-rd-hierarchy-current {
+    flex: 1 1 0;
+    min-width: 0;
   }
 
   .ec-track-page .ec-rd-rail .ec-reader-sidebar {

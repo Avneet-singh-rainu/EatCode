@@ -492,9 +492,15 @@ const TrackDocs = ({ groups = [], initialId = null, trackTitle = "", topicCount 
         {displayTrack}
       </Link>
       <span className="ec-rd-hierarchy-sep" aria-hidden="true">/</span>
-      <span className="ec-rd-hierarchy-group">{selected.group}</span>
+      <span className="ec-rd-hierarchy-group" title={selected.group}>
+        {selected.group}
+      </span>
       <span className="ec-rd-hierarchy-sep" aria-hidden="true">/</span>
-      <span className="ec-rd-hierarchy-current" aria-current="page">
+      <span
+        className="ec-rd-hierarchy-current"
+        aria-current="page"
+        title={selected.title}
+      >
         {selected.title}
       </span>
     </nav>
