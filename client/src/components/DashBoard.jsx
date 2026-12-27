@@ -21,10 +21,10 @@ function dayKey(d) {
   return `${dt.getFullYear()}-${dt.getMonth()}-${dt.getDate()}`;
 }
 
-function difficultyColor(d) {
-  if (d === "Easy") return "text-emerald-600 dark:text-emerald-400";
-  if (d === "Medium") return "text-amber-600 dark:text-amber-400";
-  return "text-rose-600 dark:text-rose-400";
+function difficultyKey(d) {
+  if (d === "Easy") return "easy";
+  if (d === "Medium") return "medium";
+  return "hard";
 }
 
 function greeting() {
@@ -153,15 +153,16 @@ const UserDashboard = () => {
       const key = dayKey(item.completedAt);
       counts.set(key, (counts.get(key) || 0) + 1);
     });
-    return Array.from({ length: 365 }, (_, index) => {
-      const date = new Date(currentDate.getFullYear(), currentDate.getMonth(), currentDate.getDate() - 364 + index);
+    // The dashboard calendar shows the last six months (26 weeks ending today).
+    return Array.from({ length: 182 }, (_, index) => {
+      const date = new Date(currentDate.getFullYear(), currentDate.getMonth(), currentDate.getDate() - 181 + index);
       return { date, count: counts.get(dayKey(date)) || 0 };
     });
   }, [completed, currentDate]);
   const thisMonth = activityDays
     .filter(({ date }) => date.getFullYear() === currentDate.getFullYear() && date.getMonth() === currentDate.getMonth())
     .reduce((sum, { count }) => sum + count, 0);
-  const yearTotal = activityDays.reduce((sum, { count }) => sum + count, 0);
+  const rangeTotal = activityDays.reduce((sum, { count }) => sum + count, 0);
   const activeDays = activityDays.filter(({ count }) => count > 0).length;
   const bestDayCount = activityDays.reduce((best, { count }) => Math.max(best, count), 0);
   const bestDay = bestDayCount ? activityDays.find(({ count }) => count === bestDayCount)?.date : null;
@@ -223,13 +224,7 @@ const UserDashboard = () => {
               : `${solved} of ${total} problems solved — keep going.`}
           </p>
         </div>
-        <div
-          className={`px-4 py-2 rounded-full text-sm font-semibold ${
-            streak > 0
-              ? "bg-emerald-100 text-emerald-700 dark:bg-emerald-900 dark:text-emerald-300"
-              : "bg-slate-200 text-slate-500 dark:bg-slate-800 dark:text-slate-400"
-          }`}
-        >
+        <div className={`ec-dashboard-streak ${streak > 0 ? "is-active" : ""}`}>
           {streak > 0 ? `🔥 ${streak}-day streak` : "No streak yet"}
         </div>
       </div>
@@ -275,22 +270,16 @@ const UserDashboard = () => {
               return (
                 <div key={lv}>
                   <div className="flex justify-between text-sm mb-1">
-                    <span className={`font-semibold ${difficultyColor(lv)}`}>
+                    <span className={`ec-diff-text is-${difficultyKey(lv)}`}>
                       {lv}
                     </span>
-                    <span className="text-slate-500 dark:text-slate-400">
+                    <span className="text-slate-500 dark:text-slate-400 tabular-nums">
                       {s.solved}/{s.total} · {pct}%
                     </span>
                   </div>
-                  <div className="h-2 rounded-full bg-slate-200 dark:bg-slate-700 overflow-hidden">
+                  <div className="ec-mastery-track">
                     <div
-                      className={`h-full rounded-full ${
-                        lv === "Easy"
-                          ? "bg-emerald-500 dark:bg-emerald-400"
-                          : lv === "Medium"
-                          ? "bg-amber-500 dark:bg-amber-400"
-                          : "bg-rose-500 dark:bg-rose-400"
-                      }`}
+                      className={`ec-mastery-fill is-${difficultyKey(lv)}`}
                       style={{ width: `${pct}%` }}
                     />
                   </div>
@@ -300,41 +289,36 @@ const UserDashboard = () => {
           </div>
         </div>
 
-        <div className="ec-dashboard-next bg-emerald-50 dark:bg-emerald-900/40 border border-emerald-200 dark:border-emerald-800 rounded-xl p-5 flex flex-col justify-between">
+        <div className="ec-dashboard-next flex flex-col justify-between">
           <div>
-            <p className="text-xs uppercase tracking-wide text-emerald-700 dark:text-emerald-300">
-              Up next
-            </p>
+            <p className="ec-dashboard-next-kicker">Up next</p>
             {upNext ? (
               <>
-                <h3 className="text-lg font-bold mt-2">{upNext.title}</h3>
-                <p className={`text-sm font-semibold mt-1 ${difficultyColor(upNext.difficulty)}`}>
-                  {upNext.difficulty}
-                  <span className="text-slate-500 dark:text-slate-400 font-normal">
-                    {" "}
-                    · {upNext.name}
+                <h3 className="mt-2">{upNext.title}</h3>
+                <p className="ec-dashboard-next-meta mt-1">
+                  <span className={`ec-diff-text is-${difficultyKey(upNext.difficulty)}`}>
+                    {upNext.difficulty}
                   </span>
+                  <span>· {upNext.name}</span>
                 </p>
               </>
             ) : (
-              <h3 className="text-lg font-bold mt-2">
+              <h3 className="mt-2">
                 Everything solved 🎉
               </h3>
             )}
           </div>
           {upNext ? (
             <button
+              type="button"
               onClick={() => openTopic(upNext)}
-              className="mt-4 bg-emerald-600 hover:bg-emerald-500 text-white font-semibold py-2 px-4 rounded-lg text-sm"
+              className="ec-dashboard-next-btn"
             >
-              Solve now →
+              Solve now <span aria-hidden="true">→</span>
             </button>
           ) : (
-            <Link
-              to="/topics"
-              className="mt-4 text-center bg-slate-200 hover:bg-slate-300 dark:bg-slate-700 dark:hover:bg-slate-600 font-semibold py-2 px-4 rounded-lg text-sm"
-            >
-              Browse topics
+            <Link to="/topics" className="ec-dashboard-next-btn is-link">
+              Browse topics <span aria-hidden="true">→</span>
             </Link>
           )}
         </div>
@@ -346,37 +330,38 @@ const UserDashboard = () => {
           <div>
             <span className="ec-activity-kicker">YOUR CONSISTENCY</span>
             <h3>Daily activity</h3>
-            <p>Every practice day across the past year</p>
+            <p>Every practice day across the last 6 months.</p>
+          </div>
+        </div>
+        <div className="ec-activity-body">
+          <div className="ec-activity-year-scroll" role="region" aria-label="Six month activity calendar. Scroll horizontally to review dates.">
+            <div className="ec-activity-calendar-wrap" style={{ "--activity-weeks": calendarWeekCount }}>
+              <div className="ec-activity-months" aria-hidden="true">
+                {monthLabels.map((label, index) => <span key={index}>{label}</span>)}
+              </div>
+              <div className="ec-activity-weekdays" aria-hidden="true">
+                {["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].map((day) => <span key={day} title={day}>{day[0]}</span>)}
+              </div>
+              <div className="ec-activity-calendar" role="group" aria-label="Daily solved problems in the last 6 months">
+                {activityCells.map(({ date, count, level }, index) => count == null ? (
+                  <span key={`empty-${index}`} className="ec-activity-cell is-empty" aria-hidden="true" />
+                ) : (
+                  <span key={date.toISOString()} role="img" className={`ec-activity-cell level-${level}`} title={`${date.toLocaleDateString("default", { month: "short", day: "numeric", year: "numeric" })}: ${count} solved`} aria-label={`${date.toLocaleDateString("default", { month: "long", day: "numeric", year: "numeric" })}: ${count} solved`} />
+                ))}
+              </div>
+              <div className="ec-activity-legend" aria-hidden="true">
+                <span>Less</span><i className="level-0" /><i className="level-1" /><i className="level-2" /><i className="level-3" /><i className="level-4" /><span>More</span>
+              </div>
+            </div>
           </div>
           <div className="ec-activity-total">
-            <strong>{yearTotal}</strong>
-            <span>solved in 12 months</span>
+            <strong>{rangeTotal}</strong>
+            <span>solved in 6 months</span>
           </div>
         </div>
-        <div className="ec-activity-summary" aria-label={`${activeDays} active days in the past year${bestDay ? `, best day ${bestDay.toLocaleDateString("default", { month: "short", day: "numeric" })} with ${bestDayCount} solved` : ""}`}>
+        <div className="ec-activity-summary" aria-label={`${activeDays} active days in the last 6 months${bestDay ? `, best day ${bestDay.toLocaleDateString("default", { month: "short", day: "numeric" })} with ${bestDayCount} solved` : ""}`}>
           <span><strong>{activeDays}</strong> active days</span>
-          {bestDay && <span>Best day <strong>{bestDay.toLocaleDateString("default", { month: "short", day: "numeric" })}</strong><small> · {bestDayCount} solved</small></span>}
-          <span className="ec-activity-month-total">This month <strong>{thisMonth}</strong></span>
-        </div>
-        <div className="ec-activity-year-scroll" role="region" aria-label="Yearly activity calendar. Scroll horizontally to review dates.">
-        <div className="ec-activity-calendar-wrap" style={{ "--activity-weeks": calendarWeekCount }}>
-          <div className="ec-activity-months" aria-hidden="true">
-            {monthLabels.map((label, index) => <span key={index}>{label}</span>)}
-          </div>
-          <div className="ec-activity-weekdays" aria-hidden="true">
-            {["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].map((day) => <span key={day} title={day}>{day[0]}</span>)}
-          </div>
-          <div className="ec-activity-calendar" role="group" aria-label="Daily solved problems in the past 12 months">
-            {activityCells.map(({ date, count, level }, index) => count == null ? (
-              <span key={`empty-${index}`} className="ec-activity-cell is-empty" aria-hidden="true" />
-            ) : (
-              <span key={date.toISOString()} role="img" className={`ec-activity-cell level-${level}`} title={`${date.toLocaleDateString("default", { month: "short", day: "numeric", year: "numeric" })}: ${count} solved`} aria-label={`${date.toLocaleDateString("default", { month: "long", day: "numeric", year: "numeric" })}: ${count} solved`} />
-            ))}
-          </div>
-          <div className="ec-activity-legend" aria-hidden="true">
-            <span>Less</span><i className="level-0" /><i className="level-1" /><i className="level-2" /><i className="level-3" /><i className="level-4" /><span>More</span>
-          </div>
-        </div>
+          {bestDay && <span><strong>{bestDayCount}</strong> solved on {bestDay.toLocaleDateString("default", { month: "short", day: "numeric" })}</span>}
         </div>
       </div>
 
@@ -393,13 +378,14 @@ const UserDashboard = () => {
               {recent.map((r) => (
                 <li key={r.id || r.questionId} className="py-2.5 flex items-center justify-between gap-2">
                   <button
+                    type="button"
                     onClick={() => r.topic && openTopic(r.topic)}
-                    className="text-sm text-left hover:text-emerald-700 dark:hover:text-emerald-300 truncate"
+                    className="ec-dashboard-list-link"
                   >
                     {r.topic?.title || r.questionId}
                   </button>
                   {r.topic?.difficulty && (
-                    <span className={`shrink-0 text-xs font-semibold ${difficultyColor(r.topic.difficulty)}`}>
+                    <span className={`ec-diff-pill is-${difficultyKey(r.topic.difficulty)}`}>
                       {r.topic.difficulty}
                     </span>
                   )}
@@ -420,13 +406,14 @@ const UserDashboard = () => {
               {saved.map((t) => (
                 <li key={t._id || t.id} className="py-2.5 flex items-center justify-between gap-2">
                   <button
+                    type="button"
                     onClick={() => openTopic(t)}
-                    className="text-sm text-left hover:text-emerald-700 dark:hover:text-emerald-300 truncate"
+                    className="ec-dashboard-list-link"
                   >
                     {t.title}
                   </button>
                   {t.difficulty && (
-                    <span className={`shrink-0 text-xs font-semibold ${difficultyColor(t.difficulty)}`}>
+                    <span className={`ec-diff-pill is-${difficultyKey(t.difficulty)}`}>
                       {t.difficulty}
                     </span>
                   )}

@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { fetchTopicSummaries, fetchTracks } from "../utils/api";
 import fetchUserByid from "../utils/fetchUserById";
 import { trackSlug } from "../utils/slug";
+import "./Explore.css";
 
 function getStoredUser() {
   try {
@@ -15,9 +16,40 @@ function getStoredUser() {
   }
 }
 
-function getInitials(name) {
-  return (name || "EC").split(/\\s+/).filter(Boolean).slice(0, 2)
-    .map((part) => part[0]).join("").toUpperCase();
+const TRACK_MARKS = {
+  "data structures": "DSA",
+  dsa: "DSA",
+  "agentic ai": "AI",
+  ai: "AI",
+  solid: "SO",
+  azure: "AZ",
+  java: "Jv",
+  python: "Py",
+  javascript: "JS",
+  "c++": "C++",
+  sql: "SQL",
+  "system design": "SD",
+  database: "DB",
+  security: "SE",
+};
+
+function trackMark(name) {
+  const key = (name || "").trim().toLowerCase();
+  if (TRACK_MARKS[key]) return TRACK_MARKS[key];
+  const initials = (name || "EC")
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 3)
+    .map((part) => part[0])
+    .join("")
+    .toUpperCase();
+  return initials || "EC";
+}
+
+function trackKind(track) {
+  if (track.problems > 0 && track.articles > 0) return "Guides + practice";
+  if (track.articles > 0) return "Guides";
+  return "Problem solving";
 }
 
 const Topics = () => {
@@ -118,72 +150,93 @@ const Topics = () => {
 
   const totalProblems = trackCards.reduce((sum, track) => sum + track.problems, 0);
   const totalArticles = trackCards.reduce((sum, track) => sum + track.articles, 0);
-  const totalTopics = trackCards.reduce((sum, track) => sum + track.topics, 0);
-  const totalCompleted = trackCards.reduce((sum, track) => sum + track.completed, 0);
+  const inProgress = trackCards.filter((track) => track.progress > 0 && track.progress < 100).length;
 
   return (
     <main className="ec-explore-page ec-topics-page min-h-screen">
       <div className="ec-topics-container">
-        <div className="ec-explore-heading">
+        <header className="ec-explore-heading">
           <div className="ec-explore-breadcrumb">
             <Link to="/">Home</Link><span aria-hidden="true">/</span><span>Explore</span>
           </div>
           <div className="ec-explore-heading-row">
-            <div>
+            <div className="ec-explore-heading-copy">
               <span className="ec-topics-eyebrow"><span aria-hidden="true" /> LEARNING LIBRARY</span>
-              <h1>Explore <span>tracks</span></h1>
+              <h1>Explore <span className="ec-explore-gradient">tracks</span></h1>
               <p>Browse subjects, find a topic, and choose what to learn next.</p>
             </div>
-            <div className="ec-explore-library-count">
-              <strong>{loading ? "—" : tracks.length}</strong>
-              <span>learning paths</span>
-              <i aria-hidden="true" />
-              <strong>{loading ? "—" : totalProblems + totalArticles}</strong>
-              <span>resources</span>
-            </div>
+            <dl className="ec-explore-stats" aria-label="Learning library at a glance">
+              <div>
+                <dt>learning paths</dt>
+                <dd>{loading ? "—" : tracks.length}</dd>
+              </div>
+              <div>
+                <dt>resources</dt>
+                <dd>{loading ? "—" : totalProblems + totalArticles}</dd>
+              </div>
+              <div>
+                <dt>in progress</dt>
+                <dd>{loading || !uid ? "—" : inProgress}</dd>
+              </div>
+            </dl>
           </div>
-        </div>
+          <form
+            className="ec-explore-search"
+            role="search"
+            onSubmit={(event) => {
+              event.preventDefault();
+              searchRef.current?.focus();
+            }}
+          >
+            <span className="ec-explore-search-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
+            </span>
+            <input
+              ref={searchRef}
+              type="search"
+              value={query}
+              onChange={(event) => setQuery(event.target.value)}
+              placeholder="Search by topic, e.g. Azure"
+              aria-label="Search learning paths"
+            />
+            <kbd>/</kbd>
+            <button type="submit">Search</button>
+          </form>
+        </header>
 
         <section className="ec-topics-library" aria-labelledby="ec-topics-heading">
-          <div className="ec-topics-library-heading">
+          <div className="ec-explore-library-head">
             <div>
               <span className="ec-topics-section-kicker">FIND YOUR NEXT CHALLENGE</span>
               <h2 id="ec-topics-heading">Browse the library</h2>
               <p>Choose a track to see its topics, guides and practice problems.</p>
             </div>
-            <label className="ec-topics-search">
-              <span className="ec-topics-search-icon" aria-hidden="true">⌕</span>
-              <input ref={searchRef} type="search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search learning paths" aria-label="Search learning paths" />
-              <kbd>/</kbd>
+            <label className="ec-explore-sort">
+              <span>Sort</span>
+              <select value={sort} onChange={(event) => setSort(event.target.value)} aria-label="Sort learning paths">
+                <option value="default">Recommended</option>
+                <option value="name">Name: A–Z</option>
+                <option value="problems">Most problems</option>
+                <option value="guides">Most guides</option>
+                {uid && <option value="progress">Most progress</option>}
+              </select>
             </label>
           </div>
 
-          <div className="ec-topics-toolbar">
-            <div className="ec-topics-filters" role="group" aria-label="Filter learning paths">
-              {[{ key: "all", label: "All paths" }, { key: "practice", label: "Problem solving" }, { key: "guides", label: "Guides" }, ...(uid ? [{ key: "progress", label: "In progress" }] : [])].map((item) => (
+          <div className="ec-explore-toolbar">
+            <div className="ec-explore-filters" role="group" aria-label="Filter learning paths">
+              {[{ key: "all", label: "All" }, { key: "practice", label: "Problem solving" }, { key: "guides", label: "Guides" }, ...(uid ? [{ key: "progress", label: "In progress" }] : [])].map((item) => (
                 <button key={item.key} type="button" className={filter === item.key ? "active" : ""} aria-pressed={filter === item.key} onClick={() => setFilter(item.key)}>{item.label}</button>
               ))}
             </div>
-            <div className="ec-topics-toolbar-actions">
-              <label className="ec-topics-sort">
-                <span>Sort</span>
-                <select value={sort} onChange={(event) => setSort(event.target.value)} aria-label="Sort learning paths">
-                  <option value="default">Recommended</option>
-                  <option value="name">Name: A–Z</option>
-                  <option value="problems">Most problems</option>
-                  <option value="guides">Most guides</option>
-                  {uid && <option value="progress">Most progress</option>}
-                </select>
-              </label>
-              <span className="ec-topics-result-count">{loading ? <span className="ec-inline-count-skeleton" aria-label="Loading path count" /> : filteredTracks.length + (filteredTracks.length === 1 ? " path" : " paths")}</span>
-            </div>
+            <span className="ec-explore-result-count">{loading ? <span className="ec-inline-count-skeleton" aria-label="Loading path count" /> : "Showing " + filteredTracks.length + " of " + trackCards.length + (trackCards.length === 1 ? " path" : " paths")}</span>
           </div>
 
           {loading ? (
             <div className="ec-explore-list ec-explore-list-skeleton" role="status" aria-busy="true" aria-label="Loading learning paths">
               {Array.from({ length: 4 }).map((_, index) => (
                 <div className="ec-explore-skeleton-row" key={index}>
-                  <span className="ec-explore-skeleton-index" />
+                  <span className="ec-explore-skeleton-mark" />
                   <span className="ec-explore-skeleton-main">
                     <i />
                     <i />
@@ -203,11 +256,14 @@ const Topics = () => {
             </div>
           ) : (
             <div className="ec-explore-list" role="list">
-              {filteredTracks.map((track, index) => (
+              {filteredTracks.map((track) => (
                 <Link key={track.slug || track.name} to={"/topics/" + track.slug} className="ec-explore-row" role="listitem">
-                  <span className="ec-explore-row-index">{String(index + 1).padStart(2, "0")}</span>
+                  <span className="ec-explore-row-mark" aria-hidden="true">{trackMark(track.name)}</span>
                   <span className="ec-explore-row-main">
-                    <strong>{track.name}</strong>
+                    <span className="ec-explore-row-title">
+                      <strong>{track.name}</strong>
+                      <em className="ec-explore-row-kind">{trackKind(track)}</em>
+                    </span>
                     <span>{track.problems > 0 && track.articles > 0 ? "Concepts, guides and hands-on problem solving" : track.articles > 0 ? "Structured guides and explanations" : "Build problem-solving skills through practice"}</span>
                   </span>
                   <span className="ec-explore-row-metrics">
@@ -220,19 +276,20 @@ const Topics = () => {
                       <i className="easy">{track.easy}E</i><i className="medium">{track.medium}M</i><i className="hard">{track.hard}H</i>
                     </span>
                   )}
-                  {uid && track.problems > 0 && (
+                  {uid && track.problems > 0 ? (
                     <span className="ec-explore-row-progress" aria-label={track.progress + "% completed"}>
                       <span><i style={{ width: track.progress + "%" }} /></span>
                       <strong>{track.progress}%</strong>
                     </span>
+                  ) : (
+                    <span className="ec-explore-row-progress is-placeholder" aria-hidden="true" />
                   )}
+                  <span className="ec-explore-row-cta">View track <span aria-hidden="true">→</span></span>
                 </Link>
               ))}
             </div>
           )}
         </section>
-
-
       </div>
     </main>
   );
