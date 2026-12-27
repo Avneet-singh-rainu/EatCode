@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { useSelector } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
+import { logOut } from "../store/userSlice";
 import ReactPlayer from "react-player";
 import MarkdownContent from "./MarkdownContent";
 import DrawingBoard from "./DrawingBoard";
@@ -46,6 +47,21 @@ const ArticleView = ({
   lessonTotal = 0,
 }) => {
   const navigate = useNavigate();
+  const dispatch = useDispatch();
+  // Clear any stale/expired session before sending the reader to /login;
+  // otherwise the login page sees isLoggedIn and redirects to the homepage.
+  const goToLogin = useCallback(
+    ({ expired = false } = {}) => {
+      dispatch(logOut());
+      if (expired) {
+        toast("Session expired. Please log in again.", { tone: "error" });
+      }
+      navigate("/login", {
+        state: { from: window.location.pathname + window.location.search },
+      });
+    },
+    [dispatch, navigate]
+  );
   // Keep a local copy so an inline admin edit re-renders the article in place
   // without waiting for (or redirecting through) the admin page.
   const [data, setData] = useState(initialData);
@@ -259,7 +275,7 @@ const ArticleView = ({
   const setDoneState = useCallback(
     async (next) => {
       if (!myId) {
-        navigate("/login");
+        goToLogin();
         return;
       }
       setIsDone(next);
@@ -282,16 +298,22 @@ const ArticleView = ({
             detail: { id: key, done: !next },
           })
         );
-        if (e.response?.status === 401) navigate("/login");
+        if (e.response?.status === 401) {
+          goToLogin({ expired: true });
+        } else {
+          toast("Could not update progress. Please try again.", {
+            tone: "error",
+          });
+        }
       }
     },
-    [myId, key, navigate]
+    [myId, key, goToLogin]
   );
   setDoneStateRef.current = setDoneState;
 
   const toggleDone = () => {
     if (!myId) {
-      navigate("/login");
+      goToLogin();
       return;
     }
     setDoneState(!isDone);
@@ -631,10 +653,18 @@ const ArticleView = ({
   };
 
   const toggleBookmark = async () => {
-    const result = onToggleBookmark
-      ? await onToggleBookmark(key)
-      : await ownBookmarks.toggle(key);
-    if (result?.needsLogin) navigate("/login");
+    // The track sidebar owns bookmark feedback and login redirects when a
+    // parent handler is supplied.
+    if (onToggleBookmark) {
+      await onToggleBookmark(key);
+      return;
+    }
+    const result = await ownBookmarks.toggle(key);
+    if (result?.needsLogin) {
+      goToLogin({ expired: result.reason === "request_failed" });
+    } else if (result && !result.ok) {
+      toast("Could not update bookmark. Please try again.", { tone: "error" });
+    }
   };
 
   return (

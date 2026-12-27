@@ -1125,3 +1125,12 @@ PR #26 (`feat/resizable-inline-edit`) carries these changes: https://github.com/
 - `client/src/pages/Topics.jsx`: added track category mapping, 4-per-page pagination state/slicing, PDF-style track cards (mark, category pill, title, desc, metrics, difficulty pills, progress bar, CTA), pagination footer, card skeletons; search/filter/sort reset page.
 - `client/src/pages/Explore.css`: replaced list-row styles with responsive 3/2/1-column card grid, progress row, pagination, skeleton cards and dark-mode bright-blue active states.
 - Verification: `npx vite build` passed.
+
+## 2026-12-27 - Colour tokens in HTML + auth redirect fix
+
+- `client/src/utils/remarkColorText.js`: added exported `splitColorTokens`; remark plugin reuses it.
+- `client/src/components/MarkdownContent.jsx`: HTML article renderer converts `++colour:text++` and `==colour:text==` in text nodes to `ink-*`/`hl-*` elements, skipping `pre`/`code`.
+- `client/src/store/userSlice.jsx`: detects expired JWT on startup and clears stored auth keys.
+- `client/src/components/ArticleView.jsx`, `TrackDocs.jsx`, `CodeEditor.jsx`: stale 401/missing-user paths dispatch `logOut()` and navigate to `/login` with `state.from`; toast feedback for expired sessions and failed updates.
+- `client/src/pages/Login.jsx`: honors safe `state.from` redirect after login.
+- Verification: `npx vite build` passed.

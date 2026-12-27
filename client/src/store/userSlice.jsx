@@ -30,7 +30,38 @@ function restoreSessionStorage() {
   }
 }
 
+// A persisted JWT past its exp must not keep the app looking signed in:
+// otherwise protected actions get a 401, send the user to /login, and the
+// login page immediately bounces them back to the homepage.
+function tokenIsExpired(token) {
+  if (!token || typeof token !== "string") return false;
+  const parts = token.split(".");
+  if (parts.length !== 3) return false;
+  try {
+    const base64 = parts[1].replace(/-/g, "+").replace(/_/g, "/");
+    const padded = base64.padEnd(
+      base64.length + ((4 - (base64.length % 4)) % 4),
+      "="
+    );
+    const payload = JSON.parse(atob(padded));
+    return typeof payload.exp === "number" && payload.exp * 1000 <= Date.now();
+  } catch {
+    return false;
+  }
+}
+
+function clearStoredAuth() {
+  for (const store of [localStorage, sessionStorage]) {
+    try {
+      for (const key of ["user", "token", "isLoggedIn"]) store.removeItem(key);
+    } catch {
+      // Ignore storage that is unavailable or blocked.
+    }
+  }
+}
+
 restoreSessionStorage();
+if (tokenIsExpired(readStoredAuth("token"))) clearStoredAuth();
 
 function readUser() {
   try {
