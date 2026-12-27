@@ -1144,3 +1144,9 @@ PR #26 (`feat/resizable-inline-edit`) carries these changes: https://github.com/
 - `client/src/components/TrackDocs.jsx`: sticky `ec-rd-rail` containing the `ec-rd-hierarchy` breadcrumb above the sidebar; inline breadcrumb fallback for collapsed sidebar and <1024px.
 - `client/src/components/TrackDocs.css`: rail sticky/top/height, sidebar flex sizing inside rail, hierarchy styles.
 - Verification: `npx vite build` passed.
+
+## 2026-12-27 - Hierarchy single-line truncation within sidebar width
+
+- `client/src/components/TrackDocs.jsx`: `title` tooltips for topic + guide breadcrumb segments.
+- `client/src/components/TrackDocs.css`: desktop `ec-rd-rail > .ec-rd-hierarchy` is single-line (`nowrap`, `overflow: hidden`, ellipsis) with per-segment max widths; inline mobile/collapsed hierarchy unchanged.
+- Verification: `npx vite build` passed.
