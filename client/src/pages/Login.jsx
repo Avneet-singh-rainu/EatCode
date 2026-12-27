@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 import { loginUser } from "../store/userSlice";
 
@@ -9,19 +9,25 @@ const Login = () => {
   const [showPassword, setShowPassword] = useState(false);
   const dispatch = useDispatch();
   const navigate = useNavigate();
+  const location = useLocation();
+  const from =
+    typeof location.state?.from === "string" &&
+    location.state.from.startsWith("/")
+      ? location.state.from
+      : "/";
   const { isLoading, isError, errorMessage, isLoggedIn } = useSelector(
     (state) => state.userSlice
   );
 
   useEffect(() => {
-    if (isLoggedIn) navigate("/", { replace: true });
-  }, [isLoggedIn, navigate]);
+    if (isLoggedIn) navigate(from, { replace: true });
+  }, [from, isLoggedIn, navigate]);
 
   const handleSubmit = async (event) => {
     event.preventDefault();
     const result = await dispatch(loginUser({ email: email.trim(), password }));
     if (result.meta.requestStatus === "fulfilled") {
-      navigate("/", { replace: true });
+      navigate(from, { replace: true });
     }
   };
 

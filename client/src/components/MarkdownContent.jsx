@@ -15,7 +15,7 @@ import "highlight.js/styles/github-dark-dimmed.css";
 import useSyncedAnnotation from "../hooks/useSyncedAnnotation";
 import { useReaderSettings } from "../hooks/useReaderSettings";
 import NoteEditor from "./NoteEditor";
-import remarkColorText from "../utils/remarkColorText";
+import remarkColorText, { splitColorTokens } from "../utils/remarkColorText";
 import { annotationStatusLabel } from "../utils/annotations";
 import { toast } from "../utils/toast";
 import { getHtmlContent } from "../utils/contentFormat";
@@ -1046,16 +1046,48 @@ function inlineSvgFromMarkup(markup, key, alt = "SVG diagram") {
   );
 }
 
-function convertHtmlNode(node, images, inPre) {
-  if (node.nodeType === 3) return node.nodeValue;
+// Some HTML articles still contain the Markdown colour markers (for example
+// ++orange:870++). Convert those text nodes into the same <span class="ink-.">
+// / <mark class="hl-."> output the Markdown renderer produces.
+function renderColorText(value) {
+  const parts = splitColorTokens(value);
+  if (!parts) return value;
+  return parts.map((part, index) => {
+    if (part.kind === "mark") {
+      return (
+        <mark key={index} className={`hl-${part.color}`}>
+          {part.value}
+        </mark>
+      );
+    }
+    if (part.kind === "ink") {
+      return (
+        <span key={index} className={`ink-${part.color}`}>
+          {part.value}
+        </span>
+      );
+    }
+    return part.value;
+  });
+}
+
+function convertHtmlNode(node, images, inPre, inCode = false) {
+  if (node.nodeType === 3) {
+    return inPre || inCode ? node.nodeValue : renderColorText(node.nodeValue);
+  }
   if (node.nodeType !== 1) return null;
   // SVG elements parsed from HTML are in the SVG namespace and expose a
   // lowercase tagName ("svg"), unlike ordinary HTML elements ("DIV").
   // Normalize once so the SVG case below is actually reached.
   const tag = String(node.tagName || "").toUpperCase();
-  const kids = (childInPre = inPre) =>
+  const kids = (childInPre = inPre, childInCode = inCode) =>
     Array.from(node.childNodes).map((child, i) => {
-      const converted = convertHtmlNode(child, images, childInPre);
+      const converted = convertHtmlNode(
+        child,
+        images,
+        childInPre,
+        childInCode
+      );
       return converted == null ? null : (
         <React.Fragment key={i}>{converted}</React.Fragment>
       );
@@ -1082,7 +1114,7 @@ function convertHtmlNode(node, images, inPre) {
       if (!inPre) {
         return (
           <code className="rounded bg-slate-100 px-1.5 py-0.5 font-code text-[1em] text-emerald-800 dark:bg-slate-800 dark:text-emerald-300">
-            {kids()}
+            {kids(false, true)}
           </code>
         );
       }
@@ -1197,7 +1229,7 @@ function convertHtmlNode(node, images, inPre) {
         <blockquote className={HTML_BLOCK_CLS.blockquote}>{kids()}</blockquote>
       );
     case "PRE":
-      return <CodeBlock>{kids(true)}</CodeBlock>;
+      return <CodeBlock>{kids(true, true)}</CodeBlock>;
     case "TABLE":
       return (
         <div className="my-4 overflow-x-auto rounded-lg border border-slate-200 dark:border-slate-800">

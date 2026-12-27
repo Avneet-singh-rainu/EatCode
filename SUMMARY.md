@@ -951,3 +951,18 @@ eondb currently ~15 MB (15,327,232 bytes) per prior DB query; remaining Neon quo
 - `client/src/pages/Topics.jsx` - category mapping, page state/slicing helpers, card grid markup, pagination controls, card skeleton.
 - `client/src/pages/Explore.css` - card grid/card/progress/pagination styles, dark accent states, responsive breakpoints, reduced motion.
 - Verification: `npx vite build` passed; local Vite dev server on http://localhost:5173 hot-reloaded the changes.
+
+## 2026-12-27 - Fix HTML colour tokens and save/complete redirect
+
+### Overall summary
+- HTML-format articles (e.g. "Phase 9 cheat sheet") now render leftover `++orange:...++` / `==colour:...==` authoring markers as coloured ink/highlight spans instead of showing the raw markers; code and preformatted blocks are left untouched.
+- Save and Mark complete no longer bounce signed-in readers to the homepage. Expired/invalid sessions are now detected and cleared: an expired persisted JWT is ignored at startup, and any 401 (or missing user id) clears the stale Redux/storage session and sends the reader to `/login` with a short "Session expired" notice instead of letting Login redirect back to `/`.
+- After logging in from that redirect, the reader is returned to the guide/problem they were on.
+
+### Code summary
+- `client/src/utils/remarkColorText.js` - exported shared `splitColorTokens` tokenizer; remark plugin now builds nodes from it.
+- `client/src/components/MarkdownContent.jsx` - HTML article conversion renders colour tokens in text nodes as `<span class="ink-*">` / `<mark class="hl-*">`, skipping `pre`/`code`.
+- `client/src/store/userSlice.jsx` - clears stored auth when the persisted JWT is expired; added storage cleanup helper.
+- `client/src/components/ArticleView.jsx`, `TrackDocs.jsx`, `CodeEditor.jsx` - `goToLogin` dispatches `logOut()`, passes `state.from`, and surfaces expired-session/save-failure toasts.
+- `client/src/pages/Login.jsx` - redirects back to `state.from` after login when present.
+- Verification: `npx vite build` passed; tokenizer and markdown-to-HTML checks passed; local client/API respond 200.

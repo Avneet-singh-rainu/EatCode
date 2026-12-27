@@ -26,8 +26,11 @@ const COLORS = new Set([
 
 const TOKEN = /(==|\+\+)(?:([a-zA-Z]+):)?([\s\S]+?)\1/g;
 
-const splitText = (value) => {
-  const nodes = [];
+// Shared tokenizer: both the Markdown remark plugin and the HTML article
+// renderer use it so legacy ++colour:text++ / ==colour:text== markers stored
+// inside HTML bodies still render as coloured ink / highlights.
+export const splitColorTokens = (value) => {
+  const parts = [];
   let cursor = 0;
   let match;
 
@@ -40,7 +43,7 @@ const splitText = (value) => {
     const known = color && COLORS.has(color);
 
     if (match.index > cursor) {
-      nodes.push({ type: "text", value: value.slice(cursor, match.index) });
+      parts.push({ kind: "text", value: value.slice(cursor, match.index) });
     }
 
     // An unknown prefix (==foo:bar==) is left as literal text rather than
@@ -48,33 +51,45 @@ const splitText = (value) => {
     const text = known ? body : named ? `${named}:${body}` : body;
 
     if (delimiter === "==") {
-      nodes.push({
-        type: "text",
+      parts.push({
+        kind: "mark",
+        color: known ? color : "yellow",
         value: text,
-        data: {
-          hName: "mark",
-          hProperties: { className: `hl-${known ? color : "yellow"}` },
-        },
       });
     } else {
-      nodes.push({
-        type: "text",
+      parts.push({
+        kind: "ink",
+        color: known ? color : "emerald",
         value: text,
-        data: {
-          hName: "span",
-          hProperties: { className: `ink-${known ? color : "emerald"}` },
-        },
       });
     }
 
     cursor = match.index + whole.length;
   }
 
-  if (nodes.length === 0) return null;
+  if (parts.length === 0) return null;
   if (cursor < value.length) {
-    nodes.push({ type: "text", value: value.slice(cursor) });
+    parts.push({ kind: "text", value: value.slice(cursor) });
   }
-  return nodes;
+  return parts;
+};
+
+const splitText = (value) => {
+  const parts = splitColorTokens(value);
+  if (!parts) return null;
+  return parts.map((part) => {
+    if (part.kind === "text") return { type: "text", value: part.value };
+    return {
+      type: "text",
+      value: part.value,
+      data: {
+        hName: part.kind === "mark" ? "mark" : "span",
+        hProperties: {
+          className: `${part.kind === "mark" ? "hl" : "ink"}-${part.color}`,
+        },
+      },
+    };
+  });
 };
 
 const walk = (node) => {

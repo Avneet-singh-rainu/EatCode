@@ -1,5 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
+import { useDispatch } from "react-redux";
 import { Link, useNavigate } from "react-router-dom";
+import { logOut } from "../store/userSlice";
 import ArticleView from "./ArticleView";
 import useBookmarks from "../hooks/useBookmarks";
 import fetchUserByid from "../utils/fetchUserById";
@@ -58,8 +60,21 @@ const SHORTCUTS = [
 
 const TrackDocs = ({ groups = [], initialId = null, trackTitle = "", topicCount = 0, guideCount = 0 }) => {
   const navigate = useNavigate();
+  const dispatch = useDispatch();
   const { isBookmarked, toggle } = useBookmarks();
   const sortedGroups = groups;
+
+  // Drop any stale/expired session first so the login page stays visible
+  // instead of bouncing straight back to the homepage.
+  const goToLogin = ({ expired = false } = {}) => {
+    dispatch(logOut());
+    if (expired) {
+      toast("Session expired. Please log in again.", { tone: "error" });
+    }
+    navigate("/login", {
+      state: { from: window.location.pathname + window.location.search },
+    });
+  };
 
   const all = useMemo(
     () =>
@@ -387,12 +402,14 @@ const TrackDocs = ({ groups = [], initialId = null, trackTitle = "", topicCount 
   const toggleArticleBookmark = async (id) => {
     const result = await toggle(id);
     if (result?.needsLogin) {
-      navigate("/login");
+      goToLogin({ expired: result.reason === "request_failed" });
     } else if (result?.ok) {
       toast(result.saved ? "Bookmarked" : "Bookmark removed", {
         actionLabel: "Undo",
         onAction: () => toggleArticleBookmark(id),
       });
+    } else {
+      toast("Could not update bookmark. Please try again.", { tone: "error" });
     }
     return result;
   };
@@ -404,7 +421,7 @@ const TrackDocs = ({ groups = [], initialId = null, trackTitle = "", topicCount 
     const stored = getStoredUser();
     const uid = stored?._id || stored?.id;
     if (!uid) {
-      navigate("/login");
+      goToLogin();
       return;
     }
     const announce = (done) =>
@@ -420,7 +437,13 @@ const TrackDocs = ({ groups = [], initialId = null, trackTitle = "", topicCount 
       });
     } catch (error) {
       announce(!next);
-      if (error.response?.status === 401) navigate("/login");
+      if (error.response?.status === 401) {
+        goToLogin({ expired: true });
+      } else {
+        toast("Could not update progress. Please try again.", {
+          tone: "error",
+        });
+      }
     }
   };
 

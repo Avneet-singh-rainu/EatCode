@@ -3,6 +3,7 @@ import Editor from "@monaco-editor/react";
 import ReactPlayer from "react-player";
 import { useDispatch, useSelector } from "react-redux";
 import { executeCode } from "../store/codeExecutionSlice";
+import { logOut } from "../store/userSlice";
 import { Link, useLocation, useParams } from "react-router-dom";
 import { fetchTopicById } from "../utils/api";
 import { API_BASE } from "../utils/apiBase";
@@ -152,27 +153,34 @@ function CodeEditor() {
       .catch(() => {});
   }, [myId, pid]);
 
+  const goToLogin = () => {
+    dispatch(logOut());
+    navigate("/login", {
+      state: { from: window.location.pathname + window.location.search },
+    });
+  };
+
   const toggleSave = async () => {
-    if (!myId) return navigate("/login");
+    if (!myId) return goToLogin();
     const next = !isSaved;
     setIsSaved(next);
     try {
       await api.post(`${API_BASE}/user/${myId}/${pid}`);
     } catch (e) {
       setIsSaved(!next);
-      if (e.response?.status === 401) navigate("/login");
+      if (e.response?.status === 401) goToLogin();
     }
   };
 
   const toggleDone = async () => {
-    if (!myId) return navigate("/login");
+    if (!myId) return goToLogin();
     const next = !isDone;
     setIsDone(next);
     try {
       await api.put(`${API_BASE}/user/${myId}/complete/${pid}`);
     } catch (e) {
       setIsDone(!next);
-      if (e.response?.status === 401) navigate("/login");
+      if (e.response?.status === 401) goToLogin();
     }
   };
 
